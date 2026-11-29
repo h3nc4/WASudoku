@@ -31,6 +31,7 @@
     "pretest": "npm run wasm:build:dev",
     "test": "rm -f coverage-*; npm run test:wasm && npm run test:unit",
     "audit": "npm audit --audit-level=high",
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
     "audit:wasm": "cd src/wasudoku-wasm && cargo audit",
     "wasm:build:dev": "sh scripts/wasm-build.sh dev",
     "wasm:build:prod": "sh scripts/wasm-build.sh release"

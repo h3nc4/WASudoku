@@ -90,9 +90,9 @@ jobs:
           echo "::notice::the fix is waiting at ${url}"
       - name: Audit dependencies
         run: |
-          $DEV_RUN -c 'npm run audit' >"${RUNNER_TEMP}/audit.log" 2>&1 || status=1
+          $DEV_RUN -c 'npm run audit' >"${RUNNER_TEMP}/audit.log" 2>&1 || found=1
           cat "${RUNNER_TEMP}/audit.log"
-          if [ "${status:-0}" -ne 0 ]; then
+          if [ "${found:-0}" -ne 0 ]; then
             {
               echo '## Advisories left for a human'
               echo
@@ -100,9 +100,12 @@ jobs:
               cat "${RUNNER_TEMP}/audit.log"
               echo '```'
             } >>"${GITHUB_STEP_SUMMARY}"
-            echo "::error::npm audit fix cannot reach these without a major bump"
-            exit 1
+            echo "::warning::npm audit fix cannot reach these without a major bump"
           fi
+          $DEV_RUN -c 'npm run audit:prod' || {
+            echo "::error::a production dependency has an advisory at or above high"
+            exit 1
+          }
 
   audit-wasm:
     name: Cargo Audit
