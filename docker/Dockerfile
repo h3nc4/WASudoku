@@ -18,7 +18,7 @@
 # A Dockerfile to build a runtime container for WASudoku.
 
 # CI image tag
-ARG CI_IMAGE_TAG="latest@sha256:9e66e15a597b080ff40afb4ab8de07af3da96a01500982e3492dabe128b3b08f"
+ARG CI_IMAGE_TAG="latest@sha256:81cc791dc85ff6c9a3cb60b4ae5f0cbba74588a55ecb5c8ba091df108d68bf56"
 
 ################################################################################
 # Build stage
