@@ -353,10 +353,8 @@ const XY_CHAIN_MIN: usize = 4;
 /// The most cells in a chain, since a longer one never came up on generated Expert or Extreme puzzles.
 const XY_CHAIN_MAX: usize = 10;
 
-/// A chain of bivalue cells where each is a peer of the next and they share one digit.
-/// Both end cells hold `z` and each is entered through its other digit, so one end is always `z`.
-/// The step removes `z` from every cell seeing both ends.
-/// The cause lists the cells in chain order, with role 1 on even positions and role 2 on odd ones.
+/// Bivalue cells chained by peers, where `z` sits in both end cells and cells seeing both ends lose `z`.
+/// Cause cells follow chain order, role 1 on even positions and role 2 on odd ones.
 pub fn find_xy_chain(board: &LogicalBoard) -> Option<SolvingStep> {
     let bivalue_cells = get_bivalue_cells(board);
     if bivalue_cells.len() < XY_CHAIN_MIN {

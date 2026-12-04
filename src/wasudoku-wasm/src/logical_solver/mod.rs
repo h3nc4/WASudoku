@@ -211,9 +211,8 @@ impl LogicalBoard {
         }
     }
 
-    /// Pre-calculates fish masks for all numbers at once in a single board pass.
-    /// Returns ([num][row_idx] -> mask, [num][col_idx] -> mask).
-    /// This is used by Fish, Skyscraper, Two-String Kite, and Empty Rectangle.
+    /// Pre-calculates fish masks for all numbers in one board pass, as ([num][row] -> mask, [num][col] -> mask).
+    /// Fish, Skyscraper, Two-String Kite and Empty Rectangle use it.
     pub(crate) fn get_all_fish_masks(&self) -> ([[u16; SIZE]; SIZE + 1], [[u16; SIZE]; SIZE + 1]) {
         let mut row_masks = [[0u16; SIZE]; SIZE + 1];
         let mut col_masks = [[0u16; SIZE]; SIZE + 1];
