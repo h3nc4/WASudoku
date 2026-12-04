@@ -49,7 +49,7 @@
   --accent-foreground: light-dark(#1d2433, #e6e8eb);
   --destructive: light-dark(#b02a21, #ff958a);
   --border: light-dark(#d8dbd6, #252930);
-  --control-border: light-dark(#8d949e, #5c636e);
+  --control-border: light-dark(#7d848e, #5c636e);
   --disabled-foreground: light-dark(#7a808a, #7c838e);
   --input: light-dark(#d8dbd6, #2c3038);
   --ring: light-dark(#1d2a4d, #b9c1cc);
@@ -86,6 +86,114 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+}
+
+/* High contrast lifts every text pair to 7:1 and every line to 4.5:1. The dark values sit on the root, and a light theme overrides them. */
+:root[data-contrast='high'] {
+  --background: #000;
+  --foreground: #fff;
+  --card: #000;
+  --card-foreground: #fff;
+  --popover: #000;
+  --popover-foreground: #fff;
+  --toast: #000;
+  --toast-foreground: #fff;
+  --toast-border: #a3a3a3;
+  --primary: #fff;
+  --primary-foreground: #000;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #fff;
+  --muted: #1a1a1a;
+  --muted-foreground: #d4d4d4;
+  --accent: #262626;
+  --accent-foreground: #fff;
+  --destructive: #ffb4ab;
+  --border: #8c8c8c;
+  --control-border: #a3a3a3;
+  --disabled-foreground: #a3a3a3;
+  --input: #8c8c8c;
+  --ring: #fff;
+  --paper: #000;
+  --grid-thin: #8c8c8c;
+  --grid-thick: #fff;
+  --ink: #fff;
+  --pencil: #e8e8e8;
+  --note: #f0f0f0;
+  --note-struck: #e2e2e2;
+  --peer: rgb(150 180 255 / 0.2);
+  --same: rgb(150 180 255 / 0.35);
+  --highlighter: rgb(250 214 60 / 0.32);
+  --error: #ffb4ab;
+  --solver: #ffc266;
+  --solver-wash: rgb(255 194 102 / 0.2);
+  --role-1: #7ab4ff;
+  --role-2: #e49be0;
+  --role-3: #55d3a8;
+  --graph-line: rgb(255 255 255 / 0.06);
+}
+
+:root[data-theme='light'][data-contrast='high'] {
+  --background: #fff;
+  --foreground: #000;
+  --card: #fff;
+  --card-foreground: #000;
+  --popover: #fff;
+  --popover-foreground: #000;
+  --toast: #fff;
+  --toast-foreground: #000;
+  --toast-border: #595959;
+  --primary: #000;
+  --primary-foreground: #fff;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #000;
+  --muted: #f0f0f0;
+  --muted-foreground: #333;
+  --accent: #e6e6e6;
+  --accent-foreground: #000;
+  --destructive: #7d0c05;
+  --border: #595959;
+  --control-border: #595959;
+  --disabled-foreground: #6b6b6b;
+  --input: #595959;
+  --ring: #000;
+  --paper: #fff;
+  --grid-thin: #595959;
+  --grid-thick: #000;
+  --ink: #000;
+  --pencil: #262626;
+  --note: #333;
+  --note-struck: #404040;
+  --peer: rgb(0 50 130 / 0.16);
+  --same: rgb(0 50 130 / 0.28);
+  --highlighter: rgb(255 214 0 / 0.8);
+  --error: #7d0c05;
+  --solver: #5e3500;
+  --solver-wash: rgb(120 70 0 / 0.16);
+  --role-1: #0d3f80;
+  --role-2: #6a1068;
+  --role-3: #064a38;
+  --graph-line: rgb(0 0 0 / 0.06);
+}
+
+/* The color-blind-safe set moves the solver from amber to blue, which a red-green deficiency does not confuse with the error red. */
+:root[data-highlight='safe'] {
+  --solver: #7cc0f5;
+  --solver-wash: rgb(124 192 245 / 0.2);
+}
+
+:root[data-theme='light'][data-highlight='safe'] {
+  --solver: #0b5394;
+  --solver-wash: rgb(11 83 148 / 0.14);
+}
+
+:root[data-contrast='high'][data-highlight='safe'] {
+  --solver: #9fd2fa;
+  --solver-wash: rgb(159 210 250 / 0.22);
+}
+
+:root[data-theme='light'][data-contrast='high'][data-highlight='safe'] {
+  --solver: #063a6b;
+  --solver-wash: rgb(6 58 107 / 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -164,7 +272,7 @@
     --accent-foreground: #1d2433;
     --destructive: #b02a21;
     --border: #d8dbd6;
-    --control-border: #8d949e;
+    --control-border: #7d848e;
     --disabled-foreground: #7a808a;
     --input: #d8dbd6;
     --ring: #1d2a4d;

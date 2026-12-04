@@ -21,7 +21,8 @@ import { positionOf } from './dom'
 // An APG menu button over a native auto popover, which already gives the top layer, Esc and
 // light dismiss. This adds the keys, the expanded state, focus return and old-engine placement.
 
-const ITEM = '[role="menuitem"]:not([aria-disabled="true"]):not(:disabled)'
+const ENABLED = ':not([aria-disabled="true"]):not(:disabled)'
+const ITEM = `[role="menuitem"]${ENABLED}, [role="menuitemcheckbox"]${ENABLED}`
 /** Matches the 4px top margin of `.menu`. */
 export const MENU_GAP_PX = 4
 /** The closest a placed menu comes to the viewport's edge. */

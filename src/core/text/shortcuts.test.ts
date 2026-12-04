@@ -95,6 +95,17 @@ describe('the shortcuts list', () => {
     ])
   })
 
+  it('lists the jumps along the board, which the grid answers', () => {
+    expect(rowsIn('Moving along the board')).toEqual([
+      [['Home'], 'Move to the start of the row'],
+      [['End'], 'Move to the end of the row'],
+      [['Ctrl+Home'], 'Move to the first cell'],
+      [['Ctrl+End'], 'Move to the last cell'],
+      [['PageUp'], 'Move up three rows'],
+      [['PageDown'], 'Move down three rows'],
+    ])
+  })
+
   it('reads the page keys, history with its Shift chord', () => {
     expect(rowsIn('Anywhere')).toEqual([
       [['Ctrl+Z'], 'Undo'],
@@ -115,7 +126,7 @@ describe('the shortcuts list', () => {
   it('leads every Ctrl chord with the one modifier the page swaps', () => {
     const chords = SHORTCUT_SECTIONS.flatMap((section) => section.rows.flatMap((row) => row.chords))
     const modified = chords.filter((chord) => chord.includes(MODIFIER))
-    expect(modified).toHaveLength(4)
+    expect(modified).toHaveLength(6)
     for (const chord of modified) expect(chord[0]).toBe(MODIFIER)
   })
 

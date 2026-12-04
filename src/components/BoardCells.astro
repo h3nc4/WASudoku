@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { A11Y } from '../core/text/a11y'
 import { CELL_TESTID, type DrawnCell } from './view'
 
 interface Props {
@@ -26,8 +27,8 @@ const { rows } = Astro.props
 ---
 
 {
-  rows.map((row) => (
-    <div role="row">
+  rows.map((row, at) => (
+    <div role="row" aria-label={A11Y.cell.row(at + 1)}>
       {row.map((cell) => (
         <div role="gridcell" class="c" data-testid={CELL_TESTID.face} {...cell.attributes}>
           {cell.wrong && (

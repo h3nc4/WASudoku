@@ -25,11 +25,13 @@ import { createStatsStore, localToday } from '../runtime/stats'
 import { pageStorage } from '../runtime/storage'
 import type { Store } from '../runtime/store'
 import { bindAnalysis } from './analysis'
+import { bindStateAnnouncer } from './announcer'
 import { startFromQuery } from './boot'
 import { pasteFromClipboard } from './clipboard'
 import { bindControls } from './controls'
 import { bindDaily } from './daily'
 import { bindDialogs } from './dialogs'
+import { bindDisplayMenu } from './display'
 import { all, closestTo, Disposer, required } from './dom'
 import { bindBoard } from './grid'
 import { bindAnnouncer, bindHint } from './hint'
@@ -84,12 +86,14 @@ export function mountApp(doc: Document, store: Store, ports: AppPorts): () => vo
   disposer.add(bindControls(doc, store, { confirmReveal: dialogs.confirmReveal, notify }))
   disposer.add(bindHint(doc, store))
   disposer.add(bindAnnouncer(doc, store))
+  disposer.add(bindStateAnnouncer(doc, store))
   disposer.add(bindWalkthrough(doc, store))
   const paste = pasteFromClipboard(doc.defaultView?.navigator.clipboard, store, toastSink(toaster))
   disposer.add(bindMenus(doc, store, ports.address, dialogs.startOver, paste, ports.stats.today))
   disposer.add(bindStats(doc, store, ports.stats, toaster))
   disposer.add(bindDaily(doc, store, ports.stats))
   disposer.add(bindThemeToggle(required(doc, '#theme-button', HTMLElement)))
+  disposer.add(bindDisplayMenu(doc))
   disposer.add(bindShortcuts(doc, toaster.raise))
   for (const area of KEEP_FOCUS.flatMap((selector) => all(doc, selector, HTMLElement))) {
     disposer.on(area, 'mousedown', (event) => {

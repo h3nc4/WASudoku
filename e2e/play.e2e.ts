@@ -109,7 +109,10 @@ test.describe('play', () => {
     await cell(page, R1C3).click()
     for (const key of ['1', '2', '4']) await page.keyboard.press(key)
     await expect(notesOf(page, R1C3)).toHaveText('124')
-    await expect(cell(page, R1C3)).toHaveAttribute('aria-label', 'R1C3, empty, candidates 1, 2, 4')
+    await expect(cell(page, R1C3)).toHaveAttribute(
+      'aria-label',
+      'Row 1, column 3, empty, candidates 1, 2, 4',
+    )
 
     await page.getByRole('radio', { name: 'Center' }).click()
     await cell(page, R1C4).click()

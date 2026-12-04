@@ -122,6 +122,18 @@ describe('createToaster', () => {
     expect(host.style.getPropertyValue('--front-height')).toBe('0px')
   })
 
+  it('speaks a failure as an alert, and a toast that changes tone takes the role of the new one', () => {
+    const { host, wide } = mount()
+    const toaster = createToaster(host, { wide: wide.list })
+    const item = toaster.show('Failed to generate a new puzzle.', {
+      id: 'generateFailed',
+      tone: 'error',
+    })
+    expect(item).toHaveAttribute('role', 'alert')
+    toaster.show('New puzzle generated!', { id: 'generateFailed', tone: 'success' })
+    expect(item).toHaveAttribute('role', 'status')
+  })
+
   it.each([
     ['success', '#i-toast-success'],
     ['error', '#i-toast-error'],

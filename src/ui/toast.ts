@@ -19,7 +19,7 @@
 import { iconHref, type IconName } from '../components/icons'
 import { TOAST_ACTIONS } from '../core/text/messages'
 
-// A polite live region of status toasts in a manual popover, in the top layer without light dismiss.
+// A live region in a manual popover, in the top layer without light dismiss, where a failure speaks as an alert.
 // Content outside an open modal is inert even there, and the region moves into the open dialog.
 
 export type ToastTone = 'success' | 'error' | 'info'
@@ -248,7 +248,6 @@ export function createToaster(host: HTMLElement, options: ToasterOptions = {}): 
 
   const create = (id: string | undefined): HTMLElement => {
     const item = doc.createElement('div')
-    item.setAttribute('role', 'status')
     item.setAttribute('aria-atomic', 'true')
     if (id !== undefined) item.dataset['id'] = id
     host.prepend(item)
@@ -265,6 +264,7 @@ export function createToaster(host: HTMLElement, options: ToasterOptions = {}): 
     unmounts.delete(shown)
     delete shown.dataset['leaving']
     shown.className = 'toast'
+    shown.setAttribute('role', tone === 'error' ? 'alert' : 'status')
     delete shown.dataset['tone']
     const parts: Element[] = []
     if (tone !== undefined) {

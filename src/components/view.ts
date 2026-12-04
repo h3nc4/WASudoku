@@ -16,6 +16,7 @@
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { A11Y } from '../core/text/a11y'
 import { formatTime } from '../core/text/format'
 
 /** What the markup draws, as plain data. Astro renders it at build and the UI modules patch it later. */
@@ -119,25 +120,22 @@ export const MAX_MISTAKES = 3
 
 export const DIFFICULTIES = ['Easy', 'Medium', 'Hard', 'Expert', 'Extreme'] as const
 
-/** The board's name for a cell, as the trace and the hint strip print it. */
-export const cellName = (index: number): string =>
-  `R${String(Math.floor(index / BOARD_SIZE) + 1)}C${String((index % BOARD_SIZE) + 1)}`
-
-// "1, 2, 3", which keeps the visible digits in order within the name, as WCAG 2.5.3 asks.
-const spoken = (digits: readonly Digit[]): string => digits.join(', ')
-
 /** What a screen reader hears for a cell. A note never reads as a placed digit. */
 export function cellLabel(index: number, cell: CellView): string {
-  const parts = [cellName(index)]
+  const words = A11Y.cell
+  const row = Math.floor(index / BOARD_SIZE) + 1
+  const parts = [words.name(row, (index % BOARD_SIZE) + 1)]
   if (cell.value === undefined) {
-    parts.push('empty')
-    if (cell.corner?.length) parts.push(`candidates ${spoken(cell.corner)}`)
-    if (cell.center?.length) parts.push(`center notes ${spoken(cell.center)}`)
+    parts.push(words.empty)
+    if (cell.corner?.length) parts.push(words.candidates(cell.corner))
+    if (cell.center?.length) parts.push(words.centerNotes(cell.center))
   } else {
-    parts.push(String(cell.value))
-    if (cell.given) parts.push('given')
+    parts.push(words.digit(cell.value))
+    if (cell.given) parts.push(words.given)
   }
-  if (cell.invalid) parts.push('wrong')
+  if (cell.invalid) parts.push(words.wrong)
+  if (cell.target) parts.push(words.hintTarget)
+  else if (cell.cause) parts.push(words.hintReason)
   return parts.join(', ')
 }
 

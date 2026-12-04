@@ -39,8 +39,8 @@ import {
   shallowEqual,
 } from './dom'
 
-// Roving tabindex for the role=grid board, with one cell in the tab order and Home and End keys.
-// The arrows belong to the core keymap, because they move the game's selection.
+// Roving tabindex for the role=grid board, with one cell in the tab order and Home, End and page keys.
+// The core keymap moves the game's selection with the arrows. A read-only board has no selection to move, and the grid moves focus there.
 
 /** Cells per row of the board. */
 export const GRID_SIZE = 9
@@ -57,17 +57,48 @@ export interface GridKey {
   readonly shift: boolean
 }
 
+const PAGE_ROWS = 3
+
+const ARROW_STEPS: Readonly<Record<string, number>> = {
+  ArrowUp: -GRID_SIZE,
+  ArrowDown: GRID_SIZE,
+  ArrowLeft: -1,
+  ArrowRight: 1,
+}
+
+/** The board's state, which decides what an arrow key does. */
+export interface GridMode {
+  /** The game takes no selection, and the grid moves focus alone. */
+  readonly readOnly: boolean
+  /** Left and right step through the solution and leave the cells alone. */
+  readonly stepping: boolean
+}
+
+const PLAY: GridMode = { readOnly: false, stepping: false }
+
+const clamp = (index: number): number => Math.min(Math.max(index, 0), GRID_CELLS - 1)
+
 /** The cell a key moves to from `index`, or null for a key the grid leaves to the keymap. */
-export function gridTarget(index: number, press: GridKey): number | null {
-  if (press.alt || press.shift || press.meta) return null
+export function gridTarget(index: number, press: GridKey, mode: GridMode = PLAY): number | null {
+  if (press.alt || press.shift) return null
+  const board = press.ctrl || press.meta
   const rowStart = index - (index % GRID_SIZE)
   switch (press.key) {
     case 'Home':
-      return press.ctrl ? 0 : rowStart
+      return board ? 0 : rowStart
     case 'End':
-      return press.ctrl ? GRID_CELLS - 1 : rowStart + GRID_SIZE - 1
-    default:
-      return null
+      return board ? GRID_CELLS - 1 : rowStart + GRID_SIZE - 1
+    case 'PageUp':
+      return board ? null : clamp(index - PAGE_ROWS * GRID_SIZE)
+    case 'PageDown':
+      return board ? null : clamp(index + PAGE_ROWS * GRID_SIZE)
+    default: {
+      const step = ARROW_STEPS[press.key]
+      const sideways = press.key === 'ArrowLeft' || press.key === 'ArrowRight'
+      if (step === undefined || board || !mode.readOnly || (mode.stepping && sideways)) return null
+      const next = index + step
+      return next < 0 || next >= GRID_CELLS ? index : next
+    }
   }
 }
 
@@ -76,6 +107,8 @@ export interface GridOptions {
   readonly onSelect: (index: number) => void
   /** Focus left the board for somewhere else on the page. */
   readonly onLeave?: () => void
+  /** Read on each key, since the board's mode changes as the game does. */
+  readonly mode?: () => GridMode
 }
 
 export interface GridHandle {
@@ -130,7 +163,7 @@ export function bindGrid(grid: HTMLElement, options: GridOptions): GridHandle {
         alt: event.altKey,
         shift: event.shiftKey,
       }
-      const next = gridTarget(at, press)
+      const next = gridTarget(at, press, options.mode?.())
       if (next === null) return
       event.preventDefault()
       focus(next)
@@ -194,11 +227,14 @@ export function bindBoard(doc: Document, store: Store): () => void {
   const select = (index: number | null) => {
     store.dispatch({ type: 'select', index: index === null ? null : toCellIndex(index) })
   }
+  const view = store.select(selectGrid, shallowEqual<GridView>)
+  const mode = store.select(selectMode)
   const grid = bindGrid(board, {
     onSelect: select,
     onLeave: () => {
       select(null)
     },
+    mode: () => ({ readOnly: view().readOnly, stepping: mode() === 'walkthrough' }),
   })
   disposer.add(grid.dispose)
 
@@ -231,7 +267,6 @@ export function bindBoard(doc: Document, store: Store): () => void {
     }),
   )
 
-  const view = store.select(selectGrid, shallowEqual<GridView>)
   disposer.add(
     watch(() => {
       const { paused, solving, readOnly, pulse } = view()

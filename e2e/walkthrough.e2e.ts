@@ -129,7 +129,7 @@ test.describe('a shared puzzle link', () => {
     await expect(page).toHaveURL(/\/$/)
     await dialog.getByRole('button', { name: 'Start puzzle' }).click()
     await expect(page.locator('[data-status="difficulty"]')).toHaveText('Custom')
-    await expect(cell(page, 0)).toHaveAttribute('aria-label', 'R1C1, 5, given')
+    await expect(cell(page, 0)).toHaveAttribute('aria-label', 'Row 1, column 1, digit 5, given')
     await expect(page.locator('#toasts')).toContainText(
       'Puzzle is valid and has a unique solution.',
     )
@@ -195,9 +195,9 @@ test('keyboard only: pick a puzzle, move, type, note and undo', async ({ page, o
   await page.keyboard.press('n')
   await expect(page.getByRole('radio', { name: 'Corner' })).toBeChecked()
   await page.keyboard.press('2')
-  await expect(cell(page, 3)).toHaveAttribute('aria-label', 'R1C4, empty, candidates 2')
+  await expect(cell(page, 3)).toHaveAttribute('aria-label', 'Row 1, column 4, empty, candidates 2')
   await page.keyboard.press('ControlOrMeta+z')
-  await expect(cell(page, 3)).toHaveAttribute('aria-label', 'R1C4, empty')
+  await expect(cell(page, 3)).toHaveAttribute('aria-label', 'Row 1, column 4, empty')
   await page.keyboard.press('Tab')
   await expect(cell(page, 3)).not.toBeFocused()
   await expect(cell(page, 3)).toHaveAttribute('tabindex', '0')

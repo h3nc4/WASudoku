@@ -160,8 +160,9 @@ export const test = base.extend<Fixtures, { site: string }>({
   },
 })
 
+/** The start of a cell's accessible name, which spells out its row and column. */
 export const cellName = (index: number): string =>
-  `R${Math.floor(index / ROW) + 1}C${(index % ROW) + 1}`
+  `Row ${Math.floor(index / ROW) + 1}, column ${(index % ROW) + 1}`
 
 export { expect }
 export {
