@@ -58,7 +58,7 @@ test.describe('first visit', () => {
     for (const difficulty of DIFFICULTIES) {
       if (difficulty !== 'Easy') {
         await page.locator('#new-button').click()
-        await page.getByRole('menuitem', { name: difficulty }).click()
+        await page.getByRole('menuitem', { name: difficulty, exact: true }).click()
       }
       await expect(page.locator('[data-status="difficulty"]')).toHaveText(difficulty, {
         timeout: 30_000,

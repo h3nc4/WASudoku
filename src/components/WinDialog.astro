@@ -45,6 +45,7 @@ const { summary } = Astro.props
         Puzzle solved
       </h2>
       <p id="win-summary" class="text-muted-foreground text-sm">{summary}</p>
+      <p id="win-stats" class="text-muted-foreground text-sm" hidden></p>
     </div>
     {/* The analysis binding fills this once the solver has read the puzzle. */}
     <section id="win-analysis" hidden></section>

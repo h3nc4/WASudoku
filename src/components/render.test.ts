@@ -67,7 +67,7 @@ describe('the first visit', async () => {
     expect(doc.querySelector('main')).toHaveAttribute('inert')
     const card = doc.querySelector('section[aria-labelledby="welcome-title"]')
     expect(doc.getElementById('welcome-title')?.textContent.trim()).toBe('Welcome to WASudoku')
-    expect(card?.querySelectorAll('button')).toHaveLength(7)
+    expect(card?.querySelectorAll('button')).toHaveLength(8)
   })
 
   it('opens the dialogs natively, with names and a form that closes them', () => {
@@ -78,6 +78,7 @@ describe('the first visit', async () => {
       'reveal-dialog',
       'pending-dialog',
       'shortcuts-dialog',
+      'stats-dialog',
     ])
     for (const dialog of dialogs) {
       expect(dialog).not.toHaveAttribute('open')
@@ -140,7 +141,7 @@ describe('the first visit', async () => {
       for (const item of items) expect(item).toHaveAttribute('tabindex', '-1')
     }
     // The custom entry is there for script to show, hidden and disabled on the selection screen.
-    expect(doc.querySelectorAll('#new-menu [role="menuitem"]:not([hidden])')).toHaveLength(5)
+    expect(doc.querySelectorAll('#new-menu [role="menuitem"]:not([hidden])')).toHaveLength(6)
     expect(doc.querySelector('#new-menu [data-action="custom"]')).toBeDisabled()
   })
 
@@ -187,7 +188,7 @@ describe('the first visit', async () => {
 
   it('draws every icon from the inline sprite', () => {
     const symbols = new Set([...doc.querySelectorAll('svg.sprite symbol')].map((s) => s.id))
-    expect(symbols.size).toBe(29)
+    expect(symbols.size).toBe(31)
     const uses = [...doc.querySelectorAll('use')].map((u) => u.getAttribute('href')?.slice(1))
     expect(uses.length).toBeGreaterThan(0)
     for (const id of uses) expect(symbols.has(id ?? '')).toBe(true)

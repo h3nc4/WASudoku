@@ -59,7 +59,8 @@ const gameSave = (boards: readonly string[], index: number): string =>
     difficulty: 'easy',
   })
 
-const metrics = (timer: number, mistakes: number) => JSON.stringify({ timer, mistakes })
+const metrics = (timer: number, mistakes: number, hints = 0) =>
+  JSON.stringify(hints === 0 ? { timer, mistakes } : { timer, mistakes, hints })
 
 const EMPTY_POOL_SAVE = '{"puzzlePool":{"easy":[],"medium":[],"hard":[],"expert":[],"extreme":[]}}'
 /** Generated puzzles keep the solver's dots, which the e2e pool writes as zeros. */
@@ -208,14 +209,14 @@ describe('a whole session through createStore', () => {
     }
     expect(mode()).toBe('won')
     expect(board).toBe(SOLUTION)
-    expect(store.select(selectWin)()).toEqual({ difficulty: 'easy', mistakes: 1 })
+    expect(store.select(selectWin)()).toEqual({ difficulty: 'easy', mistakes: 1, daily: null })
     expect(Object.fromEntries(storage.items)).toEqual({
       [STORAGE_KEYS.POOL]: FULL_POOL_SAVE,
-      [STORAGE_KEYS.METRICS]: metrics(seconds, 1),
+      [STORAGE_KEYS.METRICS]: metrics(seconds, 1, 1),
       [STORAGE_KEYS.GAME]: gameSave(boards, boards.length - 1),
     })
     timers.advance(10 * SECOND)
-    expect(storage.items.get(STORAGE_KEYS.METRICS)).toBe(metrics(seconds, 1))
+    expect(storage.items.get(STORAGE_KEYS.METRICS)).toBe(metrics(seconds, 1, 1))
     expect(deps.log.error).not.toHaveBeenCalled()
   })
 })

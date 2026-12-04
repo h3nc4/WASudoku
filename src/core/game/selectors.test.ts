@@ -404,6 +404,7 @@ describe('selectors', () => {
                 puzzle: board(PUZZLE),
                 solution: board(SOLUTION),
                 difficulty: null,
+                daily: null,
               },
             },
             metrics: { status: 'absent' },
@@ -444,6 +445,7 @@ describe('selectors', () => {
                 puzzle: blankBoard,
                 solution: board(SOLUTION),
                 difficulty: null,
+                daily: null,
               },
             },
             metrics: { status: 'absent' },
@@ -528,7 +530,7 @@ describe('selectors', () => {
 
     it('opens the win dialog after a win, held back while a puzzle is offered', () => {
       const won = run(start(solvedExcept(0)), [select(0), digit(5)])
-      expect(selectWin(won)).toEqual({ difficulty: 'easy', mistakes: 0 })
+      expect(selectWin(won)).toEqual({ difficulty: 'easy', mistakes: 0, daily: null })
       expect(selectWin({ ...won, offer: PUZZLE })).toBeNull()
       expect(selectWin(start())).toBeNull()
     })
@@ -716,6 +718,7 @@ describe('selectors', () => {
                 puzzle: board(solvedExcept(0, 10, 72)),
                 solution: null,
                 difficulty: null,
+                daily: null,
               },
             },
             metrics: { status: 'absent' },

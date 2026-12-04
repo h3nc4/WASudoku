@@ -31,6 +31,7 @@ import {
   valueAt,
 } from '../board'
 import { elapsedSeconds } from '../clock'
+import type { DayKey } from '../daily'
 import { type CellIndex, type Digit, DIGITS, EMPTY_MASK, withDigit } from '../digits'
 import { boxOf, CELLS, colOf, isPeer, lookup, rowOf, SIZE } from '../geometry'
 import type { History } from '../history'
@@ -60,6 +61,7 @@ import {
   playOf,
   type State,
 } from './state'
+import type { WinRecord } from './stats'
 import type { CauseCell, Hint, Step } from './steps'
 import { currentStep, walkBoard, walkCandidates } from './walkthrough'
 
@@ -70,6 +72,7 @@ export { DIFFICULTIES, type Difficulty, isDifficulty } from '../pool'
 export type { MessageId, Tone } from './effects'
 export type { SolveBlock } from './guards'
 export { INPUT_MODES, type InputMode, type Mode, type State } from './state'
+export type { WinRecord } from './stats'
 export type { CauseCell, CellDigit, Hint, Step, Technique } from './steps'
 
 /** Mistakes the status bar counts against, a limit it shows without enforcing. */
@@ -369,7 +372,11 @@ export function selectControls(state: State): Controls {
 
 /** The difficulty a generate in flight is for, which the selection screen marks. */
 export const selectGenerating = ({ pending }: State): Difficulty | null =>
-  pending?.task === 'generate' ? pending.difficulty : null
+  pending?.task === 'generate' && pending.daily === undefined ? pending.difficulty : null
+
+/** True while a daily puzzle is being generated, which the daily entry marks as busy. */
+export const selectGeneratingDaily = ({ pending }: State): boolean =>
+  pending?.task === 'generate' && pending.daily !== undefined
 
 export interface StatusView {
   readonly difficulty: Difficulty | null
@@ -402,13 +409,31 @@ export function selectSeconds(state: State, now: number): number {
 export interface WinView {
   readonly difficulty: Difficulty | null
   readonly mistakes: number
+  readonly daily: DayKey | null
 }
 
 /** The win dialog, held back while an offered puzzle asks first. */
 export function selectWin(state: State): WinView | null {
   const { game } = state
   if (game.mode !== 'won' || state.offer !== null) return null
-  return { difficulty: game.play.difficulty, mistakes: game.play.mistakes }
+  return { difficulty: game.play.difficulty, mistakes: game.play.mistakes, daily: game.play.daily }
+}
+
+/** The solved puzzle for the statistics, or null while playing and for a puzzle without a difficulty. */
+export function selectWinRecord({ game }: State): WinRecord | null {
+  if (game.mode !== 'won') return null
+  const { play } = game
+  const { difficulty } = play
+  if (difficulty === null) return null
+  return {
+    puzzle: boardToString(play.puzzle),
+    difficulty,
+    // A won clock is stopped, so no moment of the page changes what it reads.
+    seconds: elapsedSeconds(play.clock, 0),
+    mistakes: play.mistakes,
+    hints: play.hints,
+    daily: play.daily,
+  }
 }
 
 export type { Analysis }

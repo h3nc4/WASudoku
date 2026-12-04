@@ -24,7 +24,8 @@ import type { State } from './state'
 export type SolverTask =
   | { readonly kind: 'solve'; readonly puzzle: string }
   | { readonly kind: 'validate'; readonly puzzle: string }
-  | { readonly kind: 'generate'; readonly difficulty: Difficulty }
+  /** A seed pins the puzzle, as a daily puzzle needs. Without one the runtime picks its own. */
+  | { readonly kind: 'generate'; readonly difficulty: Difficulty; readonly seed?: number }
 
 /** Toasts by id. The UI maps each id to text in the player's locale. */
 export type MessageId =

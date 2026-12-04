@@ -42,7 +42,10 @@ interface GoldenGame {
 interface Golden {
   readonly keys: unknown
   readonly games: readonly GoldenGame[]
-  readonly metrics: readonly { readonly value: unknown; readonly text: string }[]
+  readonly metrics: readonly {
+    readonly value: { readonly timer: number; readonly mistakes: number }
+    readonly text: string
+  }[]
   readonly pool: { readonly value: unknown; readonly text: string }
 }
 
@@ -79,6 +82,23 @@ describe('saves the React app wrote', () => {
     },
   )
 
+  it('keeps the day of a daily puzzle after the fields of every earlier save', () => {
+    const full = GOLDEN.games.find(({ label }) => label === 'a full history')?.text ?? ''
+    const daily = `${full.slice(0, -1)},"daily":"2026-12-03"}`
+    const loaded = readGame(daily)
+    if (loaded.status !== 'ok') throw new Error(loaded.status)
+    expect(loaded.value.daily).toBe('2026-12-03')
+    expect(writeGame(loaded.value)).toBe(daily)
+    const plain = readGame(full)
+    expect(plain.status === 'ok' && plain.value.daily).toBeNull()
+  })
+
+  it('loads a day that is no date as an ordinary game', () => {
+    const full = GOLDEN.games.find(({ label }) => label === 'a full history')?.text ?? ''
+    const loaded = readGame(`${full.slice(0, -1)},"daily":"someday"}`)
+    expect(loaded.status === 'ok' && loaded.value.daily).toBeNull()
+  })
+
   it.each(UNTOUCHED)('ignores the untouched %s', (label) => {
     const game = GOLDEN.games.find((entry) => entry.label === label)
     expect(readGame(game?.text ?? null)).toEqual({ status: 'absent' })
@@ -95,7 +115,8 @@ describe('saves the React app wrote', () => {
 
   it('reads and writes the metrics', () => {
     for (const { value, text } of GOLDEN.metrics) {
-      expect(readMetrics(text)).toEqual({ status: 'ok', value })
+      // The React app counted no hints, which read as zero.
+      expect(readMetrics(text)).toEqual({ status: 'ok', value: { ...value, hints: 0 } })
       const loaded = readMetrics(text)
       if (loaded.status === 'ok') expect(writeMetrics(loaded.value)).toBe(text)
     }

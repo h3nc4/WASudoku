@@ -18,6 +18,7 @@
  */
 import Button from './Button.astro'
 import type { Variant } from './controls'
+import { DAILY_TEXT } from '../core/text/daily'
 import Icon from './Icon.astro'
 import { DIFFICULTIES } from './view'
 
@@ -48,6 +49,14 @@ const { variant, custom } = Astro.props
   aria-labelledby="new-button"
   class="menu [position-anchor:--new-button]"
 >
+  <button type="button" role="menuitem" tabindex="-1" class="menu-item" data-action="daily">
+    <Icon name="calendar-days" class="mr-2 size-4" />
+    <span data-daily-label>{DAILY_TEXT.daily}</span>
+    <span class="text-muted-foreground ml-auto pl-3 text-xs" data-daily-done hidden
+      >{DAILY_TEXT.dailyDone}</span
+    >
+  </button>
+  <div role="separator" class="bg-border -mx-1 my-1 h-px"></div>
   {
     DIFFICULTIES.map((level) => (
       <button

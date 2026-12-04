@@ -36,7 +36,7 @@ import {
   onValidateFailed,
 } from './entering'
 import type { Event, EventType } from './events'
-import { isClockRunning } from './guards'
+import { canRequestHint, isClockRunning } from './guards'
 import { onDismissHint, onHint, onHintFailed, onHintSolved } from './hint'
 import { onLoaded, savedGame, savedMetrics } from './persist'
 import {
@@ -44,6 +44,7 @@ import {
   onAutoFill,
   onClear,
   onCycleMode,
+  onDaily,
   onDigit,
   onErase,
   onGenerated,
@@ -103,7 +104,7 @@ function onReply(state: State, event: Extract<Event, { id: unknown }>): Outcome 
       return pending.task === 'validate' ? onValidated(next, event.verdict) : stay(state)
     case 'generated':
       return pending.task === 'generate'
-        ? onGenerated(next, pending.difficulty, event.puzzle)
+        ? onGenerated(next, pending.difficulty, event.puzzle, pending.daily ?? null)
         : stay(state)
     case 'failed':
       switch (pending.task) {
@@ -147,6 +148,7 @@ const HANDLERS: Handlers = {
   dismissHint: onDismissHint,
   solve: onSolve,
   newGame: (state, event) => onNewGame(state, event.difficulty),
+  daily: (state, event) => onDaily(state, event.day),
   enterCustom: onEnterCustom,
   validate: onValidate,
   pause: onPause,
@@ -212,7 +214,7 @@ function syncClock(state: State, now: number): State {
 const clockOf = (state: State): Clock | null => playOf(state.game)?.clock ?? null
 
 const sameMetrics = (a: Metrics | null, b: Metrics | null): boolean =>
-  a?.timer === b?.timer && a?.mistakes === b?.mistakes
+  a?.timer === b?.timer && a?.mistakes === b?.mistakes && a?.hints === b?.hints
 
 const metricsAt = (state: State, now: number): Metrics | null =>
   state.game.mode === 'selecting' ? null : savedMetrics(state, now)
@@ -271,10 +273,29 @@ function merge(own: readonly Effect[], extra: readonly Effect[]): Effect[] {
   return [...own, ...kept]
 }
 
+/** A hint the player asked for counts once against the play, however many presses its stages take. */
+function countHint(prev: State, next: State, event: Event): State {
+  const { game } = next
+  if (
+    event.type === 'hint' &&
+    prev.game.mode === 'playing' &&
+    prev.game.hint?.kind !== 'step' &&
+    canRequestHint(prev) &&
+    game.mode === 'playing'
+  ) {
+    return { ...next, game: { ...game, play: { ...game.play, hints: game.play.hints + 1 } } }
+  }
+  return next
+}
+
 /** The game after one event at time `now`, with the effects the runtime performs for it, in order. */
 export function update(state: State, event: Event, now: number): Outcome {
   const outcome = handle(event.type, state, event, now)
   const effects = [...outcome.effects]
-  const next = syncClock(afterBoardChange(state, settleSticky(state, outcome.state), effects), now)
+  const next = countHint(
+    state,
+    syncClock(afterBoardChange(state, settleSticky(state, outcome.state), effects), now),
+    event,
+  )
   return { state: next, effects: merge(effects, implied(state, next, now)) }
 }

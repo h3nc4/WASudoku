@@ -23,6 +23,7 @@ import { userEvent } from 'vitest/browser'
 import { bindKeyboard } from '../runtime/keyboard'
 import { answerSolve, type Harness, harness, playing, PUZZLE } from '../test/app-page'
 import { mountBuiltPage } from '../test/built-page'
+import { fakeStatsPorts } from '../test/stats-ports'
 import { mountApp } from './app'
 import { createToaster } from './toast'
 
@@ -52,6 +53,7 @@ describe('the bound page in a real engine', () => {
         toaster,
         address: { search: '', href: location.href },
         history: { state: null, replaceState: () => undefined },
+        stats: fakeStatsPorts(),
       }),
     )
     return test

@@ -22,17 +22,20 @@ import { harness, mountPage, pendingId, playing, savedGame } from '../test/app-p
 import { bindMenus, newPuzzleEvent } from './menus'
 
 const ADDRESS = { search: '', href: 'https://wasudoku.h3nc4.com/' }
+const today = () => '2026-12-03'
 const item = (selector: string) => document.querySelector<HTMLElement>(selector)!
 
 describe('newPuzzleEvent', () => {
   it('reads a difficulty or the custom action off a button', () => {
     const button = document.createElement('button')
     button.dataset['difficulty'] = 'hard'
-    expect(newPuzzleEvent(button)).toEqual({ type: 'newGame', difficulty: 'hard' })
+    expect(newPuzzleEvent(button, today)).toEqual({ type: 'newGame', difficulty: 'hard' })
     button.dataset['difficulty'] = 'impossible'
-    expect(newPuzzleEvent(button)).toBeNull()
+    expect(newPuzzleEvent(button, today)).toBeNull()
     button.dataset['action'] = 'custom'
-    expect(newPuzzleEvent(button)).toEqual({ type: 'enterCustom' })
+    expect(newPuzzleEvent(button, today)).toEqual({ type: 'enterCustom' })
+    button.dataset['action'] = 'daily'
+    expect(newPuzzleEvent(button, today)).toEqual({ type: 'daily', day: '2026-12-03' })
   })
 })
 
@@ -53,7 +56,7 @@ describe('bindMenus', () => {
   })
 
   function start(test = playing()) {
-    dispose = bindMenus(document, test.store, ADDRESS, startOver, paste)
+    dispose = bindMenus(document, test.store, ADDRESS, startOver, paste, today)
     return test
   }
 

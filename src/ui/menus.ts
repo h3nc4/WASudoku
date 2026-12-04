@@ -25,10 +25,17 @@ import { all, closestTo, Disposer, required, setAttr, setHidden } from './dom'
 import { bindMenu } from './menu'
 
 /** The event a new-puzzle button stands for, from its data-difficulty or data-action. */
-export function newPuzzleEvent(button: HTMLElement): GameEvent | null {
+export function newPuzzleEvent(button: HTMLElement, today: () => string): GameEvent | null {
   const difficulty = button.dataset['difficulty']
   if (isDifficulty(difficulty)) return { type: 'newGame', difficulty }
-  return button.dataset['action'] === 'custom' ? { type: 'enterCustom' } : null
+  switch (button.dataset['action']) {
+    case 'custom':
+      return { type: 'enterCustom' }
+    case 'daily':
+      return { type: 'daily', day: today() }
+    default:
+      return null
+  }
 }
 
 /** The share and new puzzle menus, and the selection screen's buttons. */
@@ -38,6 +45,7 @@ export function bindMenus(
   address: Address,
   startOver: (event: GameEvent) => void,
   paste: () => void,
+  today: () => string,
 ): () => void {
   const disposer = new Disposer()
   const share = required(doc, '#share-menu', HTMLElement)
@@ -54,7 +62,7 @@ export function bindMenus(
 
   disposer.on(fresh, 'click', (event) => {
     const item = closestTo(event, '[role="menuitem"]')
-    const chosen = item === null ? null : newPuzzleEvent(item)
+    const chosen = item === null ? null : newPuzzleEvent(item, today)
     if (chosen !== null) startOver(chosen)
   })
 
@@ -65,7 +73,7 @@ export function bindMenus(
       paste()
       return
     }
-    const chosen = button === null ? null : newPuzzleEvent(button)
+    const chosen = button === null ? null : newPuzzleEvent(button, today)
     if (chosen !== null) store.dispatch(chosen)
   })
 

@@ -21,11 +21,14 @@ import { browserDeps } from '../runtime/browser'
 import type { AddressBar } from '../runtime/deps'
 import { type Runtime, startRuntime } from '../runtime/main'
 import type { Address } from '../runtime/share-link'
+import { createStatsStore, localToday } from '../runtime/stats'
+import { pageStorage } from '../runtime/storage'
 import type { Store } from '../runtime/store'
 import { bindAnalysis } from './analysis'
 import { startFromQuery } from './boot'
 import { pasteFromClipboard } from './clipboard'
 import { bindControls } from './controls'
+import { bindDaily } from './daily'
 import { bindDialogs } from './dialogs'
 import { all, closestTo, Disposer, required } from './dom'
 import { bindBoard } from './grid'
@@ -34,6 +37,8 @@ import { bindLayout } from './layout'
 import { bindMenus } from './menus'
 import { bindPad } from './pad'
 import { bindShortcuts } from './shortcuts'
+import type { StatsPorts } from './stats'
+import { bindStats } from './stats-entry'
 import { bindStatus } from './status'
 import { bindThemeToggle } from './theme'
 import { createToaster, type Toaster } from './toast'
@@ -59,6 +64,7 @@ export interface AppPorts {
   readonly toaster: Toaster
   readonly address: Address
   readonly history: AddressBar
+  readonly stats: StatsPorts
 }
 
 /** Binds every widget on the page to the store, and returns the function that unbinds them. */
@@ -80,7 +86,9 @@ export function mountApp(doc: Document, store: Store, ports: AppPorts): () => vo
   disposer.add(bindAnnouncer(doc, store))
   disposer.add(bindWalkthrough(doc, store))
   const paste = pasteFromClipboard(doc.defaultView?.navigator.clipboard, store, toastSink(toaster))
-  disposer.add(bindMenus(doc, store, ports.address, dialogs.startOver, paste))
+  disposer.add(bindMenus(doc, store, ports.address, dialogs.startOver, paste, ports.stats.today))
+  disposer.add(bindStats(doc, store, ports.stats, toaster))
+  disposer.add(bindDaily(doc, store, ports.stats))
   disposer.add(bindThemeToggle(required(doc, '#theme-button', HTMLElement)))
   disposer.add(bindShortcuts(doc, toaster.raise))
   for (const area of KEEP_FOCUS.flatMap((selector) => all(doc, selector, HTMLElement))) {
@@ -120,6 +128,10 @@ export function startApp(scope: Scope, solver?: Parameters<typeof browserDeps>[2
     toaster,
     address: scope.location,
     history: scope.history,
+    stats: {
+      store: createStatsStore(pageStorage(scope), scope.console),
+      today: () => localToday(),
+    },
   })
   return () => {
     unmount()

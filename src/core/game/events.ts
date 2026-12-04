@@ -62,6 +62,8 @@ export type UserEvent =
   | { readonly type: 'dismissHint' }
   | { readonly type: 'solve' }
   | { readonly type: 'newGame'; readonly difficulty: Difficulty }
+  /** Start the daily puzzle of a day, whose key the page reads off the player's own clock. */
+  | { readonly type: 'daily'; readonly day: string }
   | { readonly type: 'enterCustom' }
   | { readonly type: 'validate' }
   | { readonly type: 'pause' }

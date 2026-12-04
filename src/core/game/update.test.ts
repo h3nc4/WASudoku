@@ -1357,6 +1357,7 @@ describe('update', () => {
         puzzle: board(PUZZLE),
         solution,
         difficulty: null,
+        daily: null,
       })
       for (const solution of [null, board(NEAR), board(SOLUTION.replace('5', '9'))]) {
         const { state } = step(INITIAL_STATE, {
@@ -1460,6 +1461,7 @@ describe('update', () => {
           puzzle: play(state).puzzle,
           solution: board(SOLUTION),
           difficulty: 'easy',
+          daily: null,
         }),
       )
       const walk = walkthrough()
@@ -1470,6 +1472,7 @@ describe('update', () => {
           puzzle: EMPTY_BOARD,
           solution: null,
           difficulty: null,
+          daily: null,
         }),
       )
       expect(serialize(INITIAL_STATE, STORAGE_KEYS.POOL, T0)).toBe(

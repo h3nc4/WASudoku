@@ -162,7 +162,10 @@ export function runTask(
     }
     case 'generate':
       return client
-        .run({ kind: 'generate', difficulty: task.difficulty, seed: seed() }, options)
+        .run(
+          { kind: 'generate', difficulty: task.difficulty, seed: task.seed ?? seed() },
+          task.seed === undefined ? options : { ...options, pinned: true },
+        )
         .then((decoded) => ({ kind: 'generate', decoded }))
   }
 }

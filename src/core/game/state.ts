@@ -18,6 +18,7 @@
 
 import type { Board } from '../board'
 import { type Clock, STOPPED_CLOCK } from '../clock'
+import type { DayKey } from '../daily'
 import type { CellIndex, Digit } from '../digits'
 import type { History } from '../history'
 import { type Difficulty, EMPTY_POOL, type Pool } from '../pool'
@@ -38,6 +39,9 @@ export interface Play {
   readonly difficulty: Difficulty | null
   readonly clock: Clock
   readonly mistakes: number
+  readonly hints: number
+  /** The day whose daily puzzle this is, or null for any other game. */
+  readonly daily: DayKey | null
   /** The solver gave up on this board, so solving stays off until the board changes. */
   readonly solveFailed: boolean
 }
@@ -66,7 +70,13 @@ export type Mode = Game['mode']
 /** The one solver request the player waits on, its id naming it so any other reply is dropped. Pool refills run apart from it. */
 export type Pending =
   | { readonly id: number; readonly task: 'solve' | 'hint' | 'validate' }
-  | { readonly id: number; readonly task: 'generate'; readonly difficulty: Difficulty }
+  | {
+      readonly id: number
+      readonly task: 'generate'
+      readonly difficulty: Difficulty
+      /** Set for a daily puzzle, whose seed the day fixes. */
+      readonly daily?: DayKey
+    }
 
 export type Task = Pending['task']
 
@@ -139,6 +149,7 @@ export const newPlay = (
   history: History,
   solution: Board | null,
   difficulty: Difficulty | null,
+  daily: DayKey | null = null,
 ): Play => ({
   puzzle,
   history,
@@ -146,6 +157,8 @@ export const newPlay = (
   difficulty,
   clock: STOPPED_CLOCK,
   mistakes: 0,
+  hints: 0,
+  daily,
   solveFailed: false,
 })
 

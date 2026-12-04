@@ -27,6 +27,7 @@ import {
   valueAt,
 } from '../board'
 import { MS_PER_SECOND } from '../clock'
+import { type DayKey, isDayKey } from '../daily'
 import { isDigit, isMask, maskOf, toDigit } from '../digits'
 import { CELL_COUNT, CELLS } from '../geometry'
 import { fromStack, type History, toStack } from '../history'
@@ -50,12 +51,14 @@ export interface SavedGame {
   /** Every cell's digit, or null when no solution is known. */
   readonly solution: Board | null
   readonly difficulty: Difficulty | null
+  readonly daily: DayKey | null
 }
 
-/** The clock in whole seconds and the mistake count. */
+/** The clock in whole seconds, the mistake count and the hints asked for. */
 export interface Metrics {
   readonly timer: number
   readonly mistakes: number
+  readonly hints: number
 }
 
 /** A game session as stored, five characters per cell. */
@@ -66,6 +69,8 @@ export interface PersistedGame {
   /** The 81 solution digits as one string, 0 where the solver left a gap. */
   readonly solution: string | null
   readonly difficulty: Difficulty | null
+  /** Absent for any game but a daily puzzle, which older saves never were. */
+  readonly daily?: DayKey
 }
 
 /** One storage key read back. A corrupt key costs only itself, and the reason is for the log. */
@@ -169,6 +174,7 @@ export function encodeGame(game: SavedGame): PersistedGame {
     initialBoard: encodeBoard(game.puzzle),
     solution: game.solution === null ? null : encodeSolution(game.solution),
     difficulty: game.difficulty,
+    ...(game.daily === null ? {} : { daily: game.daily }),
   }
 }
 
@@ -189,6 +195,9 @@ function readDifficulty(difficulty: unknown): Difficulty | null {
   return isDifficulty(difficulty) ? difficulty : null
 }
 
+// A day that is no date loads as an ordinary game rather than costing the saved board.
+const readDaily = (daily: unknown): DayKey | null => (isDayKey(daily) ? daily : null)
+
 function readCurrentGame(raw: Record<string, unknown>): SavedGame {
   if (raw['version'] !== GAME_FORMAT_VERSION) fail('Unknown game format')
   const { solution } = raw
@@ -200,6 +209,7 @@ function readCurrentGame(raw: Record<string, unknown>): SavedGame {
     puzzle: readBoard(raw['initialBoard']),
     solution: typeof solution === 'string' ? solutionBoard(solution) : null,
     difficulty: readDifficulty(raw['difficulty']),
+    daily: readDaily(raw['daily']),
   }
 }
 
@@ -249,6 +259,7 @@ function readLegacyGame(raw: Record<string, unknown>): SavedGame {
     puzzle: initialBoard === undefined ? EMPTY_BOARD : readLegacyBoard(initialBoard),
     solution: readLegacySolution(raw['solution']),
     difficulty: readDifficulty(raw['difficulty']),
+    daily: null,
   }
 }
 
@@ -295,11 +306,16 @@ const isTimer = (n: unknown): n is number => isCount(n) && n <= MAX_TIMER_SECOND
 function readMetricsValue(raw: unknown): Metrics {
   if (!isRecord(raw)) return fail('Bad metrics')
   const { timer, mistakes } = raw
-  return isTimer(timer) && isCount(mistakes) ? { timer, mistakes } : fail('Bad metrics')
+  // A save from before hints were counted has none, which reads as zero.
+  const hints = raw['hints'] ?? 0
+  return isTimer(timer) && isCount(mistakes) && isCount(hints)
+    ? { timer, mistakes, hints }
+    : fail('Bad metrics')
 }
 
-export const writeMetrics = ({ timer, mistakes }: Metrics): string =>
-  JSON.stringify({ timer, mistakes })
+/** Hints are written only once there is one, so a save without any is the text it always was. */
+export const writeMetrics = ({ timer, mistakes, hints }: Metrics): string =>
+  JSON.stringify(hints === 0 ? { timer, mistakes } : { timer, mistakes, hints })
 
 export const readMetrics = (text: string | null): Loaded<Metrics> => load(text, readMetricsValue)
 

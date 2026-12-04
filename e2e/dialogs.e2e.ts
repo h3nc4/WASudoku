@@ -24,7 +24,7 @@ import { cell, expect, PUZZLE, savedGame, test } from './fixtures'
 
 const R1C3 = 2
 const SHORT = { width: 360, height: 780 }
-const TALL = { width: 1920, height: 1080 }
+const TALL = { width: 1920, height: 1200 }
 const COPIED = /Board exported to clipboard\.|Failed to copy to clipboard\./
 const newPuzzle = (page: Page) => page.getByRole('button', { name: 'New Puzzle' })
 
@@ -37,7 +37,7 @@ async function makeProgress(page: Page) {
 test('choosing from a menu hands focus back to its button', async ({ page, open }) => {
   await open({ game: savedGame() })
   await newPuzzle(page).click()
-  await page.getByRole('menuitem', { name: 'Hard' }).click()
+  await page.getByRole('menuitem', { name: 'Hard', exact: true }).click()
   await expect(page.locator('[data-status="difficulty"]')).toHaveText('Hard')
   await expect(newPuzzle(page)).toBeFocused()
   await page.locator('#share-button').click()

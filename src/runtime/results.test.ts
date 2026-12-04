@@ -243,6 +243,22 @@ describe('runTask', () => {
     expect(solver.calls).toEqual([{ task: sent, options }])
     expect(answer).toEqual({ kind, decoded: decoded({ kind: 'several' }) })
   })
+
+  it('sends a generate with a seed as it is, pinned so no other result stands in for it', async () => {
+    const solver = fakeSolver(() => Promise.resolve(decoded({ kind: 'several' })))
+    await runTask(
+      solver,
+      { kind: 'generate', difficulty: 'hard', seed: 20261203 },
+      () => 9,
+      options,
+    )
+    expect(solver.calls).toEqual([
+      {
+        task: { kind: 'generate', difficulty: 'hard', seed: 20261203 },
+        options: { lane: 'foreground', pinned: true },
+      },
+    ])
+  })
 })
 
 describe('generatePooled', () => {

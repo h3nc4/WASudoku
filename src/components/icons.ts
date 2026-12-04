@@ -18,6 +18,8 @@
 
 /** The symbols in src/assets/icons/sprite.svg. */
 export type IconName =
+  | 'calendar-days'
+  | 'chart-column'
   | 'chevron-down'
   | 'chevron-left'
   | 'chevron-right'

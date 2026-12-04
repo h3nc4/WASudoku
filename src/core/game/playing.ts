@@ -28,6 +28,7 @@ import {
   place,
   valueAt,
 } from '../board'
+import { dailySpec, type DayKey } from '../daily'
 import { type CellIndex, type Digit, EMPTY_MASK, hasDigit } from '../digits'
 import { type Direction, lookup, neighbour } from '../geometry'
 import { redo, undo } from '../history'
@@ -246,13 +247,35 @@ export function onNewGame(state: State, difficulty: Difficulty): Outcome {
   return startPlay(next, puzzle, solution, difficulty)
 }
 
+/** Asks the generator for a day's puzzle, which its seed fixes, and never takes one from the pool. */
+export function onDaily(state: State, day: string): Outcome {
+  const spec = dailySpec(day)
+  if (spec === null) return stay(state)
+  const { difficulty, seed } = spec
+  return request(
+    state,
+    { task: 'generate', difficulty, daily: spec.day },
+    { kind: 'generate', difficulty, seed },
+  )
+}
+
 /** A generated puzzle for the request the player waited on, which has already settled. */
-export function onGenerated(state: State, difficulty: Difficulty, puzzle: PuzzleData): Outcome {
+export function onGenerated(
+  state: State,
+  difficulty: Difficulty,
+  puzzle: PuzzleData,
+  daily: DayKey | null = null,
+): Outcome {
   const board = parseBoard(puzzle.puzzleString)
   if (board === null) {
     return { state, effects: [{ kind: 'toast', message: 'generateFailed', tone: 'error' }] }
   }
-  return startPlay(state, board, parseBoard(puzzle.solutionString), difficulty, [
-    { kind: 'toast', message: 'generated', tone: 'success' },
-  ])
+  return startPlay(
+    state,
+    board,
+    parseBoard(puzzle.solutionString),
+    difficulty,
+    [{ kind: 'toast', message: 'generated', tone: 'success' }],
+    daily,
+  )
 }

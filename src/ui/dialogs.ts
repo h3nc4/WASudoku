@@ -29,7 +29,7 @@ import { OFFER_DESCRIPTIONS, winSummary } from '../core/text/labels'
 import { watch } from '../runtime/signals'
 import type { Store } from '../runtime/store'
 import { bindDialog, type DialogHandle } from './dialog'
-import { Disposer, required, setText, shallowEqual } from './dom'
+import { Disposer, required, sameOrNull, setText } from './dom'
 
 /** The value of each confirm dialog's action button. */
 export const CONFIRM = 'confirm'
@@ -44,11 +44,6 @@ export interface Dialogs {
   readonly confirmReveal: () => void
   readonly dispose: () => void
 }
-
-const sameOrNull =
-  <T extends object>() =>
-  (a: T | null, b: T | null): boolean =>
-    a === null || b === null ? a === b : shallowEqual(a, b)
 
 /** The win, abandon, reveal and shared puzzle dialogs. Each result goes to the store once it closes. */
 export function bindDialogs(doc: Document, store: Store, onOpen: () => void): Dialogs {

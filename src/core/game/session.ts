@@ -17,6 +17,7 @@
  */
 
 import type { Board } from '../board'
+import type { DayKey } from '../daily'
 import type { CellIndex, Digit } from '../digits'
 import { type History, push, startHistory } from '../history'
 import type { Difficulty } from '../pool'
@@ -100,16 +101,17 @@ export const startPlay = (
   solution: Board | null,
   difficulty: Difficulty | null,
   effects: readonly Effect[] = [],
+  daily: DayKey | null = null,
 ): Outcome =>
   startSession(
     state,
-    settlePlay(newPlay(puzzle, startHistory(puzzle), solution, difficulty)),
+    settlePlay(newPlay(puzzle, startHistory(puzzle), solution, difficulty, daily)),
     effects,
   )
 
 type PendingTask =
   | { readonly task: 'solve' | 'hint' | 'validate' }
-  | { readonly task: 'generate'; readonly difficulty: Difficulty }
+  | { readonly task: 'generate'; readonly difficulty: Difficulty; readonly daily?: DayKey }
 
 /** Sends one request to the solver, cancelling whatever the player waited on before. */
 export function request(state: State, pending: PendingTask, task: SolverTask): Outcome {

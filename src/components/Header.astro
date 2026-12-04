@@ -17,6 +17,7 @@
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { SHORTCUTS_TEXT } from '../core/text/shortcuts'
+import { STATS_TEXT } from '../core/text/stats'
 import Button from './Button.astro'
 import Icon from './Icon.astro'
 import Wordmark from './Wordmark.astro'
@@ -67,6 +68,16 @@ import Wordmark from './Wordmark.astro'
       data-variant="ghost"
       data-size="icon-lg"><Icon name="github" class="size-5" /></a
     >
+    <Button
+      variant="ghost"
+      size="icon-lg"
+      id="stats-button"
+      title={STATS_TEXT.statsOpen}
+      aria-label={STATS_TEXT.statsOpen}
+      aria-haspopup="dialog"
+    >
+      <Icon name="chart-column" class="size-5" />
+    </Button>
     <Button
       variant="ghost"
       size="icon-lg"
