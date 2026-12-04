@@ -118,12 +118,15 @@ describe('the solver page', () => {
       'Logic first',
       'Technique order',
       'Then backtracking',
+      'Difficulty score',
     ])
     expect(jsonLd(doc)).toMatchObject({ '@type': 'TechArticle', url: `${SITE}/solver/` })
   })
 
   it('links every technique from its table, in solver order', () => {
-    const links = [...doc.querySelectorAll('table a')].map((a) => a.getAttribute('href'))
+    const links = [...(doc.querySelectorAll('table')[0]?.querySelectorAll('a') ?? [])].map((a) =>
+      a.getAttribute('href'),
+    )
     expect(links).toHaveLength(TECHNIQUES.length - 1)
     expect(links[0]).toBe('/techniques/naked-single/')
     expect(links.at(-1)).toBe('/techniques/als-xz/')

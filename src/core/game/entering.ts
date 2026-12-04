@@ -20,6 +20,7 @@ import { type Board, boardToString, EMPTY_BOARD, parseBoard, withGivens } from '
 import { buildShareUrl, readSharedPuzzle, stripSharedPuzzle } from '../codec/share'
 import { parsePuzzleText } from '../codec/text'
 import { startHistory } from '../history'
+import { analyseEffects } from './analysis'
 import { type MessageId, type Outcome, stay } from './effects'
 import type { Verdict } from './events'
 import { canValidate, isEditable } from './guards'
@@ -53,7 +54,10 @@ export function onValidated(state: State, verdict: Verdict): Outcome {
   const play = newPlay(puzzle, startHistory(puzzle), verdict.solution, null)
   return {
     state: { ...state, game: settlePlay(play) },
-    effects: [{ kind: 'toast', message: 'validated', tone: 'success' }],
+    effects: [
+      { kind: 'toast', message: 'validated', tone: 'success' },
+      ...analyseEffects(state, puzzle),
+    ],
   }
 }
 
@@ -67,12 +71,16 @@ export function onAcceptOffer(state: State): Outcome {
   const board = state.offer === null ? null : parseBoard(state.offer)
   if (board === null) return stay(state)
   const entering = startSession(state, { mode: 'entering', history: startHistory(board) })
+  const arrived = boardToString(board)
   const validating = request(
     entering.state,
     { task: 'validate' },
     { kind: 'validate', puzzle: boardToString(board) },
   )
-  return { state: validating.state, effects: [...entering.effects, ...validating.effects] }
+  return {
+    state: { ...validating.state, arrived },
+    effects: [...entering.effects, ...validating.effects],
+  }
 }
 
 export const onDeclineOffer = (state: State): Outcome => stay({ ...state, offer: null })
@@ -85,9 +93,10 @@ export function onPaste(state: State, text: string): Outcome {
   if (!parsed.ok || board === null)
     return { state, effects: [{ kind: 'toast', message: 'badPaste', tone: 'error' }] }
   if (state.game.mode !== 'entering') return stay({ ...state, offer: parsed.puzzle })
-  return startSession(state, { mode: 'entering', history: startHistory(board) }, [
+  const imported = startSession(state, { mode: 'entering', history: startHistory(board) }, [
     { kind: 'toast', message: 'imported', tone: 'success' },
   ])
+  return { ...imported, state: { ...imported.state, arrived: boardToString(board) } }
 }
 
 /** A shared link offers its puzzle once, and the address drops it so a reload does not offer it again. */

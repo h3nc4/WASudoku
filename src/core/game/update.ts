@@ -21,6 +21,7 @@ import { type Metrics, STORAGE_KEYS, type StorageKey } from '../codec/storage'
 import type { Digit } from '../digits'
 import { add } from '../pool'
 import { isDigitComplete } from '../rules'
+import { analyseEffects, onAnalysed, onDismissAnalysis } from './analysis'
 import { type Effect, type Outcome, stay } from './effects'
 import {
   onAcceptOffer,
@@ -158,6 +159,7 @@ const HANDLERS: Handlers = {
   viewStep: (state, event) => onViewStep(state, event.cursor),
   step: (state, event) => onStep(state, event.delta),
   exitWalkthrough: onExitWalkthrough,
+  dismissAnalysis: onDismissAnalysis,
   loaded: (state, event) => onLoaded(state, event.slices),
   opened: (state, event) => onOpened(state, event.search, event.href),
   hidden: onHidden,
@@ -168,6 +170,7 @@ const HANDLERS: Handlers = {
   validated: onReply,
   generated: onReply,
   failed: onReply,
+  analysed: (state, event) => onAnalysed(state, event.puzzle, event.analysis),
   refilled: (state, event) => stay({ ...state, pool: add(state.pool, event.puzzles) }),
 }
 
@@ -242,6 +245,9 @@ function implied(prev: State, next: State, now: number): Effect[] {
   }
   if (stopped || !sameMetrics(metricsAt(prev, now), metricsAt(next, now))) {
     effects.push({ kind: 'save', key: STORAGE_KEYS.METRICS, when: 'now' })
+  }
+  if (next.game.mode === 'won' && prev.game.mode !== 'won') {
+    effects.push(...analyseEffects(next, next.game.play.puzzle))
   }
   if (prev.pool !== next.pool) {
     effects.push(

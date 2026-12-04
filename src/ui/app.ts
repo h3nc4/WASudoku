@@ -22,6 +22,7 @@ import type { AddressBar } from '../runtime/deps'
 import { type Runtime, startRuntime } from '../runtime/main'
 import type { Address } from '../runtime/share-link'
 import type { Store } from '../runtime/store'
+import { bindAnalysis } from './analysis'
 import { startFromQuery } from './boot'
 import { pasteFromClipboard } from './clipboard'
 import { bindControls } from './controls'
@@ -69,6 +70,7 @@ export function mountApp(doc: Document, store: Store, ports: AppPorts): () => vo
     store.dispatch({ type: 'undo' })
   })
   disposer.add(dialogs.dispose)
+  disposer.add(bindAnalysis(doc, store, toaster.raise))
   disposer.add(bindLayout(doc, store))
   disposer.add(bindBoard(doc, store))
   disposer.add(bindPad(doc, store))

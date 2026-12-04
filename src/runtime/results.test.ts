@@ -18,15 +18,19 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { boardToString, parseBoard } from '../core/board'
+import { type Board, boardToString, parseBoard } from '../core/board'
 import type * as Wire from '../core/codec/wire.types'
+import { analyseSolve } from '../core/game/score'
+import type { SolveResult } from '../core/game/steps'
 import { cellsOf, decoded, fakeSolver } from '../test/runtime-fakes'
 import {
+  type Answer,
   cellsToString,
   generatePooled,
   OUT_OF_RANGE,
   runTask,
   stringToCells,
+  toAnalysed,
   toReply,
   toSolveResult,
   toStep,
@@ -97,6 +101,36 @@ describe('toSolveResult', () => {
       toSolveResult([{ ...W_WING_STEP, technique: 'x' as Wire.Technique }], cellsOf(SOLUTION)),
     ).toBeNull()
     expect(toSolveResult([], BAD_CELLS)).toBeNull()
+  })
+})
+
+describe('toAnalysed', () => {
+  it('names the puzzle the steps belong to and scores them', async () => {
+    const answer = { kind: 'solve', decoded: solved([W_WING_STEP]) } as const
+    const mapped = toSolveResult([W_WING_STEP], cellsOf(SOLUTION)) as SolveResult
+    expect(await toAnalysed(PUZZLE, answer)).toEqual({
+      type: 'analysed',
+      puzzle: PUZZLE,
+      analysis: analyseSolve(parseBoard(PUZZLE) as Board, mapped),
+    })
+  })
+
+  it('has no event for a puzzle string that is no board', async () => {
+    expect(await toAnalysed('x', { kind: 'solve', decoded: solved([]) })).toBeNull()
+  })
+
+  const refusals: [string, Answer][] = [
+    [
+      'an answer to another task',
+      { kind: 'validate', decoded: decoded<Wire.ValidateResult>({ kind: 'unsolvable' }) },
+    ],
+    ['bytes that failed to decode', { kind: 'solve', decoded: { ok: false, error: 'range' } }],
+    ['a refusal', { kind: 'solve', decoded: decoded(REFUSED) }],
+    ['a solution out of range', { kind: 'solve', decoded: solved([], BAD_CELLS) }],
+  ]
+
+  it.each(refusals)('has no event for %s', async (_, answer) => {
+    expect(await toAnalysed(PUZZLE, answer)).toBeNull()
   })
 })
 

@@ -185,6 +185,18 @@ export function toReply(id: number, answer: Answer): Reply {
   }
 }
 
+/** The analysis of a puzzle the game asked for, or null when the solver had no steps to give. */
+export async function toAnalysed(puzzle: string, answer: Answer): Promise<SystemEvent | null> {
+  if (answer.kind !== 'solve' || !answer.decoded.ok) return null
+  const { result } = answer.decoded
+  const board = parseBoard(puzzle)
+  const mapped = result.kind === 'error' ? null : toSolveResult(result.steps, result.solution)
+  if (board === null || mapped === null) return null
+  // Scoring loads on the first answer, so a first visit never pays for it.
+  const { analyseSolve } = await import('../core/game/score')
+  return { type: 'analysed', puzzle, analysis: analyseSolve(board, mapped) }
+}
+
 /** A puzzle for the pool from the background lane, rejecting with the reason when there is none. */
 export async function generatePooled(
   client: SolverClient,

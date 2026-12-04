@@ -21,6 +21,7 @@ import type { Page } from '@playwright/test'
 import {
   AMBIGUOUS,
   cell,
+  closeAnalysis,
   difficulty,
   expect,
   expectAccessible,
@@ -169,4 +170,17 @@ test('Paste puzzle reads the clipboard and offers its puzzle @chromium-only', as
   await offer.getByRole('button', { name: 'Start puzzle' }).click()
   await expect(toast(page, 'Puzzle is valid and has a unique solution.')).toBeVisible()
   await expect.poll(() => readBoard(page)).toBe(PUZZLE_DIGITS)
+})
+
+test('Create Your Own opens the analysis only for a puzzle typed in', async ({ page, open }) => {
+  await open()
+  await page.getByRole('button', { name: 'Create Your Own' }).click()
+  for (const [index, char] of Array.from(PUZZLE).entries()) {
+    if (char === '0') continue
+    await cell(page, index).click()
+    await page.keyboard.press(char)
+  }
+  await page.getByRole('button', { name: 'Start Puzzle' }).click()
+  await closeAnalysis(page)
+  await expect(difficulty(page)).toHaveText('Custom')
 })

@@ -20,6 +20,7 @@ import {
   type Board,
   type BoardMove,
   boardsEqual,
+  boardToString,
   candidatesAt,
   centersAt,
   changedCells,
@@ -49,6 +50,7 @@ import {
   isWrongAt,
   solveBlock,
 } from './guards'
+import type { Analysis } from './score'
 import {
   boardOf,
   type Game,
@@ -408,6 +410,24 @@ export function selectWin(state: State): WinView | null {
   if (game.mode !== 'won' || state.offer !== null) return null
   return { difficulty: game.play.difficulty, mistakes: game.play.mistakes }
 }
+
+export type { Analysis }
+
+const readingOf = (state: State): Analysis | null => {
+  const play = playOf(state.game)
+  const { reading } = state
+  return play !== null && reading?.puzzle === boardToString(play.puzzle) ? reading.analysis : null
+}
+
+/** What the win dialog shows of the puzzle just solved, once the solver has read it. */
+export const selectWinAnalysis = (state: State): Analysis | null =>
+  state.game.mode === 'won' ? readingOf(state) : null
+
+/** What the dialog after a validation shows of a typed-in puzzle, until the player closes it. */
+export const selectCustomAnalysis = (state: State): Analysis | null =>
+  state.game.mode === 'playing' && state.game.play.difficulty === null && !state.reading?.seen
+    ? readingOf(state)
+    : null
 
 export interface OfferView {
   readonly puzzle: string

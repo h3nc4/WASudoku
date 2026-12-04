@@ -21,6 +21,7 @@ import { type Clock, STOPPED_CLOCK } from '../clock'
 import type { CellIndex, Digit } from '../digits'
 import type { History } from '../history'
 import { type Difficulty, EMPTY_POOL, type Pool } from '../pool'
+import type { Analysis } from './score'
 import type { Hint, Step } from './steps'
 
 export type InputMode = 'normal' | 'candidate' | 'center'
@@ -85,6 +86,14 @@ export interface Flash {
   readonly pulse: number
 }
 
+/** What the solver's steps say about a puzzle, kept for the puzzle string they were measured on. */
+export interface Reading {
+  readonly puzzle: string
+  readonly analysis: Analysis
+  /** The player closed the analysis dialog that follows a validation. */
+  readonly seen: boolean
+}
+
 export interface State {
   readonly game: Game
   readonly input: Input
@@ -92,6 +101,10 @@ export interface State {
   readonly pool: Pool
   /** A puzzle string from a link or a paste, waiting for the player to accept it. */
   readonly offer: string | null
+  /** The puzzle string of a grid that came from a link, a paste or an import, never typed in. */
+  readonly arrived: string | null
+  /** The analysis of the puzzle in play, null until the solver answers. */
+  readonly reading: Reading | null
   readonly flash: Flash | null
   readonly pulses: number
   readonly nextId: number
@@ -113,6 +126,8 @@ export const INITIAL_STATE: State = {
   pending: null,
   pool: EMPTY_POOL,
   offer: null,
+  arrived: null,
+  reading: null,
   flash: null,
   pulses: 0,
   nextId: 1,

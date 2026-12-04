@@ -65,6 +65,8 @@ export type Effect =
   | { readonly kind: 'copy'; readonly text: string; readonly message: MessageId }
   /** Ends a conflict pulse with `flashEnded` after the delay. */
   | { readonly kind: 'flash'; readonly pulse: number; readonly delayMs: number }
+  /** Solves a puzzle on the background lane to analyse its steps, which `analysed` answers. */
+  | { readonly kind: 'analyse'; readonly puzzle: string }
   /** The pool changed. The background refill tops up each difficulty left short. */
   | { readonly kind: 'refill'; readonly pool: Pool }
 

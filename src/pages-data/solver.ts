@@ -16,6 +16,7 @@
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { RATED, WEIGHTS } from '../core/game/score'
 import { techniqueName } from '../core/text/techniques'
 import {
   articleLd,
@@ -92,6 +93,26 @@ export const SEARCH: Section = {
     'The walkthrough marks the point where logic stopped with one Backtracking step, which fills every remaining cell at once.',
   ],
 }
+
+export const SCORE: Section = {
+  id: 'score',
+  heading: 'Difficulty score',
+  paragraphs: [
+    'The score adds up what every logical step cost. Each technique has a weight, listed below, and a step costs the weight of its technique. A puzzle solved by 30 Naked Singles and 5 Hidden Singles scores 375.',
+    "The weights keep the order of the ratings in Sudoku Explainer, which most solvers publish, taken times ten. The two singles are the exception and keep the solver's own order, since it tries a Naked Single first. A weight ranks techniques against each other and does not measure the effort of a person.",
+    'A longer solve scores higher than a shorter one made of the same techniques, because every step is work for the player. The hardest step is shown beside the score for that reason, since one X-Wing and a long run of pairs can reach the same total.',
+    'A puzzle that needs the search is beyond logic. Its score covers only the logical steps before the search and is shown as a lower bound, because the search has no technique to weigh. Every Extreme puzzle is generated this way, so for Extreme the flag says more than the number does.',
+    'Across 500 generated puzzles of each level, Easy scored 490 to 600, Medium 680 to 950, Hard 800 to 1220 and Expert 910 to 1430. Neighbouring levels overlap, most of all Hard and Expert, so the level and the score are two readings of one puzzle.',
+  ],
+}
+
+/** The weight table, from the lightest technique to the heaviest. */
+export const scoreRows = (): (PageLink & { readonly weight: number })[] =>
+  RATED.map((technique) => ({
+    href: techniquePath(techniqueSlug(technique)),
+    label: techniqueName(technique),
+    weight: WEIGHTS[technique],
+  }))
 
 /** The finder table, each technique linked to its own page. */
 export const finderRows = (): FinderRow[] =>
