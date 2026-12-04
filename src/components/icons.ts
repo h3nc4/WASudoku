@@ -39,6 +39,7 @@ export type IconName =
   | 'pen-line'
   | 'pencil'
   | 'play'
+  | 'printer'
   | 'redo'
   | 'share-2'
   | 'sun'
