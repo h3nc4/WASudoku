@@ -65,6 +65,24 @@ describe('step text', () => {
     expect(explainStep(wing)).toBe('XY-Wing.')
   })
 
+  it.each([
+    ['NakedQuad', 'can only contain 1, 2, 3 or 4. So 1, 2, 3 and 4 are removed'],
+    ['HiddenQuad', 'only appear in cells'],
+  ] as const)('reads the four cells of a %s', (technique, text) => {
+    const quad: Step = {
+      technique,
+      placements: [],
+      eliminations: [{ index: at(5), digit: 1 }],
+      cause: [0, 1, 2, 3].map((index) => ({
+        index: at(index),
+        role: 0,
+        candidates: maskOf([1, 2, 3, 4]),
+      })),
+    }
+    expect(explainStep(quad)).toContain(text)
+    expect(explainStep(quad)).toContain('R1C1, R1C2, R1C3 and R1C4')
+  })
+
   it('names a box-line pattern alone when its cause holds no digit', () => {
     expect(
       explainStep({ ...pointing([0, 1]), cause: [{ index: at(0), role: 0, candidates: 0 }] }),

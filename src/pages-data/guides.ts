@@ -73,6 +73,22 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'Those cells must take those digits, and the solver removes every other candidate from them.',
     ],
   },
+  NakedQuad: {
+    summary:
+      'A Naked Quad is a foursome of cells in one unit whose candidates together are four digits, which then leave the rest of that unit.',
+    paragraphs: [
+      'The candidates of four cells in a row, column or box come from the same four digits. A cell does not need all four, so it is enough for each cell to hold two or more of them.',
+      'Those cells use up the four digits between them. The solver removes the digits from every other cell of the unit. A quad that hides a pair or a triple is never reported, because the smaller pattern is found first.',
+    ],
+  },
+  HiddenQuad: {
+    summary:
+      'A Hidden Quad is a foursome of digits confined to the same four cells of a unit, and those cells lose every other candidate.',
+    paragraphs: [
+      'Within one row, column or box, four digits appear as candidates only inside the same four cells, though each digit may be missing from some of them.',
+      'Those cells must take those digits, and the solver removes every other candidate from them. The solver tries this last, since a unit with fewer than nine open cells shows the same pattern as a smaller naked subset.',
+    ],
+  },
   PointingPair: {
     summary:
       'A Pointing Pair is a digit confined to two cells of a box on one line, and it leaves the rest of that line.',

@@ -30,6 +30,8 @@ export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
   HiddenPair: 'Hidden Pair',
   NakedTriple: 'Naked Triple',
   HiddenTriple: 'Hidden Triple',
+  NakedQuad: 'Naked Quad',
+  HiddenQuad: 'Hidden Quad',
   PointingPair: 'Pointing Pair',
   PointingTriple: 'Pointing Triple',
   ClaimingCandidate: 'Box-Line Reduction',
@@ -203,6 +205,8 @@ export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   NakedTriple: nakedSubset,
   HiddenPair: hiddenSubset,
   HiddenTriple: hiddenSubset,
+  NakedQuad: nakedSubset,
+  HiddenQuad: hiddenSubset,
   PointingPair: pointing,
   PointingTriple: pointing,
   ClaimingCandidate: boxLine(

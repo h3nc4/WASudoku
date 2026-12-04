@@ -20,3 +20,5 @@
 19 XChain
 20 XY-Chain
 21 ALS-XZ
+22 NakedQuad
+23 HiddenQuad

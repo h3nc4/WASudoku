@@ -40,8 +40,8 @@ pub enum TechniqueLevel {
     None,         // No logical moves found
     Basic,        // Naked/Hidden Singles
     Intermediate, // Pointing Subsets, Naked/Hidden Pairs/Triples, Box-Line Reduction
-    Advanced,     // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite
-    Master,       // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain, ALS-XZ
+    Advanced,     // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite, Naked Quad
+    Master,       // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain, Hidden Quad, ALS-XZ
 }
 
 impl Technique {
@@ -60,6 +60,7 @@ impl Technique {
             | Technique::Swordfish
             | Technique::XyWing
             | Technique::XyzWing
+            | Technique::NakedQuad
             | Technique::Skyscraper
             | Technique::TwoStringKite
             | Technique::SimpleColouring => TechniqueLevel::Advanced,
@@ -68,6 +69,7 @@ impl Technique {
             | Technique::WWing
             | Technique::XChain
             | Technique::XyChain
+            | Technique::HiddenQuad
             | Technique::AlsXz => TechniqueLevel::Master,
         }
     }
@@ -230,7 +232,7 @@ impl LogicalBoard {
 type Finder = fn(&LogicalBoard) -> Option<SolvingStep>;
 
 /// Every finder in the order the solver tries them, with the lowest level each can report.
-const FINDERS: [(Finder, TechniqueLevel); 19] = [
+const FINDERS: [(Finder, TechniqueLevel); 21] = [
     (basic::find_naked_single, TechniqueLevel::Basic),
     (basic::find_hidden_single, TechniqueLevel::Basic),
     (subsets::find_naked_pair, TechniqueLevel::Intermediate),
@@ -247,6 +249,7 @@ const FINDERS: [(Finder, TechniqueLevel); 19] = [
     ),
     // Advanced Techniques, where the fish finder also reports the Master level Jellyfish
     (fish::find_fish_techniques, TechniqueLevel::Advanced),
+    (subsets::find_naked_quad, TechniqueLevel::Advanced),
     (wings::find_xy_wing, TechniqueLevel::Advanced),
     (wings::find_xyz_wing, TechniqueLevel::Advanced),
     (single_digit::find_skyscraper, TechniqueLevel::Advanced),
@@ -260,6 +263,7 @@ const FINDERS: [(Finder, TechniqueLevel); 19] = [
     (wings::find_w_wing, TechniqueLevel::Master),
     (xchain::find_x_chain, TechniqueLevel::Master),
     (wings::find_xy_chain, TechniqueLevel::Master),
+    (subsets::find_hidden_quad, TechniqueLevel::Master),
     (als::find_als_xz, TechniqueLevel::Master),
 ];
 

@@ -50,6 +50,7 @@ const RUST_FINDERS: Readonly<Record<string, readonly Technique[]>> = {
   find_hidden_triple: ['HiddenTriple'],
   find_claiming_candidates: ['ClaimingCandidate'],
   find_fish_techniques: ['X-Wing', 'Swordfish', 'Jellyfish'],
+  find_naked_quad: ['NakedQuad'],
   find_xy_wing: ['XY-Wing'],
   find_xyz_wing: ['XYZ-Wing'],
   find_skyscraper: ['Skyscraper'],
@@ -60,6 +61,7 @@ const RUST_FINDERS: Readonly<Record<string, readonly Technique[]>> = {
   find_x_chain: ['XChain'],
   find_xy_chain: ['XY-Chain'],
   find_als_xz: ['ALS-XZ'],
+  find_hidden_quad: ['HiddenQuad'],
 }
 
 describe('the finder order', () => {

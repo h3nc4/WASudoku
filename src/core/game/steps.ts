@@ -43,6 +43,8 @@ export const TECHNIQUES = [
   'XChain',
   'XY-Chain',
   'ALS-XZ',
+  'NakedQuad',
+  'HiddenQuad',
   'Backtracking',
 ] as const
 export type Technique = (typeof TECHNIQUES)[number]

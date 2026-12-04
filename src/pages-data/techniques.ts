@@ -43,6 +43,7 @@ export const FINDERS: readonly Finder[] = [
   { techniques: ['HiddenTriple'], level: 'Intermediate' },
   { techniques: ['ClaimingCandidate'], level: 'Intermediate' },
   { techniques: ['X-Wing', 'Swordfish', 'Jellyfish'], level: 'Advanced' },
+  { techniques: ['NakedQuad'], level: 'Advanced' },
   { techniques: ['XY-Wing'], level: 'Advanced' },
   { techniques: ['XYZ-Wing'], level: 'Advanced' },
   { techniques: ['Skyscraper'], level: 'Advanced' },
@@ -52,6 +53,7 @@ export const FINDERS: readonly Finder[] = [
   { techniques: ['W-Wing'], level: 'Master' },
   { techniques: ['XChain'], level: 'Master' },
   { techniques: ['XY-Chain'], level: 'Master' },
+  { techniques: ['HiddenQuad'], level: 'Master' },
   { techniques: ['ALS-XZ'], level: 'Master' },
 ]
 

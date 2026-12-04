@@ -108,7 +108,7 @@ describe('wire format', () => {
   })
 
   it('codes each technique and difficulty by its index', () => {
-    expect(TECHNIQUES).toHaveLength(22)
+    expect(TECHNIQUES).toHaveLength(24)
     for (const [code, technique] of TECHNIQUES.entries()) {
       expect(encodeHint({ kind: 'step', step: { ...STEP, technique } })[2]).toBe(code)
     }

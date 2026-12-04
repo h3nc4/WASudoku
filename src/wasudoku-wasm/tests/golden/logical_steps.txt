@@ -820,3 +820,95 @@ NakedSingle p 69=1 e c
 NakedSingle p 71=3 e c
 NakedSingle p 72=8 e c
 NakedSingle p 80=2 e c
+PUZZLE 24.18....1...3...6..5.......6...1..8.9.5.4.7.7..8...2.......5..8...5...2....12.94
+NakedSingle p 36=3 e 18=3 27=3 29=3 38=3 42=3 44=3 46=3 47=3 54=3 72=3 c
+NakedSingle p 44=1 e 26=1 38=1 42=1 51=1 53=1 62=1 c
+NakedSingle p 42=6 e 40=6 51=6 69=6 78=6 c
+NakedSingle p 40=2 e 22=2 30=2 31=2 38=2 c
+NakedSingle p 38=8 e 11=8 c
+HiddenSingle p 29=2 e 56=2 29=4 c
+HiddenSingle p 55=2 e 55=1 55=3 55=7 c
+HiddenSingle p 78=8 e 15=8 24=8 61=8 78=3 78=7 c
+HiddenSingle p 59=8 e 59=3 59=6 59=7 59=9 c
+NakedQuad p e 15=7 15=9 16=5 24=3 24=7 24=9 25=3 c 6=[3, 5, 7, 9] 7=[3, 5, 7, 9] 8=[3, 5, 7, 9] 26=[3, 5, 7, 9]
+HiddenSingle p 14=5 e 5=5 14=7 14=9 c
+TwoStringKite p e 57=9 c 11=[9] 18=[9] 12=[9] 54=[9]
+XChain p e 24=4 c 22:1=[4] 58:2=[4] 54:1=[4] 27:2=[4] 47:1=[4] 51:2=[4]
+XyChain p e 34=4 c 16:1=[4, 8] 10:2=[7, 8] 11:1=[7, 9] 18:2=[6, 9] 72:1=[5, 6] 27:2=[4, 5]
+NakedPair p e 61=3 70=3 c 7=[3, 5] 34=[3, 5]
+NakedPair p e 25=1 c 61=[1, 6] 70=[1, 6]
+HiddenSingle p 24=1 e 69=1 24=2 c
+HiddenSingle p 21=2 e 12=2 21=4 21=6 21=7 21=9 c
+HiddenSingle p 15=2 e 15=4 c
+ClaimingCandidate p e 58=6 68=6 c 57=[6] 66=[6] 75=[6]
+AlsXz p e 51=3 c 34:3=[5] 49:2=[6, 9] 50:2=[3, 6, 9] 53:3=[5]
+AlsXz p e 65=6 c 70:3=[1] 64:3=[1] 72:2=[5, 6] 73:2=[3, 5, 7] 74:2=[3, 6, 7]
+AlsXz p e 56=1 c 47:3=[4] 64:2=[1, 3, 7] 65:3=[4] 68:2=[3, 7, 9] 69:2=[3, 7]
+HiddenSingle p 61=1 e 70=1 61=6 c
+NakedSingle p 70=6 e 66=6 c
+AlsXz p e 22=6 c 18:1=[6, 9] 23:1=[6, 7, 9] 26:3=[3] 5:2=[6, 7, 9] 6:3=[3] 7:3=[3] 8:3=[3]
+HiddenSingle p 49=6 e 50=6 49=9 c
+PUZZLE ....27.....7..35.649.....2.1...48.3...........3.26...4.5.....892.19..7.....68....
+NakedSingle p 9=8 e 0=8 1=8 2=8 10=8 12=8 20=8 36=8 45=8 c
+HiddenSingle p 10=2 e 28=2 37=2 10=1 c
+HiddenSingle p 26=7 e 35=7 44=7 26=1 26=3 26=8 c
+HiddenSingle p 64=8 e 37=8 64=4 64=6 c
+HiddenSingle p 70=6 e 43=6 60=6 70=4 70=5 c
+HiddenSingle p 68=4 e 57=4 59=4 77=4 68=5 c
+HiddenSingle p 1=1 e 3=1 6=1 7=1 8=1 1=6 c
+HiddenSingle p 23=6 e 20=6 23=1 23=5 c
+HiddenSingle p 13=9 e 16=9 40=9 13=1 c
+PointingPair p e 54=7 c 57=[7] 58=[7]
+ClaimingCandidate p e 29=6 36=6 38=6 c 28=[6] 37=[6]
+HiddenQuad p e 37=7 38=5 38=9 42=1 42=9 44=1 44=5 c 37=[2, 4, 6, 8] 38=[2, 4, 6, 8] 42=[2, 4, 6, 8] 44=[2, 4, 6, 8]
+HiddenSingle p 80=1 e 60=1 77=1 78=1 79=1 80=2 80=3 80=5 c
+PointingPair p e 33=2 42=2 c 60=[2] 78=[2]
+XyChain p e 16=4 c 12:1=[1, 4] 22:2=[1, 5] 67:1=[3, 5] 71:2=[3, 5] 79:1=[4, 5]
+NakedSingle p 16=1 e 12=1 24=1 43=1 52=1 c
+NakedSingle p 12=4 e 3=4 c
+HiddenSingle p 51=1 e 50=1 51=8 51=9 c
+HiddenSingle p 47=8 e 38=8 47=5 47=9 c
+NakedPair p e 6=3 6=8 c 8=[3, 8] 24=[3, 8]
+XyChain p e 78=4 c 6:1=[4, 9] 33:2=[6, 9] 28:1=[6, 7] 73:2=[4, 7]
+XyWing p e 71=3 c 77=[2, 5] 67=[3, 5] 78=[2, 3]
+NakedSingle p 71=5 e 35=5 67=5 79=5 c
+NakedSingle p 35=2 e 29=2 44=2 c
+NakedSingle p 44=8 e 8=8 42=8 c
+NakedSingle p 8=3 e 0=3 2=3 24=3 c
+NakedSingle p 24=8 e 21=8 c
+NakedSingle p 42=6 e 33=6 37=6 c
+NakedSingle p 33=9 e 6=9 29=9 43=9 52=9 c
+NakedSingle p 6=4 e 7=4 60=4 c
+NakedSingle p 7=9 e c
+NakedSingle p 29=5 e 2=5 20=5 30=5 36=5 45=5 c
+NakedSingle p 2=6 e 0=6 56=6 c
+NakedSingle p 0=5 e 3=5 c
+NakedSingle p 3=8 e c
+NakedSingle p 20=3 e 56=3 74=3 c
+NakedSingle p 30=7 e 28=7 39=7 40=7 57=7 c
+NakedSingle p 28=6 e c
+NakedSingle p 37=4 e 38=4 73=4 c
+NakedSingle p 38=2 e c
+NakedSingle p 56=4 e 74=4 c
+NakedSingle p 67=3 e 40=3 57=3 58=3 c
+NakedSingle p 57=1 e 21=1 39=1 58=1 59=1 c
+NakedSingle p 21=5 e 22=5 39=5 c
+NakedSingle p 22=1 e 40=1 c
+NakedSingle p 39=3 e c
+NakedSingle p 40=5 e 41=5 43=5 50=5 c
+NakedSingle p 43=7 e 36=7 52=7 c
+NakedSingle p 36=9 e 41=9 45=9 72=9 c
+NakedSingle p 41=1 e c
+NakedSingle p 45=7 e 72=7 c
+NakedSingle p 50=9 e c
+NakedSingle p 52=5 e c
+NakedSingle p 58=7 e c
+NakedSingle p 59=2 e 60=2 77=2 c
+NakedSingle p 60=3 e 54=3 78=3 c
+NakedSingle p 54=6 e c
+NakedSingle p 72=3 e c
+NakedSingle p 73=7 e c
+NakedSingle p 74=9 e c
+NakedSingle p 77=5 e c
+NakedSingle p 78=2 e c
+NakedSingle p 79=4 e c

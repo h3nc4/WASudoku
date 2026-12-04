@@ -459,7 +459,107 @@ fn test_hidden_triple_found() {
     assert!(step.eliminations.iter().all(|e| e.value == 9));
 }
 
-const GOLDEN_PUZZLES: [&str; 15] = [
+#[test]
+fn test_naked_quad_found() {
+    let mut board = LogicalBoard {
+        cells: [0; 81],
+        candidates: [511; 81],
+    };
+    // Row 0 cells 0 to 3 each have two candidates, all within {1, 2, 3, 4}
+    board.candidates[0] = 1 | 2;
+    board.candidates[1] = 2 | 4;
+    board.candidates[2] = 4 | 8;
+    board.candidates[3] = 1 | 8;
+
+    let step = logical_solver::subsets::find_naked_quad(&board).expect("Should find NakedQuad");
+
+    assert_eq!(step.technique, Technique::NakedQuad);
+    assert_eq!(step.cause.len(), 4);
+    assert!(step.cause.iter().all(|c| c.candidates == [1, 2, 3, 4]));
+    // The other five cells of the row lose all four digits
+    assert_eq!(step.eliminations.len(), 20);
+    assert!(step.eliminations.iter().all(|e| (4..9).contains(&e.index)));
+}
+
+#[test]
+fn test_hidden_quad_found() {
+    let mut board = LogicalBoard {
+        cells: [0; 81],
+        candidates: [511; 81],
+    };
+    // {1, 2, 3, 4} fit only the first four cells of row 0, which also hold a 9
+    board.candidates[..4].fill(1 | 2 | 4 | 8 | 256);
+    board.candidates[4..9].fill(16 | 32 | 64 | 128 | 256);
+
+    let step = logical_solver::subsets::find_hidden_quad(&board).expect("Should find HiddenQuad");
+
+    assert_eq!(step.technique, Technique::HiddenQuad);
+    assert_eq!(step.cause.len(), 4);
+    assert_eq!(step.eliminations.len(), 4);
+    assert!(
+        step.eliminations
+            .iter()
+            .all(|e| e.value == 9 && e.index < 4)
+    );
+}
+
+#[test]
+fn test_quad_levels() {
+    assert_eq!(Technique::NakedQuad.level(), TechniqueLevel::Advanced);
+    assert_eq!(Technique::HiddenQuad.level(), TechniqueLevel::Master);
+}
+
+#[test]
+fn test_naked_quad_is_the_first_advanced_step_of_a_real_grid() {
+    let puzzle =
+        "24.18....1...3...6..5.......6...1..8.9.5.4.7.7..8...2.......5..8...5...2....12.94";
+    let step = assert_nth_logical_step(puzzle, 9, Technique::NakedQuad);
+    assert_eq!(step.cause.len(), 4);
+
+    let board: Board = puzzle.parse().unwrap();
+    let (steps, _) = logical_solver::solve_with_steps(&board);
+    assert!(
+        steps[..9]
+            .iter()
+            .all(|s| s.technique.level() <= TechniqueLevel::Basic)
+    );
+    let (stats, _) = logical_solver::grade(&board, TechniqueLevel::Advanced);
+    assert_eq!(stats.max_level, TechniqueLevel::Advanced);
+    assert!(stats.advanced_count >= 1);
+    assert_eq!(
+        logical_solver::grade(&board, TechniqueLevel::Intermediate)
+            .0
+            .advanced_count,
+        0
+    );
+}
+
+#[test]
+fn test_hidden_quad_is_the_first_master_step_of_a_real_grid() {
+    let puzzle =
+        "....27.....7..35.649.....2.1...48.3...........3.26...4.5.....892.19..7.....68....";
+    let step = assert_nth_logical_step(puzzle, 11, Technique::HiddenQuad);
+    assert_eq!(step.cause.len(), 4);
+
+    let board: Board = puzzle.parse().unwrap();
+    let (steps, _) = logical_solver::solve_with_steps(&board);
+    assert!(
+        steps[..11]
+            .iter()
+            .all(|s| s.technique.level() <= TechniqueLevel::Intermediate)
+    );
+    assert_eq!(
+        logical_solver::grade(&board, TechniqueLevel::Advanced)
+            .0
+            .master_count,
+        0
+    );
+    let (stats, _) = logical_solver::grade(&board, TechniqueLevel::Master);
+    assert_eq!(stats.max_level, TechniqueLevel::Master);
+    assert_eq!(stats.master_count, 3);
+}
+
+const GOLDEN_PUZZLES: [&str; 17] = [
     ".....8..5..97...1..1.....687.51..........3..46......57.6...5.9..8........4.9.....",
     "538421769421769...769538....8.17.6.2..29........28.3..857312946...6.71...1.8...7.",
     ".613.5.8.3.5.8.26..8..6.3.561254....8....615.5..9.....12..5...893....5..75...2.4.",
@@ -475,6 +575,8 @@ const GOLDEN_PUZZLES: [&str; 15] = [
     "..41.92...7..6....2....4.7..4..2.63.6.......1.31.4..8..8.5....6....3..4...64.87..",
     "6.7..5...2.51...9..4....2.....51.4.3...8.9...5.2.74.....1....2..2...15.6...7..3.9",
     "..7..15......4..2....327....7.....864.6.3.7.918.....3....216....9..8......47..6..",
+    "24.18....1...3...6..5.......6...1..8.9.5.4.7.7..8...2.......5..8...5...2....12.94",
+    "....27.....7..35.649.....2.1...48.3...........3.26...4.5.....892.19..7.....68....",
 ];
 
 fn serialize_steps(steps: &[SolvingStep]) -> String {
