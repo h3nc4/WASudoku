@@ -56,6 +56,7 @@ const RUST_FINDERS: Readonly<Record<string, readonly Technique[]>> = {
   find_skyscraper: ['Skyscraper'],
   find_two_string_kite: ['TwoStringKite'],
   find_simple_colouring: ['SimpleColouring'],
+  find_empty_rectangle: ['EmptyRectangle'],
   find_unique_rectangle_type_1: ['UniqueRectangleType1'],
   find_w_wing: ['W-Wing'],
   find_x_chain: ['XChain'],
@@ -93,6 +94,7 @@ describe('techniqueSlug', () => {
     ['XYZ-Wing', 'xyz-wing'],
     ['UniqueRectangleType1', 'unique-rectangle-type-1'],
     ['TwoStringKite', 'two-string-kite'],
+    ['EmptyRectangle', 'empty-rectangle'],
   ] as const)('names %s %s', (technique, slug) => {
     expect(techniqueSlug(technique)).toBe(slug)
   })

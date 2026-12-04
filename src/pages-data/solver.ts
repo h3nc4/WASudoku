@@ -78,6 +78,7 @@ export const ORDER: Section = {
     'The colouring finder links, for each digit, the pairs of cells that are its only two places in a row, column or box. It paints each connected chain of four cells or more in two colours and then looks for a colour that contradicts itself or a cell that sees both.',
     'The X-Chain finder runs at the Master level, after the W-Wing. For each digit it reuses the colouring links and looks for a chain of six or eight cells, shortest first, that alternates those links with a weak link between two cells that see each other.',
     'The Naked Quad runs after the fish finder and before the wings, at the Advanced level. The Hidden Quad runs at the Master level, after the chains and before the ALS-XZ.',
+    'Skyscraper, Two-String Kite and Empty Rectangle each work on one digit at a time, from 1 to 9, and the first digit with a pattern gives the step.',
   ],
 }
 

@@ -45,6 +45,7 @@ export const TECHNIQUES = [
   'ALS-XZ',
   'NakedQuad',
   'HiddenQuad',
+  'EmptyRectangle',
   'Backtracking',
 ] as const
 export type Technique = (typeof TECHNIQUES)[number]

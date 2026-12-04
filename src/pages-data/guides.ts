@@ -209,6 +209,14 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'If the first cell does not hold the digit, its strong link makes the next cell hold it. The weak link then clears the cell after, the next strong link makes the one after that hold it, and so on to the last cell. So at least one of the two ends holds the digit, and the solver removes it from every cell that sees both. Chains that stay inside one colouring cluster are left to Simple Colouring.',
     ],
   },
+  EmptyRectangle: {
+    summary:
+      'An Empty Rectangle is a digit confined to one row and one column of a box, and it clears that digit where a strong link in another column meets the row.',
+    paragraphs: [
+      'In a box, a digit can go only in one row and one column of the box, which forms an empty rectangle. The digit is in at least two cells that do not share a line, otherwise the box gives a Pointing Pair or Triple instead.',
+      'Outside the box, a column has the digit in exactly two cells, a strong link, and one end lies in the rectangle row. If the other end is the digit, any cell in its row sees it. If not, the first end is the digit, which clears the rectangle row and leaves only the rectangle column in the box. Either way the digit is out of the cell where the other end row meets the rectangle column, and the solver removes it there. The same works with rows and columns swapped.',
+    ],
+  },
   UniqueRectangleType1: {
     summary:
       'A Unique Rectangle Type 1 removes two digits from one corner of a rectangle that would otherwise give the puzzle two solutions.',

@@ -295,6 +295,138 @@ fn test_two_string_kite_detection() {
     assert!(has_kite, "Expected Two-String Kite technique usage");
 }
 
+type Cells = Vec<(usize, usize)>;
+
+/// A board whose only candidates are the digit 1 in the given `(row, column)` cells.
+fn sparse_board(ones: &[(usize, usize)]) -> LogicalBoard {
+    let mut board = board_from_str(&".".repeat(81));
+    board.candidates = [0; 81];
+    for &(row, col) in ones {
+        board.candidates[row * 9 + col] = 1;
+    }
+    board
+}
+
+/// The step on a sparse board as `(cause cells, struck cell)`, with each cell as `(row, column)`.
+fn empty_rectangle_on(ones: &[(usize, usize)]) -> Option<(Cells, Cells)> {
+    let step = logical_solver::single_digit::find_empty_rectangle(&sparse_board(ones))?;
+    assert_eq!(step.technique, Technique::EmptyRectangle);
+    assert!(step.placements.is_empty());
+    assert!(step.cause.iter().all(|c| c.candidates == [1]));
+    let at = |index: usize| (index / 9, index % 9);
+    Some((
+        step.cause.iter().map(|c| at(c.index)).collect(),
+        step.eliminations
+            .iter()
+            .map(|e| {
+                assert_eq!(e.value, 1);
+                at(e.index)
+            })
+            .collect(),
+    ))
+}
+
+#[test]
+fn test_empty_rectangle_reads_a_column_link() {
+    // Box 1 holds a 1 only in row 2 and column 2 of its own cells, and column 6 links rows 2 and 7.
+    let ones = [(1, 0), (2, 1), (1, 5), (6, 5), (6, 1)];
+    let (cause, struck) = empty_rectangle_on(&ones).unwrap();
+    assert_eq!(cause, [(1, 0), (2, 1), (1, 5), (6, 5)]);
+    assert_eq!(struck, [(6, 1)]);
+}
+
+#[test]
+fn test_empty_rectangle_reads_a_row_link() {
+    let ones = [(0, 1), (1, 2), (5, 1), (5, 6), (1, 6), (8, 6)];
+    let (cause, struck) = empty_rectangle_on(&ones).unwrap();
+    assert_eq!(cause, [(0, 1), (1, 2), (5, 1), (5, 6)]);
+    assert_eq!(struck, [(1, 6)]);
+}
+
+#[test]
+fn test_empty_rectangle_needs_a_cross_of_two_lines() {
+    // One row of the box is a Pointing Pair, and a column of the box is one too.
+    assert!(empty_rectangle_on(&[(1, 0), (1, 1), (1, 5), (6, 5), (6, 1)]).is_none());
+    assert!(empty_rectangle_on(&[(0, 1), (1, 1), (1, 5), (6, 5), (6, 1)]).is_none());
+    // A third cell off the cross leaves no empty rectangle.
+    assert!(empty_rectangle_on(&[(1, 0), (2, 1), (0, 2), (1, 5), (6, 5), (6, 1)]).is_none());
+}
+
+#[test]
+fn test_empty_rectangle_needs_a_strong_link_leaving_the_box() {
+    // The far end sits in a row of the box, so it is a cell of the rectangle and not outside it.
+    assert!(empty_rectangle_on(&[(1, 0), (2, 1), (1, 5), (0, 5)]).is_none());
+    // Neither end of the link lies in the row of the cross.
+    assert!(empty_rectangle_on(&[(1, 0), (2, 1), (4, 5), (6, 5), (6, 1)]).is_none());
+    // The column holds a third cell, which is no strong link.
+    assert!(
+        empty_rectangle_on(&[(1, 0), (2, 1), (1, 5), (6, 5), (8, 5), (6, 1), (6, 8)]).is_none()
+    );
+    // The link sits in a column of the box.
+    assert!(empty_rectangle_on(&[(1, 0), (2, 1), (1, 2), (6, 2), (6, 1)]).is_none());
+    // The cell to strike is no candidate.
+    assert!(empty_rectangle_on(&[(1, 0), (2, 1), (1, 5), (6, 5)]).is_none());
+}
+
+#[test]
+fn test_empty_rectangle_eliminations_match_the_unique_solution() {
+    let mut found = 0;
+    for seed in 0..40 {
+        for difficulty in [Difficulty::Medium, Difficulty::Hard, Difficulty::Expert] {
+            let (puzzle, solution) = generate::generate_with_seed(difficulty, seed);
+            let (steps, _) = logical_solver::solve_with_steps(&puzzle);
+            let mut board = LogicalBoard::from_board(&puzzle);
+            for step in steps {
+                if let Some(er) = logical_solver::single_digit::find_empty_rectangle(&board) {
+                    found += 1;
+                    for e in &er.eliminations {
+                        assert_ne!(
+                            solution.cells[e.index], e.value,
+                            "struck the answer of cell {} in {puzzle}",
+                            e.index
+                        );
+                    }
+                }
+                for p in &step.placements {
+                    board.set_cell(p.index, p.value);
+                }
+                for e in &step.eliminations {
+                    board.candidates[e.index] &= !(1 << (e.value - 1));
+                }
+            }
+        }
+    }
+    assert!(found > 0, "No Empty Rectangle turned up to check.");
+}
+
+const EMPTY_RECTANGLE_PUZZLE: &str =
+    "78.24.3...49..1...3....5....5......4.3.1.8.9.9......7....8....6...6..95...6.27.38";
+
+#[test]
+fn test_empty_rectangle_is_the_first_advanced_step_of_a_generated_puzzle() {
+    // Box 6 keeps a 1 only in row 4 and column 7, and row 9 holds the only other 1s at R9C1 and R9C7.
+    let step = assert_nth_logical_step(EMPTY_RECTANGLE_PUZZLE, 5, Technique::EmptyRectangle);
+    assert_eq!(
+        step.eliminations,
+        [Elimination {
+            index: 27,
+            value: 1
+        }]
+    );
+    assert_eq!(
+        step.cause.iter().map(|c| c.index).collect::<Vec<_>>(),
+        [33, 51, 34, 78, 72]
+    );
+
+    let board: Board = EMPTY_RECTANGLE_PUZZLE.parse().unwrap();
+    let (steps, _) = logical_solver::solve_with_steps(&board);
+    assert!(
+        steps[..5]
+            .iter()
+            .all(|s| s.technique.level() < TechniqueLevel::Advanced)
+    );
+}
+
 #[test]
 fn test_jellyfish_detection() {
     // A known pattern that requires a Jellyfish.
@@ -535,19 +667,13 @@ fn test_naked_quad_is_the_first_advanced_step_of_a_real_grid() {
 }
 
 #[test]
-fn test_hidden_quad_is_the_first_master_step_of_a_real_grid() {
+fn test_hidden_quad_is_found_in_a_real_grid() {
     let puzzle =
         "....27.....7..35.649.....2.1...48.3...........3.26...4.5.....892.19..7.....68....";
-    let step = assert_nth_logical_step(puzzle, 11, Technique::HiddenQuad);
+    let step = assert_nth_logical_step(puzzle, 15, Technique::HiddenQuad);
     assert_eq!(step.cause.len(), 4);
 
     let board: Board = puzzle.parse().unwrap();
-    let (steps, _) = logical_solver::solve_with_steps(&board);
-    assert!(
-        steps[..11]
-            .iter()
-            .all(|s| s.technique.level() <= TechniqueLevel::Intermediate)
-    );
     assert_eq!(
         logical_solver::grade(&board, TechniqueLevel::Advanced)
             .0
@@ -556,10 +682,10 @@ fn test_hidden_quad_is_the_first_master_step_of_a_real_grid() {
     );
     let (stats, _) = logical_solver::grade(&board, TechniqueLevel::Master);
     assert_eq!(stats.max_level, TechniqueLevel::Master);
-    assert_eq!(stats.master_count, 3);
+    assert_eq!(stats.master_count, 4);
 }
 
-const GOLDEN_PUZZLES: [&str; 17] = [
+const GOLDEN_PUZZLES: [&str; 18] = [
     ".....8..5..97...1..1.....687.51..........3..46......57.6...5.9..8........4.9.....",
     "538421769421769...769538....8.17.6.2..29........28.3..857312946...6.71...1.8...7.",
     ".613.5.8.3.5.8.26..8..6.3.561254....8....615.5..9.....12..5...893....5..75...2.4.",
@@ -577,6 +703,7 @@ const GOLDEN_PUZZLES: [&str; 17] = [
     "..7..15......4..2....327....7.....864.6.3.7.918.....3....216....9..8......47..6..",
     "24.18....1...3...6..5.......6...1..8.9.5.4.7.7..8...2.......5..8...5...2....12.94",
     "....27.....7..35.649.....2.1...48.3...........3.26...4.5.....892.19..7.....68....",
+    "78.24.3...49..1...3....5....5......4.3.1.8.9.9......7....8....6...6..95...6.27.38",
 ];
 
 fn serialize_steps(steps: &[SolvingStep]) -> String {

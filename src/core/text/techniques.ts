@@ -47,6 +47,7 @@ export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
   TwoStringKite: 'Two-String Kite',
   SimpleColouring: 'Simple Colouring',
   XChain: 'X-Chain',
+  EmptyRectangle: 'Empty Rectangle',
   UniqueRectangleType1: 'Unique Rectangle Type 1',
   Backtracking: 'Backtracking',
 }
@@ -193,6 +194,28 @@ const alsXz: Explainer = (step) => {
   return `Cells ${formatCells(causeCells(step))} form two almost locked sets, each holding one more candidate than it has cells. Every ${digit} in one set sees every ${digit} in the other, so at most one set holds ${digit}. The other set has none, which forces ${z} into it. So ${z} is removed from any cell that sees all the ${z} candidates of both sets.`
 }
 
+/** The strong link of an Empty Rectangle ends the cause with two cells. */
+const LINK_ENDS = 2
+
+/** The box cells come first and the two ends of the link last, as the solver emits them. */
+const emptyRectangle: Explainer = (step) => {
+  const digit = patternDigit(step)
+  const [struck] = step.eliminations
+  const cells = causeCells(step)
+  const [near, far] = cells.slice(-LINK_ENDS)
+  const rectangle = cells.slice(0, -LINK_ENDS)
+  const [first] = rectangle
+  if (digit === undefined || !struck || near === undefined || far === undefined || !first) {
+    return null
+  }
+  const line =
+    colOf(near) === colOf(far)
+      ? `column ${String(colOf(struck.index) + 1)}`
+      : `row ${String(rowOf(struck.index) + 1)}`
+  const target = formatCell(struck.index)
+  return `In box ${String(boxOf(first) + 1)}, the candidate ${String(digit)} only appears in ${formatCells(rectangle)}, which fit in one row and one column. ${formatCell(near)} and ${formatCell(far)} are the only two places for ${String(digit)} in their line. If ${formatCell(far)} is ${String(digit)}, it sees ${target}. If ${formatCell(near)} is, the box can only place ${String(digit)} in ${line}, which sees ${target}. So ${String(digit)} is removed from ${target}.`
+}
+
 export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   NakedSingle: single(
     (cell, digit) => `Cell ${cell} has only one possible candidate left, ${String(digit)}.`,
@@ -243,6 +266,7 @@ export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   ),
   SimpleColouring: simpleColouring,
   XChain: xChain,
+  EmptyRectangle: emptyRectangle,
   UniqueRectangleType1: uniqueRectangle,
   'W-Wing': wWing,
   'XY-Chain': xyChain,

@@ -117,6 +117,38 @@ describe('step text', () => {
     expect(explainStep({ ...alsXz, cause: alsXz.cause.slice(1) })).toBe('ALS-XZ.')
   })
 
+  it('reads an Empty Rectangle in a column and in a row', () => {
+    const rectangle = (cells: number[], struck: number): Step => ({
+      technique: 'EmptyRectangle',
+      placements: [],
+      eliminations: [{ index: at(struck), digit: 1 }],
+      cause: cells.map((index) => ({ index: at(index), role: 0, candidates: maskOf([1]) })),
+    })
+    expect(explainStep(rectangle([9, 19, 14, 59], 55))).toBe(
+      'In box 1, the candidate 1 only appears in R2C1 and R3C2, which fit in one row and one column. R2C6 and R7C6 are the only two places for 1 in their line. If R7C6 is 1, it sees R7C2. If R2C6 is, the box can only place 1 in column 2, which sees R7C2. So 1 is removed from R7C2.',
+    )
+    expect(explainStep(rectangle([1, 11, 46, 51], 15))).toContain(
+      'the box can only place 1 in row 2, which sees R2C7',
+    )
+  })
+
+  it('names an Empty Rectangle alone when its cells or strike are missing', () => {
+    const cells = [9, 19, 14, 59].map((index) => ({
+      index: at(index),
+      role: 0,
+      candidates: maskOf([1]),
+    }))
+    const rectangle: Step = {
+      technique: 'EmptyRectangle',
+      placements: [],
+      eliminations: [{ index: at(55), digit: 1 }],
+      cause: cells,
+    }
+    expect(explainStep({ ...rectangle, eliminations: [] })).toBe('Empty Rectangle.')
+    expect(explainStep({ ...rectangle, cause: cells.slice(2) })).toBe('Empty Rectangle.')
+    expect(explainStep({ ...rectangle, cause: cells.slice(3) })).toBe('Empty Rectangle.')
+  })
+
   it('reads a W-Wing whose pair holds only the struck digit', () => {
     const wWing: Step = {
       technique: 'W-Wing',

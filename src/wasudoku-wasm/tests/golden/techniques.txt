@@ -22,3 +22,4 @@
 21 ALS-XZ
 22 NakedQuad
 23 HiddenQuad
+24 EmptyRectangle

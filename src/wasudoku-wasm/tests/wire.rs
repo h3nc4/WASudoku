@@ -160,6 +160,7 @@ fn technique_id(technique: Technique) -> &'static str {
         Technique::AlsXz => "ALS-XZ",
         Technique::NakedQuad => "NakedQuad",
         Technique::HiddenQuad => "HiddenQuad",
+        Technique::EmptyRectangle => "EmptyRectangle",
     }
 }
 

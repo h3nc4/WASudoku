@@ -40,8 +40,8 @@ pub enum TechniqueLevel {
     None,         // No logical moves found
     Basic,        // Naked/Hidden Singles
     Intermediate, // Pointing Subsets, Naked/Hidden Pairs/Triples, Box-Line Reduction
-    Advanced,     // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite, Naked Quad
-    Master,       // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain, Hidden Quad, ALS-XZ
+    Advanced, // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite, Naked Quad, Empty Rectangle
+    Master,   // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain, Hidden Quad, ALS-XZ
 }
 
 impl Technique {
@@ -63,7 +63,8 @@ impl Technique {
             | Technique::NakedQuad
             | Technique::Skyscraper
             | Technique::TwoStringKite
-            | Technique::SimpleColouring => TechniqueLevel::Advanced,
+            | Technique::SimpleColouring
+            | Technique::EmptyRectangle => TechniqueLevel::Advanced,
             Technique::Jellyfish
             | Technique::UniqueRectangleType1
             | Technique::WWing
@@ -205,7 +206,7 @@ impl LogicalBoard {
 
     /// Pre-calculates fish masks for all numbers at once in a single board pass.
     /// Returns ([num][row_idx] -> mask, [num][col_idx] -> mask).
-    /// This is used by Fish, Skyscraper, and Two-String Kite.
+    /// This is used by Fish, Skyscraper, Two-String Kite, and Empty Rectangle.
     pub(crate) fn get_all_fish_masks(&self) -> ([[u16; SIZE]; SIZE + 1], [[u16; SIZE]; SIZE + 1]) {
         let mut row_masks = [[0u16; SIZE]; SIZE + 1];
         let mut col_masks = [[0u16; SIZE]; SIZE + 1];
@@ -232,7 +233,7 @@ impl LogicalBoard {
 type Finder = fn(&LogicalBoard) -> Option<SolvingStep>;
 
 /// Every finder in the order the solver tries them, with the lowest level each can report.
-const FINDERS: [(Finder, TechniqueLevel); 21] = [
+const FINDERS: [(Finder, TechniqueLevel); 22] = [
     (basic::find_naked_single, TechniqueLevel::Basic),
     (basic::find_hidden_single, TechniqueLevel::Basic),
     (subsets::find_naked_pair, TechniqueLevel::Intermediate),
@@ -255,6 +256,7 @@ const FINDERS: [(Finder, TechniqueLevel); 21] = [
     (single_digit::find_skyscraper, TechniqueLevel::Advanced),
     (single_digit::find_two_string_kite, TechniqueLevel::Advanced),
     (colouring::find_simple_colouring, TechniqueLevel::Advanced),
+    (single_digit::find_empty_rectangle, TechniqueLevel::Advanced),
     // Master Techniques
     (
         uniqueness::find_unique_rectangle_type_1,
