@@ -41,6 +41,7 @@ export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
   'W-Wing': 'W-Wing',
   Skyscraper: 'Skyscraper',
   TwoStringKite: 'Two-String Kite',
+  SimpleColouring: 'Simple Colouring',
   UniqueRectangleType1: 'Unique Rectangle Type 1',
   Backtracking: 'Backtracking',
 }
@@ -140,6 +141,24 @@ const wWing: Explainer = (step) => {
   return `Two cells hold only ${pair} but do not see each other. ${link} connects them, which forces one of the two cells to be ${String(x)}. So ${String(x)} is removed from any cell that sees both.`
 }
 
+const TRIGGER_ROLE = 3
+/** Role 1 is drawn blue and role 2 purple. */
+const COLOUR_NAMES: Readonly<Record<number, string>> = { 1: 'blue', 2: 'purple' }
+
+const simpleColouring: Explainer = (step) => {
+  const [struck] = step.eliminations
+  if (!struck) return null
+  const digit = String(struck.digit)
+  const chain = `Wherever ${digit} fits in only two cells of a row, column or box, those cells are linked, since exactly one of them is ${digit}. Painting the chain of links in alternating blue and purple, exactly one of the two colours holds ${digit}.`
+  if (step.cause.some((cell) => cell.role === TRIGGER_ROLE)) {
+    const trapped = formatCells(step.eliminations.map((cell) => cell.index))
+    return `${chain} ${trapped} sees both colours, so one of the cells it sees must be ${digit}. So ${digit} is removed from ${trapped}.`
+  }
+  const colour = COLOUR_NAMES[step.cause.find((cell) => cell.index === struck.index)?.role ?? 0]
+  if (colour === undefined) return null
+  return `${chain} Two ${colour} cells see each other, so ${colour} cannot be the colour that holds ${digit}. So ${digit} is removed from every ${colour} cell.`
+}
+
 export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   NakedSingle: single(
     (cell, digit) => `Cell ${cell} has only one possible candidate left, ${String(digit)}.`,
@@ -186,6 +205,7 @@ export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
     (digit) =>
       `A row and a column each have exactly two positions for candidate ${digit}. One end of the row and one end of the column meet inside the same box. So ${digit} must be in one of the outer ends, eliminating it from their intersection.`,
   ),
+  SimpleColouring: simpleColouring,
   UniqueRectangleType1: uniqueRectangle,
   'W-Wing': wWing,
   Backtracking: () =>

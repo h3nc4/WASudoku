@@ -39,6 +39,7 @@ export const TECHNIQUES = [
   'TwoStringKite',
   'UniqueRectangleType1',
   'W-Wing',
+  'SimpleColouring',
   'Backtracking',
 ] as const
 export type Technique = (typeof TECHNIQUES)[number]

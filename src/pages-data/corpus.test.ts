@@ -88,7 +88,7 @@ describe('parseCorpus', () => {
 
 describe('the golden corpus', () => {
   it('holds every technique the solver emits, which backtracking is not', () => {
-    expect(CORPUS).toHaveLength(11)
+    expect(CORPUS).toHaveLength(13)
     const seen = new Set(CORPUS.flatMap(({ steps }) => steps.map((step) => step.technique)))
     expect(seen).toEqual(new Set(TECHNIQUES.filter((technique) => technique !== 'Backtracking')))
   })

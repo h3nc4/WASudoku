@@ -47,6 +47,7 @@ export const FINDERS: readonly Finder[] = [
   { techniques: ['XYZ-Wing'], level: 'Advanced' },
   { techniques: ['Skyscraper'], level: 'Advanced' },
   { techniques: ['TwoStringKite'], level: 'Advanced' },
+  { techniques: ['SimpleColouring'], level: 'Advanced' },
   { techniques: ['UniqueRectangleType1'], level: 'Master' },
   { techniques: ['W-Wing'], level: 'Master' },
 ]

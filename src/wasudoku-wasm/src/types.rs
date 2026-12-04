@@ -38,11 +38,12 @@ pub enum Technique {
     TwoStringKite,
     UniqueRectangleType1,
     WWing,
+    SimpleColouring,
 }
 
 impl Technique {
     /// Every technique, in declaration order, which is the order of their wire codes.
-    pub const ALL: [Technique; 18] = [
+    pub const ALL: [Technique; 19] = [
         Self::NakedSingle,
         Self::HiddenSingle,
         Self::NakedPair,
@@ -61,6 +62,7 @@ impl Technique {
         Self::TwoStringKite,
         Self::UniqueRectangleType1,
         Self::WWing,
+        Self::SimpleColouring,
     ];
 }
 

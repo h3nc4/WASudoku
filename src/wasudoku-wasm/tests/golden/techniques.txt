@@ -16,3 +16,4 @@
 15 TwoStringKite
 16 UniqueRectangleType1
 17 W-Wing
+18 SimpleColouring

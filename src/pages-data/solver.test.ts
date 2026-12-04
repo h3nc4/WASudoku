@@ -26,13 +26,13 @@ import { ALL_TECHNIQUES, finderRows, SEARCH, SEARCH_BUDGET, SOLVER_META } from '
 describe('finderRows', () => {
   it('lists every logical technique, sharing a position where one finder reports several', () => {
     const rows = finderRows()
-    expect(rows).toHaveLength(18)
+    expect(rows).toHaveLength(19)
     expect(rows.slice(9, 12)).toEqual([
       { position: 9, level: 'Advanced', href: '/techniques/x-wing/', label: 'X-Wing' },
       { position: 9, level: 'Advanced', href: '/techniques/swordfish/', label: 'Swordfish' },
       { position: 9, level: 'Master', href: '/techniques/jellyfish/', label: 'Jellyfish' },
     ])
-    expect(rows.at(-1)).toMatchObject({ position: 15, label: 'W-Wing' })
+    expect(rows.at(-1)).toMatchObject({ position: 16, label: 'W-Wing' })
   })
 })
 

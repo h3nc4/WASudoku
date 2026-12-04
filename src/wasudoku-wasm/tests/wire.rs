@@ -154,6 +154,7 @@ fn technique_id(technique: Technique) -> &'static str {
         Technique::TwoStringKite => "TwoStringKite",
         Technique::UniqueRectangleType1 => "UniqueRectangleType1",
         Technique::WWing => "W-Wing",
+        Technique::SimpleColouring => "SimpleColouring",
     }
 }
 

@@ -20,6 +20,7 @@
 //! This module acts as the orchestrator, delegating specific technique checks to submodules.
 
 pub mod basic;
+pub mod colouring;
 pub mod fish;
 pub mod intersection;
 pub mod single_digit;
@@ -58,7 +59,8 @@ impl Technique {
             | Technique::XyWing
             | Technique::XyzWing
             | Technique::Skyscraper
-            | Technique::TwoStringKite => TechniqueLevel::Advanced,
+            | Technique::TwoStringKite
+            | Technique::SimpleColouring => TechniqueLevel::Advanced,
             Technique::Jellyfish | Technique::UniqueRectangleType1 | Technique::WWing => {
                 TechniqueLevel::Master
             }
@@ -223,7 +225,7 @@ impl LogicalBoard {
 type Finder = fn(&LogicalBoard) -> Option<SolvingStep>;
 
 /// Every finder in the order the solver tries them, with the lowest level each can report.
-const FINDERS: [(Finder, TechniqueLevel); 15] = [
+const FINDERS: [(Finder, TechniqueLevel); 16] = [
     (basic::find_naked_single, TechniqueLevel::Basic),
     (basic::find_hidden_single, TechniqueLevel::Basic),
     (subsets::find_naked_pair, TechniqueLevel::Intermediate),
@@ -244,6 +246,7 @@ const FINDERS: [(Finder, TechniqueLevel); 15] = [
     (wings::find_xyz_wing, TechniqueLevel::Advanced),
     (single_digit::find_skyscraper, TechniqueLevel::Advanced),
     (single_digit::find_two_string_kite, TechniqueLevel::Advanced),
+    (colouring::find_simple_colouring, TechniqueLevel::Advanced),
     // Master Techniques
     (
         uniqueness::find_unique_rectangle_type_1,

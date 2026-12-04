@@ -99,6 +99,34 @@ describe('step text', () => {
   })
 })
 
+describe('simple colouring text', () => {
+  const colouring = (roles: number[], struck: number[]): Step => ({
+    technique: 'SimpleColouring',
+    placements: [],
+    eliminations: struck.map((index) => ({ index: at(index), digit: 4 })),
+    cause: roles.map((role, index) => ({ index: at(index), role, candidates: maskOf([4]) })),
+  })
+
+  it('names the colour that sees itself, and strikes the digit from all of it', () => {
+    const text = explainStep(colouring([1, 2, 2, 1], [1, 2]))
+    expect(text).toContain('alternating blue and purple')
+    expect(text).toContain('Two purple cells see each other')
+    expect(text).toContain('So 4 is removed from every purple cell.')
+    expect(explainStep(colouring([1, 2, 2, 1], [0]))).toContain('every blue cell')
+  })
+
+  it('names the cell that sees both colours', () => {
+    const text = explainStep(colouring([1, 2, 1, 2, 3], [4]))
+    expect(text).toContain('R1C5 sees both colours')
+    expect(text).toContain('So 4 is removed from R1C5.')
+  })
+
+  it('names the technique alone when no colour is known', () => {
+    expect(explainStep(colouring([1, 2], [7]))).toBe('Simple Colouring.')
+    expect(explainStep(colouring([], []))).toBe('Simple Colouring.')
+  })
+})
+
 describe('trace text', () => {
   it('points at the placement with its digit, or without it for a hint', () => {
     expect(traceText(single)).toEqual({ where: 'R1C1 = 5', label: 'Naked Single' })

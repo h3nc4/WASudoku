@@ -54,6 +54,7 @@ const RUST_FINDERS: Readonly<Record<string, readonly Technique[]>> = {
   find_xyz_wing: ['XYZ-Wing'],
   find_skyscraper: ['Skyscraper'],
   find_two_string_kite: ['TwoStringKite'],
+  find_simple_colouring: ['SimpleColouring'],
   find_unique_rectangle_type_1: ['UniqueRectangleType1'],
   find_w_wing: ['W-Wing'],
 }

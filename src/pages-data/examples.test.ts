@@ -68,6 +68,16 @@ describe('techniqueExample', () => {
     expect(example?.cells[8]).toEqual({ value: 9, placed: true, cause: true })
   })
 
+  it('carries the role of a cause cell, and none for a plain cause', () => {
+    const corpus = parseCorpus(
+      `PUZZLE ${PUZZLE}\nSimpleColouring p e 9=4 c 18:1=[4] 19:2=[4] 20=[4]`,
+    )
+    const cells = techniqueExample(corpus, 'SimpleColouring')?.cells ?? []
+    expect(cells[18]).toMatchObject({ cause: true, role: 1 })
+    expect(cells[19]).toMatchObject({ cause: true, role: 2 })
+    expect(cells[20]).not.toHaveProperty('role')
+  })
+
   it('finds nothing for a technique the corpus lacks', () => {
     expect(techniqueExample(CORPUS, 'Jellyfish')).toBeNull()
   })

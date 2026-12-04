@@ -324,7 +324,7 @@ fn test_unique_rectangle_type1_detection() {
 fn test_w_wing_detection() {
     // Puzzle known to require W-Wing
     let puzzle_str =
-        "4..2....9..16...7..8.4....17.4....9.....4.....9....7.65....3.2..2...61..9....4..7";
+        "48.3............71.2.......7.5....6....2..8.............1.76...3.....4......5....";
     let initial_board: Board = puzzle_str.parse().unwrap();
     let (steps, _) = logical_solver::solve_with_steps(&initial_board);
 
@@ -415,7 +415,7 @@ fn test_hidden_triple_found() {
     assert!(step.eliminations.iter().all(|e| e.value == 9));
 }
 
-const GOLDEN_PUZZLES: [&str; 11] = [
+const GOLDEN_PUZZLES: [&str; 13] = [
     ".....8..5..97...1..1.....687.51..........3..46......57.6...5.9..8........4.9.....",
     "538421769421769...769538....8.17.6.2..29........28.3..857312946...6.71...1.8...7.",
     ".613.5.8.3.5.8.26..8..6.3.561254....8....615.5..9.....12..5...893....5..75...2.4.",
@@ -427,6 +427,8 @@ const GOLDEN_PUZZLES: [&str; 11] = [
     ".....3....4.91.7..9.6....43.2......4...675...3......7.27....6.1..5.69.2....2.....",
     "3........97..1....6..583...2.....9..5..621..3..8.....5...435..2....9..56........1",
     "5286...4913649..257942.563....1..2....78263....25.9.6.24.3..9768.97.2413.7.9.4582",
+    "..7......5...43.9..4.6..5..97...5.3...2...7...3.2...61..1..2.5..5.43...6......2..",
+    "..41.92...7..6....2....4.7..4..2.63.6.......1.31.4..8..8.5....6....3..4...64.87..",
 ];
 
 fn serialize_steps(steps: &[SolvingStep]) -> String {
@@ -457,7 +459,13 @@ fn serialize_steps(steps: &[SolvingStep]) -> String {
 fn test_every_golden_cause_cell_has_role_zero() {
     for puzzle in GOLDEN_PUZZLES {
         let (steps, _) = logical_solver::solve_with_steps(&puzzle.parse().unwrap());
-        assert!(steps.iter().flat_map(|s| &s.cause).all(|c| c.role == 0));
+        assert!(
+            steps
+                .iter()
+                .filter(|s| s.technique != Technique::SimpleColouring)
+                .flat_map(|s| &s.cause)
+                .all(|c| c.role == 0)
+        );
     }
 }
 

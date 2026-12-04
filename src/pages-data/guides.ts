@@ -161,6 +161,14 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'Those ends share a box, and at most one of them is the digit. The far end of the row or the far end of the column must take it, and a cell that sees both far ends cannot.',
     ],
   },
+  SimpleColouring: {
+    summary:
+      'Simple Colouring paints a chain of linked cells for one digit in two colours, and removes the digit wherever the colours rule it out.',
+    paragraphs: [
+      'Where a digit fits in only two cells of a row, column or box, one of the two is the digit and the other is not. Chain these links together and paint the cells alternately blue and purple. One colour holds the digit in every cell it covers, and the other colour holds it nowhere.',
+      'If two cells of one colour see each other, that colour cannot be the true one, and the solver removes the digit from all of its cells. If a cell outside the chain sees both colours, it sees the digit whichever colour is true, and the solver removes the digit there.',
+    ],
+  },
   UniqueRectangleType1: {
     summary:
       'A Unique Rectangle Type 1 removes two digits from one corner of a rectangle that would otherwise give the puzzle two solutions.',
