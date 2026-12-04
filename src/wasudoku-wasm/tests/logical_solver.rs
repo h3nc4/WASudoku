@@ -462,7 +462,7 @@ fn test_every_golden_cause_cell_has_role_zero() {
         assert!(
             steps
                 .iter()
-                .filter(|s| s.technique != Technique::SimpleColouring)
+                .filter(|s| !matches!(s.technique, Technique::SimpleColouring | Technique::XChain))
                 .flat_map(|s| &s.cause)
                 .all(|c| c.role == 0)
         );

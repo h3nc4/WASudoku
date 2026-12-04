@@ -27,6 +27,7 @@ pub mod single_digit;
 pub mod subsets;
 pub mod uniqueness;
 pub mod wings;
+pub mod xchain;
 
 use crate::board::Board;
 use crate::geometry::{ALL_DIGITS, CELLS, MAX_DIGIT, PEER_MASKS, PEERS, SIZE, col_of, row_of};
@@ -61,9 +62,10 @@ impl Technique {
             | Technique::Skyscraper
             | Technique::TwoStringKite
             | Technique::SimpleColouring => TechniqueLevel::Advanced,
-            Technique::Jellyfish | Technique::UniqueRectangleType1 | Technique::WWing => {
-                TechniqueLevel::Master
-            }
+            Technique::Jellyfish
+            | Technique::UniqueRectangleType1
+            | Technique::WWing
+            | Technique::XChain => TechniqueLevel::Master,
         }
     }
 }
@@ -225,7 +227,7 @@ impl LogicalBoard {
 type Finder = fn(&LogicalBoard) -> Option<SolvingStep>;
 
 /// Every finder in the order the solver tries them, with the lowest level each can report.
-const FINDERS: [(Finder, TechniqueLevel); 16] = [
+const FINDERS: [(Finder, TechniqueLevel); 17] = [
     (basic::find_naked_single, TechniqueLevel::Basic),
     (basic::find_hidden_single, TechniqueLevel::Basic),
     (subsets::find_naked_pair, TechniqueLevel::Intermediate),
@@ -253,6 +255,7 @@ const FINDERS: [(Finder, TechniqueLevel); 16] = [
         TechniqueLevel::Master,
     ),
     (wings::find_w_wing, TechniqueLevel::Master),
+    (xchain::find_x_chain, TechniqueLevel::Master),
 ];
 
 /// The first step `solve_with_steps` would take, without taking any further one.

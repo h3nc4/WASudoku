@@ -169,6 +169,14 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'If two cells of one colour see each other, that colour cannot be the true one, and the solver removes the digit from all of its cells. If a cell outside the chain sees both colours, it sees the digit whichever colour is true, and the solver removes the digit there.',
     ],
   },
+  XChain: {
+    summary:
+      'An X-Chain follows one digit through alternating strong and weak links, and removes it from cells seeing both ends.',
+    paragraphs: [
+      'A strong link joins two cells that are the only places for the digit in a row, column or box, so exactly one of them holds it. A weak link joins any two cells that see each other, so at most one of them holds it. An X-Chain starts and ends on a strong link, and runs through three or four strong links with weak links between them.',
+      'If the first cell does not hold the digit, its strong link makes the next cell hold it. The weak link then clears the cell after, the next strong link makes the one after that hold it, and so on to the last cell. So at least one of the two ends holds the digit, and the solver removes it from every cell that sees both. Chains that stay inside one colouring cluster are left to Simple Colouring.',
+    ],
+  },
   UniqueRectangleType1: {
     summary:
       'A Unique Rectangle Type 1 removes two digits from one corner of a rectangle that would otherwise give the puzzle two solutions.',

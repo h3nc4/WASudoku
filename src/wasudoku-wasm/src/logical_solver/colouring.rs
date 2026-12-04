@@ -64,7 +64,7 @@ impl Cluster {
 }
 
 /// For each digit, the cells where it is still a candidate.
-fn holder_masks(board: &LogicalBoard) -> [u128; SIZE] {
+pub(super) fn holder_masks(board: &LogicalBoard) -> [u128; SIZE] {
     let mut holders = [0u128; SIZE];
     for (i, &candidates) in board.candidates.iter().enumerate() {
         let mut digits = candidates;
@@ -77,7 +77,7 @@ fn holder_masks(board: &LogicalBoard) -> [u128; SIZE] {
 }
 
 /// The conjugate links among the cells of `holders`, the candidates of one digit.
-fn links_among(holders: u128) -> Links {
+pub(super) fn links_among(holders: u128) -> Links {
     let mut links = [0u128; CELLS];
     for unit in UNIT_MASKS {
         let in_unit = holders & unit;

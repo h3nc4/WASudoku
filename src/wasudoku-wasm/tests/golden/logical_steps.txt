@@ -209,6 +209,48 @@ PointingPair p e 25=5 c 19=[5] 20=[5]
 Skyscraper p e 6=6 c 16=[6] 42=[6] 13=[6] 40=[6]
 ClaimingCandidate p e 53=6 c 42=[6] 51=[6]
 TwoStringKite p e 8=7 c 67=[7] 75=[7] 71=[7] 3=[7]
+XChain p e 6=7 c 3:1=[7] 75:2=[7] 67:1=[7] 71:2=[7] 53:1=[7] 51:2=[7]
+NakedSingle p 6=1 e 3=1 5=1 7=1 8=1 16=1 25=1 42=1 51=1 c
+NakedSingle p 42=6 e 40=6 51=6 c
+NakedSingle p 40=1 e 13=1 22=1 48=1 49=1 50=1 58=1 67=1 c
+NakedSingle p 48=3 e 3=3 49=3 50=3 75=3 c
+NakedSingle p 3=7 e 7=7 13=7 22=7 75=7 c
+NakedSingle p 51=7 e 53=7 c
+NakedSingle p 53=1 e 62=1 71=1 80=1 c
+NakedSingle p 75=1 e 68=1 73=1 74=1 77=1 79=1 c
+NakedSingle p 73=5 e 19=5 56=5 65=5 74=5 77=5 79=5 80=5 c
+HiddenSingle p 20=5 e 20=1 20=3 20=7 c
+HiddenSingle p 65=1 e 11=1 56=1 65=4 c
+HiddenSingle p 10=1 e 19=1 10=3 10=7 c
+HiddenSingle p 23=1 e 23=3 23=4 23=6 c
+HiddenSingle p 61=1 e 61=4 61=5 61=6 c
+HiddenSingle p 77=3 e 5=3 77=4 c
+HiddenSingle p 67=7 e 71=7 67=4 67=5 c
+HiddenSingle p 7=5 e 8=5 7=3 7=6 c
+HiddenSingle p 8=3 e 16=3 25=3 35=3 8=6 c
+NakedSingle p 35=4 e 34=4 62=4 71=4 80=4 c
+NakedSingle p 34=3 e c
+NakedSingle p 71=5 e 62=5 68=5 c
+NakedSingle p 62=6 e 56=6 79=6 80=6 c
+NakedSingle p 56=4 e 58=4 74=4 c
+NakedSingle p 58=5 e 49=5 c
+NakedSingle p 49=6 e 13=6 22=6 50=6 c
+NakedSingle p 13=3 e 11=3 22=3 c
+NakedSingle p 11=7 e 16=7 19=7 38=7 c
+NakedSingle p 16=6 e 25=6 c
+NakedSingle p 19=3 e 37=3 c
+NakedSingle p 22=4 e 5=4 18=4 c
+NakedSingle p 5=6 e 0=6 c
+NakedSingle p 0=4 e c
+NakedSingle p 18=6 e c
+NakedSingle p 25=7 e 79=7 c
+NakedSingle p 37=7 e c
+NakedSingle p 38=3 e c
+NakedSingle p 50=5 e c
+NakedSingle p 68=4 e c
+NakedSingle p 74=6 e c
+NakedSingle p 79=4 e c
+NakedSingle p 80=7 e c
 PUZZLE 4..2....9..16...7..8.4....17.4....9.....4.....9....7.65....3.2..2...61..9....4..7
 HiddenSingle p 52=4 e 70=4 52=1 52=3 52=5 52=8 c
 HiddenSingle p 71=4 e 17=4 60=4 62=4 71=3 71=5 71=8 c

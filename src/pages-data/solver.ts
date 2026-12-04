@@ -76,6 +76,7 @@ export const ORDER: Section = {
     'The table lists the finders in the order the solver runs them. The puzzle generator grades each step by its level. Easy puzzles use only Basic steps, Medium puzzles go up to Intermediate and Hard puzzles up to Advanced, while Expert puzzles need at least two Master steps.',
     'The fish finder tries each digit from 1 to 9, and for each digit an X-Wing, then a Swordfish, then a Jellyfish, on rows before columns.',
     'The colouring finder links, for each digit, the pairs of cells that are its only two places in a row, column or box. It paints each connected chain of four cells or more in two colours and then looks for a colour that contradicts itself or a cell that sees both.',
+    'The X-Chain finder runs last. For each digit it reuses the colouring links and looks for a chain of six or eight cells, shortest first, that alternates those links with a weak link between two cells that see each other.',
   ],
 }
 

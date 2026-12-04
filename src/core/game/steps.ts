@@ -40,6 +40,7 @@ export const TECHNIQUES = [
   'UniqueRectangleType1',
   'W-Wing',
   'SimpleColouring',
+  'XChain',
   'Backtracking',
 ] as const
 export type Technique = (typeof TECHNIQUES)[number]

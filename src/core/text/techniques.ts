@@ -42,6 +42,7 @@ export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
   Skyscraper: 'Skyscraper',
   TwoStringKite: 'Two-String Kite',
   SimpleColouring: 'Simple Colouring',
+  XChain: 'X-Chain',
   UniqueRectangleType1: 'Unique Rectangle Type 1',
   Backtracking: 'Backtracking',
 }
@@ -159,6 +160,16 @@ const simpleColouring: Explainer = (step) => {
   return `${chain} Two ${colour} cells see each other, so ${colour} cannot be the colour that holds ${digit}. So ${digit} is removed from every ${colour} cell.`
 }
 
+const xChain: Explainer = (step) => {
+  const [struck] = step.eliminations
+  const first = step.cause[0]
+  const last = step.cause.at(-1)
+  if (!struck || !first || !last) return null
+  const digit = String(struck.digit)
+  const trapped = formatCells(step.eliminations.map((cell) => cell.index))
+  return `The cells ${formatCells(causeCells(step))} form a chain for ${digit}. Its links alternate between strong ones, where exactly one of two cells is ${digit}, and weak ones, where two cells that see each other cannot both be ${digit}. If ${formatCell(first.index)} is not ${digit}, the links force ${formatCell(last.index)} to be ${digit}. So one of the two ends is ${digit}, and ${digit} is removed from ${trapped}.`
+}
+
 export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   NakedSingle: single(
     (cell, digit) => `Cell ${cell} has only one possible candidate left, ${String(digit)}.`,
@@ -206,6 +217,7 @@ export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
       `A row and a column each have exactly two positions for candidate ${digit}. One end of the row and one end of the column meet inside the same box. So ${digit} must be in one of the outer ends, eliminating it from their intersection.`,
   ),
   SimpleColouring: simpleColouring,
+  XChain: xChain,
   UniqueRectangleType1: uniqueRectangle,
   'W-Wing': wWing,
   Backtracking: () =>

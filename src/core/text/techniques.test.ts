@@ -127,6 +127,31 @@ describe('simple colouring text', () => {
   })
 })
 
+describe('x-chain text', () => {
+  const chain = (cells: number[], struck: number[]): Step => ({
+    technique: 'XChain',
+    placements: [],
+    eliminations: struck.map((index) => ({ index: at(index), digit: 7 })),
+    cause: cells.map((index, place) => ({
+      index: at(index),
+      role: (place % 2) + 1,
+      candidates: maskOf([7]),
+    })),
+  })
+
+  it('names the chain, its two ends and the cell that sees both', () => {
+    const text = explainStep(chain([0, 1, 10, 11, 20, 21], [30]))
+    expect(text).toContain('The cells R1C1, R1C2, R2C2, R2C3, R3C3 and R3C4 form a chain for 7.')
+    expect(text).toContain('If R1C1 is not 7, the links force R3C4 to be 7.')
+    expect(text).toContain('7 is removed from R4C4.')
+  })
+
+  it('names the technique alone when the step lacks a chain or a strike', () => {
+    expect(explainStep(chain([], [30]))).toBe('X-Chain.')
+    expect(explainStep(chain([0, 1], []))).toBe('X-Chain.')
+  })
+})
+
 describe('trace text', () => {
   it('points at the placement with its digit, or without it for a hint', () => {
     expect(traceText(single)).toEqual({ where: 'R1C1 = 5', label: 'Naked Single' })
