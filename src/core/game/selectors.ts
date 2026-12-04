@@ -131,7 +131,9 @@ function hintCells(hint: Hint | null): {
 } {
   if (hint === null) return { cause: NO_ROLES, target: NO_CELLS }
   if (hint.kind !== 'step') return { cause: NO_ROLES, target: new Set([hint.index]) }
+  if (hint.stage === 'technique') return { cause: NO_ROLES, target: NO_CELLS }
   const { cause, placements, eliminations } = hint.step
+  if (hint.stage === 'pattern') return { cause: rolesOf(cause), target: NO_CELLS }
   // A placement is the news, and its incidental eliminations are left unmarked.
   return {
     cause: rolesOf(cause),
@@ -176,7 +178,9 @@ function layerOf(game: Game): Layer {
   return {
     board,
     notes: ownNotes(board),
-    eliminated: struck(hint?.kind === 'step' ? hint.step.eliminations : []),
+    eliminated: struck(
+      hint?.kind === 'step' && hint.stage === 'move' ? hint.step.eliminations : [],
+    ),
     cause,
     placed: NO_CELLS,
     target,

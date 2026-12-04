@@ -50,6 +50,11 @@ export const NOTICES: Readonly<Record<NoticeId, string>> = {
   updateAvailable: 'Update available',
 }
 
+export const HINT_STAGE_TEXT = {
+  technique: (name: string) => `Look for ${name}. Press Hint again to see where.`,
+  pattern: 'The highlighted cells hold the pattern. Press Hint again to see the move.',
+} as const
+
 /** Labels of a toast's buttons. */
 export type ToastActionId = 'undo' | 'reload' | 'close'
 

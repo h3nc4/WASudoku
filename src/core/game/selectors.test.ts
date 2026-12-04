@@ -185,19 +185,25 @@ describe('selectors', () => {
       const shown = run(asked, [
         { type: 'solved', id: 1, result: { steps: [placing], solution: board(SOLUTION) } },
       ])
-      expect(cell(shown, 0).cause).toBe(true)
-      expect(cell(shown, 0).causeRole).toBe(0)
-      expect(cell(shown, 2).hintTarget).toBe(true)
-      expect(selectHint(shown)).toEqual({ kind: 'step', step: placing })
+      expect(cell(shown, 0)).toMatchObject({ cause: false, hintTarget: false })
+      const pattern = run(shown, [{ type: 'hint' }])
+      expect(cell(pattern, 0)).toMatchObject({ cause: true, causeRole: 0, hintTarget: false })
+      expect(cell(pattern, 2).hintTarget).toBe(false)
+      const full = run(pattern, [{ type: 'hint' }])
+      expect(cell(full, 0).cause).toBe(true)
+      expect(cell(full, 2).hintTarget).toBe(true)
+      expect(selectHint(full)).toEqual({ kind: 'step', step: placing, stage: 'move' })
       const striking: Step = {
         technique: 'PointingPair',
         placements: [],
         eliminations: [{ index: at(3), digit: 2 }],
         cause: [],
       }
-      const struck = run(run(start(), [{ type: 'hint' }]), [
+      const named = run(run(start(), [{ type: 'hint' }]), [
         { type: 'solved', id: 1, result: { steps: [striking], solution: board(SOLUTION) } },
       ])
+      expect(cell(named, 3)).toMatchObject({ hintTarget: false, eliminated: 0 })
+      const struck = run(named, [{ type: 'hint' }])
       expect(cell(struck, 3)).toMatchObject({ hintTarget: true, eliminated: maskOf([2]) })
     })
 
@@ -245,6 +251,7 @@ describe('selectors', () => {
       })
       const shown = run(run(start(), [{ type: 'hint' }]), [
         { type: 'solved', id: 1, result: { steps: [roles], solution: board(SOLUTION) } },
+        { type: 'hint' },
       ])
       expect([0, 1, 5].map((i) => cell(shown, i).causeRole)).toEqual([1, 3, 0])
     })

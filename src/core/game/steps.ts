@@ -97,8 +97,11 @@ export const BACKTRACKING_STEP: Step = {
   cause: [],
 }
 
+/** How far a step hint has gone, from naming the technique to showing the move. */
+export type HintStage = 'technique' | 'pattern' | 'move'
+
 /** A hint for the next move on the player's board. */
 export type Hint =
-  | { readonly kind: 'step'; readonly step: Step }
+  | { readonly kind: 'step'; readonly step: Step; readonly stage: HintStage }
   | { readonly kind: 'mistake'; readonly index: CellIndex }
   | { readonly kind: 'reveal'; readonly index: CellIndex; readonly digit: Digit }

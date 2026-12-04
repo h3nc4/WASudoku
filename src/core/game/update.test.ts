@@ -756,8 +756,39 @@ describe('update', () => {
       const asked = run(playing(), [{ type: 'hint' }]).state
       const result = fullSolve()
       const state = step(asked, { type: 'solved', id: 1, result }).state
-      expect(state.game).toMatchObject({ hint: { kind: 'step', step: result.steps[0] } })
+      expect(state.game).toMatchObject({
+        hint: { kind: 'step', step: result.steps[0], stage: 'technique' },
+      })
       expect(state.pending).toBeNull()
+    })
+
+    it('advances a step hint one stage per press and stops at the move', () => {
+      const asked = run(playing(), [{ type: 'hint' }]).state
+      const first = step(asked, {
+        type: 'solved',
+        id: 1,
+        result: {
+          ...fullSolve(),
+          steps: [{ ...nakedSingle(2, 4), cause: [{ index: at(0), role: 0, candidates: 0 }] }],
+        },
+      }).state
+      const second = step(first, { type: 'hint' })
+      expect(second.state.game).toMatchObject({ hint: { stage: 'pattern' } })
+      expect(solverRequest(second.effects)).toBeUndefined()
+      const third = step(second.state, { type: 'hint' }).state
+      expect(third.game).toMatchObject({ hint: { stage: 'move' } })
+      expect(step(third, { type: 'hint' }).state).toBe(third)
+      expect(step(step(third, select(3)).state, digit(1)).state.game).toMatchObject({ hint: null })
+    })
+
+    it('skips the pattern stage for a step without pattern cells', () => {
+      const asked = run(playing(), [{ type: 'hint' }]).state
+      const first = step(asked, {
+        type: 'solved',
+        id: 1,
+        result: { ...fullSolve(), steps: [nakedSingle(2, 4)] },
+      }).state
+      expect(step(first, { type: 'hint' }).state.game).toMatchObject({ hint: { stage: 'move' } })
     })
 
     it('reveals the first empty cell when logic finds no step', () => {

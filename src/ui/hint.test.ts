@@ -28,9 +28,17 @@ const announcer = () => document.getElementById('announcer')!
 
 describe('hintLine', () => {
   it('names a step by its technique and a cell hint by what to do', () => {
-    expect(hintLine({ kind: 'step', step: STEPS[0] })).toEqual({
+    expect(hintLine({ kind: 'step', step: STEPS[0], stage: 'move' })).toEqual({
       where: 'R1C3',
       label: 'Naked Single',
+    })
+    expect(hintLine({ kind: 'step', step: STEPS[1], stage: 'technique' })).toEqual({
+      where: '',
+      label: 'Hidden Single',
+    })
+    expect(hintLine({ kind: 'step', step: STEPS[1], stage: 'pattern' })).toEqual({
+      where: 'R1C5',
+      label: 'Hidden Single',
     })
     expect(hintLine({ kind: 'mistake', index: 10 as never })).toEqual({
       where: 'R2C2',
@@ -70,8 +78,12 @@ describe('bindHint and bindAnnouncer', () => {
     expect(slot()).toHaveAttribute('data-open', '')
     expect(slot()).toHaveAttribute('aria-hidden', 'false')
     expect(slot().inert).toBe(false)
-    expect(part('where')).toBe('R1C3')
+    expect(part('where')).toBe('')
     expect(part('label')).toBe('Naked Single')
+    expect(part('text')).toBe('Look for Naked Single. Press Hint again to see where.')
+    expect(announcer()).toHaveTextContent(part('text'))
+    test.store.dispatch({ type: 'hint' })
+    expect(part('where')).toBe('R1C3')
     expect(part('text')).toBe('Cell R1C3 has only one possible candidate left, 4.')
     expect(announcer()).toHaveTextContent(part('text'))
     document.getElementById('dismiss-hint')!.click()

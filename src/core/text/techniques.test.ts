@@ -348,6 +348,15 @@ describe('hint text', () => {
   })
 
   it('explains a step as the walkthrough does', () => {
-    expect(explainHint({ kind: 'step', step: single })).toBe(explainStep(single))
+    expect(explainHint({ kind: 'step', step: single, stage: 'move' })).toBe(explainStep(single))
+  })
+
+  it('names the technique first and points at the pattern second', () => {
+    expect(explainHint({ kind: 'step', step: single, stage: 'technique' })).toBe(
+      'Look for Naked Single. Press Hint again to see where.',
+    )
+    expect(explainHint({ kind: 'step', step: single, stage: 'pattern' })).toBe(
+      'The highlighted cells hold the pattern. Press Hint again to see the move.',
+    )
   })
 })

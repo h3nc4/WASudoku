@@ -22,14 +22,25 @@ import { type Outcome, stay } from './effects'
 import { canRequestHint, isWrongAt } from './guards'
 import { request } from './session'
 import type { State } from './state'
-import type { SolveResult } from './steps'
+import type { HintStage, SolveResult, Step } from './steps'
+
+/** A step without pattern cells skips the pattern stage. */
+const nextStage = (step: Step, stage: HintStage): HintStage =>
+  stage === 'technique' && step.cause.length > 0 ? 'pattern' : 'move'
 
 const NO_HINT: Outcome['effects'] = [{ kind: 'toast', message: 'noHint', tone: 'error' }]
 
-/** A wrong digit spoils every later deduction, so it is pointed out first and the solver is not asked. */
+/** A shown step advances a stage. Otherwise a wrong digit is pointed out first, since it spoils every later deduction. */
 export function onHint(state: State): Outcome {
   const { game } = state
   if (game.mode !== 'playing' || !canRequestHint(state)) return stay(state)
+  const { hint } = game
+  if (hint?.kind === 'step') {
+    const stage = nextStage(hint.step, hint.stage)
+    return stage === hint.stage
+      ? stay(state)
+      : stay({ ...state, game: { ...game, hint: { ...hint, stage } } })
+  }
   const mistake = CELLS.find((index) => isWrongAt(game, index))
   if (mistake !== undefined) {
     return stay({ ...state, game: { ...game, hint: { kind: 'mistake', index: mistake } } })
@@ -47,7 +58,8 @@ export function onHintSolved(state: State, result: SolveResult): Outcome {
   const { game } = state
   if (game.mode !== 'playing') return stay(state)
   const [step] = result.steps
-  if (step !== undefined) return stay({ ...state, game: { ...game, hint: { kind: 'step', step } } })
+  if (step !== undefined)
+    return stay({ ...state, game: { ...game, hint: { kind: 'step', step, stage: 'technique' } } })
   const board = game.play.history.present
   const solution = game.play.solution ?? result.solution
   const index = CELLS.find((cell) => valueAt(board, cell) === null)
