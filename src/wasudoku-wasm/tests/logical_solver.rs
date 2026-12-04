@@ -334,6 +334,49 @@ fn test_w_wing_detection() {
 }
 
 #[test]
+fn test_als_xz_detection() {
+    // Strikes 8 from every cell that sees all the 8s of both almost locked sets
+    let puzzle_str =
+        "6.7..5...2.51...9..4....2.....51.4.3...8.9...5.2.74.....1....2..2...15.6...7..3.9";
+    let initial_board: Board = puzzle_str.parse().unwrap();
+    let (steps, _) = logical_solver::solve_with_steps(&initial_board);
+    let step = steps
+        .iter()
+        .find(|s| s.technique == Technique::AlsXz)
+        .expect("Expected ALS-XZ technique usage");
+
+    assert_eq!(step.technique.level(), TechniqueLevel::Master);
+    assert!(step.placements.is_empty());
+    assert_eq!(step.eliminations.len(), 2);
+    assert!(step.eliminations.iter().all(|e| e.value == 8));
+    let role = |k| step.cause.iter().filter(|c| c.role == k).count();
+    assert_eq!((role(0), role(1) + role(2), role(3) >= 2), (0, 2, true));
+    assert!(
+        step.cause
+            .iter()
+            .filter(|c| c.role == 3)
+            .all(|c| c.candidates.len() == 1)
+    );
+}
+
+#[test]
+fn test_als_xz_never_strikes_a_solution_digit() {
+    let mut found = 0;
+    for seed in 0..400 {
+        let (puzzle, solution) = generate::generate_with_seed(Difficulty::Extreme, seed);
+        let (steps, _) = logical_solver::solve_with_steps(&puzzle);
+        for step in steps.iter().filter(|s| s.technique == Technique::AlsXz) {
+            found += 1;
+            assert!(!step.eliminations.is_empty());
+            for e in &step.eliminations {
+                assert_ne!(solution.cells[e.index], e.value, "{puzzle} step {step:?}");
+            }
+        }
+    }
+    assert!(found > 100, "Only {found} ALS-XZ steps in 400 puzzles");
+}
+
+#[test]
 fn test_logical_board_set_cell_returns_false_if_filled() {
     let mut board = LogicalBoard {
         cells: [0; 81],
@@ -416,7 +459,7 @@ fn test_hidden_triple_found() {
     assert!(step.eliminations.iter().all(|e| e.value == 9));
 }
 
-const GOLDEN_PUZZLES: [&str; 13] = [
+const GOLDEN_PUZZLES: [&str; 15] = [
     ".....8..5..97...1..1.....687.51..........3..46......57.6...5.9..8........4.9.....",
     "538421769421769...769538....8.17.6.2..29........28.3..857312946...6.71...1.8...7.",
     ".613.5.8.3.5.8.26..8..6.3.561254....8....615.5..9.....12..5...893....5..75...2.4.",
@@ -430,6 +473,8 @@ const GOLDEN_PUZZLES: [&str; 13] = [
     "5286...4913649..257942.563....1..2....78263....25.9.6.24.3..9768.97.2413.7.9.4582",
     "..7......5...43.9..4.6..5..97...5.3...2...7...3.2...61..1..2.5..5.43...6......2..",
     "..41.92...7..6....2....4.7..4..2.63.6.......1.31.4..8..8.5....6....3..4...64.87..",
+    "6.7..5...2.51...9..4....2.....51.4.3...8.9...5.2.74.....1....2..2...15.6...7..3.9",
+    "..7..15......4..2....327....7.....864.6.3.7.918.....3....216....9..8......47..6..",
 ];
 
 fn serialize_steps(steps: &[SolvingStep]) -> String {
@@ -465,11 +510,20 @@ fn test_every_golden_cause_cell_has_role_zero() {
                 .iter()
                 .filter(|s| !matches!(
                     s.technique,
-                    Technique::SimpleColouring | Technique::XChain | Technique::XyChain
+                    Technique::SimpleColouring
+                        | Technique::XChain
+                        | Technique::XyChain
+                        | Technique::AlsXz
                 ))
                 .flat_map(|s| &s.cause)
                 .all(|c| c.role == 0)
         );
+        for step in steps.iter().filter(|s| s.technique == Technique::AlsXz) {
+            assert!(
+                step.cause.iter().all(|c| (1..=3).contains(&c.role)),
+                "{puzzle} {step:?}"
+            );
+        }
     }
 }
 

@@ -168,7 +168,7 @@ fn test_generate_with_seed_is_reproducible() {
     }
 }
 
-// Generated before unit branching reached the counting search, which has to leave every count unchanged.
+// A change to the counting search has to leave every one unchanged, and a new Master technique moves Expert.
 const SEED_1_PUZZLES: [(Difficulty, &str); 5] = [
     (
         Difficulty::Easy,

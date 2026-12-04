@@ -41,6 +41,7 @@ const RUST_NAMES: Readonly<Record<string, Technique>> = {
   XyzWing: 'XYZ-Wing',
   WWing: 'W-Wing',
   XyChain: 'XY-Chain',
+  AlsXz: 'ALS-XZ',
 }
 
 const PUZZLE_LINE = /^PUZZLE (\S{81})$/

@@ -42,6 +42,7 @@ export const TECHNIQUES = [
   'SimpleColouring',
   'XChain',
   'XY-Chain',
+  'ALS-XZ',
   'Backtracking',
 ] as const
 export type Technique = (typeof TECHNIQUES)[number]

@@ -52,6 +52,7 @@ export const FINDERS: readonly Finder[] = [
   { techniques: ['W-Wing'], level: 'Master' },
   { techniques: ['XChain'], level: 'Master' },
   { techniques: ['XY-Chain'], level: 'Master' },
+  { techniques: ['ALS-XZ'], level: 'Master' },
 ]
 
 /** The fish finder reports Jellyfish at the Master level, above the finder's own. */

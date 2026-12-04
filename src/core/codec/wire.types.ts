@@ -39,6 +39,7 @@ export type Technique =
   | 'SimpleColouring'
   | 'XChain'
   | 'XY-Chain'
+  | 'ALS-XZ'
 
 /** Every technique, at the index of its wire code, as `tests/golden/techniques.txt` pins it from Rust. */
 export const TECHNIQUES: readonly Technique[] = [
@@ -63,6 +64,7 @@ export const TECHNIQUES: readonly Technique[] = [
   'SimpleColouring',
   'XChain',
   'XY-Chain',
+  'ALS-XZ',
 ]
 
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert' | 'extreme'

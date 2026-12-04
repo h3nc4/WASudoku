@@ -41,11 +41,12 @@ pub enum Technique {
     SimpleColouring,
     XChain,
     XyChain,
+    AlsXz,
 }
 
 impl Technique {
     /// Every technique, in declaration order, which is the order of their wire codes.
-    pub const ALL: [Technique; 21] = [
+    pub const ALL: [Technique; 22] = [
         Self::NakedSingle,
         Self::HiddenSingle,
         Self::NakedPair,
@@ -67,6 +68,7 @@ impl Technique {
         Self::SimpleColouring,
         Self::XChain,
         Self::XyChain,
+        Self::AlsXz,
     ];
 }
 

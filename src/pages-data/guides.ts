@@ -153,6 +153,14 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'If the first cell is not Z, it takes its other digit. That removes the digit from the next cell, which takes its other digit in turn, and so on until the last cell, which becomes Z. Either way one end is Z, and the solver removes Z from every cell that sees both ends. A chain whose cells all hold the same two digits is a Remote Pair.',
     ],
   },
+  'ALS-XZ': {
+    summary:
+      'An ALS-XZ links two almost locked sets through a digit they cannot both hold, and removes a second shared digit from cells seeing it in both.',
+    paragraphs: [
+      'An almost locked set is N cells in one unit that hold N + 1 candidates between them. If it loses one digit, the cells that remain use up all the others. Two such sets that share no cell can be linked by a restricted digit X, which every X in one set sees in the other.',
+      'The sets cannot both hold X, so one of them has none and is locked to its other digits. Both sets also hold a second digit Z, which one of the two must then take. Any cell outside them that sees every Z in both sets cannot be Z, and the solver removes it there.',
+    ],
+  },
   Skyscraper: {
     summary:
       'A Skyscraper is a pair of rows with a digit in only two cells each, aligned at one end, and it clears that digit from cells seeing both other ends.',

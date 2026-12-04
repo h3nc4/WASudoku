@@ -19,6 +19,7 @@
 //! A logical Sudoku solver that uses human-like techniques.
 //! This module acts as the orchestrator, delegating specific technique checks to submodules.
 
+pub mod als;
 pub mod basic;
 pub mod colouring;
 pub mod fish;
@@ -40,7 +41,7 @@ pub enum TechniqueLevel {
     Basic,        // Naked/Hidden Singles
     Intermediate, // Pointing Subsets, Naked/Hidden Pairs/Triples, Box-Line Reduction
     Advanced,     // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite
-    Master,       // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain
+    Master,       // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain, ALS-XZ
 }
 
 impl Technique {
@@ -66,7 +67,8 @@ impl Technique {
             | Technique::UniqueRectangleType1
             | Technique::WWing
             | Technique::XChain
-            | Technique::XyChain => TechniqueLevel::Master,
+            | Technique::XyChain
+            | Technique::AlsXz => TechniqueLevel::Master,
         }
     }
 }
@@ -228,7 +230,7 @@ impl LogicalBoard {
 type Finder = fn(&LogicalBoard) -> Option<SolvingStep>;
 
 /// Every finder in the order the solver tries them, with the lowest level each can report.
-const FINDERS: [(Finder, TechniqueLevel); 18] = [
+const FINDERS: [(Finder, TechniqueLevel); 19] = [
     (basic::find_naked_single, TechniqueLevel::Basic),
     (basic::find_hidden_single, TechniqueLevel::Basic),
     (subsets::find_naked_pair, TechniqueLevel::Intermediate),
@@ -258,6 +260,7 @@ const FINDERS: [(Finder, TechniqueLevel); 18] = [
     (wings::find_w_wing, TechniqueLevel::Master),
     (xchain::find_x_chain, TechniqueLevel::Master),
     (wings::find_xy_chain, TechniqueLevel::Master),
+    (als::find_als_xz, TechniqueLevel::Master),
 ];
 
 /// The first step `solve_with_steps` would take, without taking any further one.

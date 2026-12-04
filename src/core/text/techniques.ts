@@ -40,6 +40,7 @@ export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
   'XYZ-Wing': 'XYZ-Wing',
   'W-Wing': 'W-Wing',
   'XY-Chain': 'XY-Chain',
+  'ALS-XZ': 'ALS-XZ',
   Skyscraper: 'Skyscraper',
   TwoStringKite: 'Two-String Kite',
   SimpleColouring: 'Simple Colouring',
@@ -178,6 +179,18 @@ const xyChain: Explainer = (step) => {
   return `Cells ${formatCells(causeCells(step))}, in that order, form a chain of cells with two candidates, each sharing a digit with the next. If the first cell is not ${digit}, every cell in turn takes its other digit and the last cell becomes ${digit}. So one end is ${digit}, and ${digit} is removed from any cell that sees both ends.`
 }
 
+// The sets and the restricted digit are read off the roles. The struck digit is the other shared one.
+const RESTRICTED_ROLE = 3
+
+const alsXz: Explainer = (step) => {
+  const [struck] = step.eliminations
+  const x = step.cause.find((cell) => cell.role === RESTRICTED_ROLE)
+  if (!struck || !x) return null
+  const [restricted = struck.digit] = digitsOf(x.candidates)
+  const [z, digit] = [String(struck.digit), String(restricted)]
+  return `Cells ${formatCells(causeCells(step))} form two almost locked sets, each holding one more candidate than it has cells. Every ${digit} in one set sees every ${digit} in the other, so at most one set holds ${digit}. The other set has none, which forces ${z} into it. So ${z} is removed from any cell that sees all the ${z} candidates of both sets.`
+}
+
 export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   NakedSingle: single(
     (cell, digit) => `Cell ${cell} has only one possible candidate left, ${String(digit)}.`,
@@ -229,6 +242,7 @@ export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   UniqueRectangleType1: uniqueRectangle,
   'W-Wing': wWing,
   'XY-Chain': xyChain,
+  'ALS-XZ': alsXz,
   Backtracking: () =>
     'The available logical techniques were not enough to solve the puzzle. A backtracking (brute-force) search found the solution.',
 }

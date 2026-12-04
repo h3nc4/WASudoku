@@ -82,6 +82,23 @@ describe('step text', () => {
     expect(explainStep(rectangle)).toBe('Unique Rectangle Type 1.')
   })
 
+  it('reads an ALS-XZ off its roles, with the restricted digit from its role 3 cells', () => {
+    const alsXz: Step = {
+      technique: 'ALS-XZ',
+      placements: [],
+      eliminations: [{ index: at(40), digit: 8 }],
+      cause: [
+        { index: at(0), role: 3, candidates: maskOf([2]) },
+        { index: at(1), role: 1, candidates: maskOf([2, 8]) },
+        { index: at(10), role: 2, candidates: maskOf([2, 8]) },
+      ],
+    }
+    expect(explainStep(alsXz)).toBe(
+      'Cells R1C1, R1C2 and R2C2 form two almost locked sets, each holding one more candidate than it has cells. Every 2 in one set sees every 2 in the other, so at most one set holds 2. The other set has none, which forces 8 into it. So 8 is removed from any cell that sees all the 8 candidates of both sets.',
+    )
+    expect(explainStep({ ...alsXz, cause: alsXz.cause.slice(1) })).toBe('ALS-XZ.')
+  })
+
   it('reads a W-Wing whose pair holds only the struck digit', () => {
     const wWing: Step = {
       technique: 'W-Wing',

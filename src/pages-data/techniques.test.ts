@@ -59,6 +59,7 @@ const RUST_FINDERS: Readonly<Record<string, readonly Technique[]>> = {
   find_w_wing: ['W-Wing'],
   find_x_chain: ['XChain'],
   find_xy_chain: ['XY-Chain'],
+  find_als_xz: ['ALS-XZ'],
 }
 
 describe('the finder order', () => {
@@ -121,7 +122,7 @@ describe('techniquePaths', () => {
       label: 'Hidden Single',
     })
     expect(last?.props.page.next).toBeNull()
-    expect(last?.props.page.previous?.label).toBe('XY-Chain')
+    expect(last?.props.page.previous?.label).toBe('ALS-XZ')
   })
 
   it('draws a real example of each technique, from a puzzle with one solution', () => {

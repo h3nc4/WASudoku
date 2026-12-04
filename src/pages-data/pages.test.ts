@@ -126,7 +126,7 @@ describe('the solver page', () => {
     const links = [...doc.querySelectorAll('table a')].map((a) => a.getAttribute('href'))
     expect(links).toHaveLength(TECHNIQUES.length - 1)
     expect(links[0]).toBe('/techniques/naked-single/')
-    expect(links.at(-1)).toBe('/techniques/xy-chain/')
+    expect(links.at(-1)).toBe('/techniques/als-xz/')
   })
 })
 

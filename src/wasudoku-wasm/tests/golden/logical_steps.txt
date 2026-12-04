@@ -113,6 +113,64 @@ PointingPair p e 44=9 c 37=[9] 38=[9]
 PointingPair p e 68=8 c 32=[8] 50=[8]
 HiddenPair p e 59=4 59=7 76=1 c 59=[3, 9] 76=[3, 9]
 TwoStringKite p e 21=1 c 80=[1] 70=[1] 75=[1] 25=[1]
+AlsXz p e 44=2 49=2 c 32:3=[8] 39:1=[2, 7] 40:1=[2, 3, 7] 33:3=[8] 34:2=[3, 7, 9] 35:2=[3, 7, 9] 52:2=[2, 3, 7]
+AlsXz p e 67=1 c 39:1=[2, 7] 40:3=[3] 49:3=[3] 74:2=[6, 8] 75:2=[1, 6, 8] 76:3=[3] 78:2=[6, 9]
+NakedSingle p 67=7 e 4=7 40=7 49=7 57=7 66=7 68=7 70=7 71=7 c
+HiddenSingle p 49=1 e 50=1 49=3 c
+NakedPair p e 60=6 c 56=[4, 6] 57=[4, 6]
+ClaimingCandidate p e 17=7 25=7 c 6=[7] 8=[7]
+XChain p e 52=3 c 47:1=[3] 38:2=[3] 40:1=[3] 76:2=[3] 59:1=[3] 61:2=[3]
+XyChain p e 47=7 c 20:1=[7, 9] 25:2=[1, 9] 70:1=[1, 2] 52:2=[2, 7]
+NakedSingle p 47=3 e 38=3 50=3 53=3 c
+XWing p e 35=3 c 40=[3] 44=[3] 76=[3] 80=[3]
+WWing p e 33=9 80=9 c 35=[7, 9] 60=[7, 9] 6=[7] 8=[7]
+XyChain p e 8=9 17=9 34=9 c 25:1=[1, 9] 70:2=[1, 2] 52:1=[2, 7] 35:2=[7, 9]
+HiddenSingle p 35=9 e 35=7 c
+XWing p e 60=9 c 4=[9] 6=[9] 76=[9] 78=[9]
+NakedSingle p 60=7 e 6=7 33=7 51=7 61=7 c
+NakedSingle p 33=8 e 32=8 51=8 c
+HiddenSingle p 8=7 e 44=7 53=7 8=4 c
+HiddenSingle p 50=8 e 50=7 c
+WWing p e 14=4 c 17=[1, 4] 68=[1, 4] 23=[1] 25=[1]
+XChain p e 23=7 c 20:1=[7] 10:2=[7] 46:1=[7] 52:2=[7] 34:1=[7] 32:2=[7]
+XyChain p e 17=4 51=4 c 6:1=[4, 9] 4:2=[2, 9] 40:1=[2, 3] 44:2=[3, 4]
+NakedSingle p 17=1 e 12=1 14=1 25=1 71=1 80=1 c
+NakedSingle p 25=9 e 6=9 20=9 23=9 61=9 c
+NakedSingle p 6=4 e 0=4 c
+NakedSingle p 0=2 e 4=2 18=2 c
+NakedSingle p 4=9 e 14=9 76=9 c
+NakedSingle p 14=7 e 10=7 12=7 21=7 32=7 c
+NakedSingle p 10=9 e 37=9 c
+NakedSingle p 12=4 e 21=4 23=4 57=4 66=4 c
+NakedSingle p 18=4 e c
+NakedSingle p 20=7 e 38=7 c
+NakedSingle p 21=2 e 39=2 c
+NakedSingle p 23=1 e 68=1 c
+NakedSingle p 32=3 e 34=3 40=3 59=3 c
+NakedSingle p 34=7 e 52=7 c
+NakedSingle p 38=9 e c
+NakedSingle p 39=7 e 37=7 c
+NakedSingle p 37=4 e 44=4 46=4 c
+NakedSingle p 40=2 e c
+NakedSingle p 44=3 e 80=3 c
+NakedSingle p 46=7 e c
+NakedSingle p 51=6 e 53=6 78=6 c
+NakedSingle p 52=2 e 53=2 70=2 c
+NakedSingle p 53=4 e c
+NakedSingle p 57=6 e 56=6 66=6 75=6 c
+NakedSingle p 56=4 e 65=4 c
+NakedSingle p 59=9 e c
+NakedSingle p 61=3 e c
+NakedSingle p 68=4 e c
+NakedSingle p 70=1 e 66=1 c
+NakedSingle p 66=8 e 65=8 75=8 c
+NakedSingle p 65=6 e 71=6 74=6 c
+NakedSingle p 71=2 e c
+NakedSingle p 74=8 e c
+NakedSingle p 75=1 e c
+NakedSingle p 76=3 e c
+NakedSingle p 78=9 e c
+NakedSingle p 80=6 e c
 PUZZLE 4..6...95.2..95478.954..6..........2.125.7.3.3..2......417.256.26795....53..64..7
 NakedTriple p e 32=1 32=3 32=8 50=1 50=8 c 5=[1, 3, 8] 23=[1, 3, 8] 68=[1, 3, 8]
 NakedTriple p e 4=1 4=3 4=8 22=1 22=3 22=8 c 5=[1, 3, 8] 12=[1, 3, 8] 23=[1, 3, 8]
@@ -201,6 +259,63 @@ XWing p e 18=8 45=8 49=8 c 0=[8] 4=[8] 27=[8] 31=[8]
 NakedPair p e 27=1 37=1 37=4 c 38=[1, 4] 45=[1, 4]
 NakedTriple p e 0=4 0=6 c 18=[1, 4, 6] 45=[1, 4, 6] 54=[1, 4, 6]
 XyzWing p e 51=1 c 53=[1, 2, 4] 35=[1, 2] 45=[1, 4]
+AlsXz p e 20=4 c 26:3=[6] 0:2=[3, 8] 10:2=[1, 3, 4] 18:3=[6] 19:2=[1, 4, 8]
+AlsXz p e 23=8 31=8 c 41:3=[9] 3:2=[4, 6] 4:2=[4, 8] 13:2=[4, 7] 14:3=[9]
+HiddenSingle p 19=8 e 0=8 37=8 19=1 19=4 c
+NakedSingle p 0=3 e 8=3 10=3 27=3 c
+NakedSingle p 27=8 e c
+NakedSingle p 37=3 e 39=3 c
+HiddenSingle p 4=8 e 4=4 c
+HiddenSingle p 15=3 e 60=3 15=4 15=6 c
+HiddenSingle p 30=3 e 30=1 c
+HiddenSingle p 62=3 e 62=1 62=6 62=7 c
+HiddenSingle p 59=7 e 14=7 23=7 76=7 77=7 59=5 59=6 c
+HiddenSingle p 20=7 e 11=7 20=1 20=6 c
+HiddenSingle p 13=7 e 13=4 c
+HiddenSingle p 80=7 e 80=1 80=6 c
+HiddenSingle p 67=4 e 57=4 64=4 65=4 66=4 67=1 67=2 67=5 c
+HiddenSingle p 64=2 e 73=2 64=1 64=5 c
+NakedPair p e 53=4 c 8=[4, 6] 26=[4, 6]
+NakedPair p e 42=1 c 35=[1, 2] 53=[1, 2]
+ClaimingCandidate p e 18=4 c 10=[4] 11=[4]
+UniqueRectangleType1 p e 21=4 21=6 c 3=[4, 6] 8=[4, 6] 26=[4, 6]
+HiddenSingle p 26=4 e 8=4 26=6 c
+NakedSingle p 8=6 e 3=6 c
+NakedSingle p 3=4 e c
+PointingPair p e 77=6 c 14=[6] 23=[6]
+HiddenSingle p 78=6 e 60=6 69=6 78=1 78=5 c
+UniqueRectangleType1 p e 49=1 49=2 c 31=[1, 2] 35=[1, 2] 53=[1, 2]
+NakedSingle p 49=5 e 50=5 76=5 c
+SimpleColouring p e 54=1 c 31:1=[1] 38:1=[1] 53:1=[1] 73:1=[1] 35:2=[1] 39:2=[1] 45:2=[1] 76:2=[1] 54:3=[1]
+XyWing p e 55=4 c 18=[1, 6] 10=[1, 4] 54=[4, 6]
+HiddenSingle p 54=4 e 45=4 54=6 c
+NakedSingle p 45=1 e 18=1 38=1 53=1 c
+NakedSingle p 18=6 e 11=6 23=6 c
+NakedSingle p 38=4 e 11=4 42=4 c
+NakedSingle p 11=1 e 10=1 16=1 65=1 c
+NakedSingle p 10=4 e c
+NakedSingle p 16=9 e 14=9 25=9 c
+NakedSingle p 14=6 e c
+NakedSingle p 25=1 e c
+NakedSingle p 42=8 e 41=8 51=8 c
+NakedSingle p 41=9 e 23=9 39=9 c
+NakedSingle p 23=5 e 21=5 77=5 c
+NakedSingle p 21=9 e c
+NakedSingle p 39=1 e 31=1 57=1 66=1 c
+NakedSingle p 31=2 e 35=2 50=2 76=2 c
+NakedSingle p 35=1 e c
+NakedSingle p 50=8 e c
+NakedSingle p 51=4 e c
+NakedSingle p 53=2 e c
+NakedSingle p 65=6 e 66=6 c
+NakedSingle p 66=5 e 57=5 69=5 c
+NakedSingle p 57=6 e c
+NakedSingle p 69=1 e 60=1 c
+NakedSingle p 60=5 e 55=5 c
+NakedSingle p 55=1 e 73=1 c
+NakedSingle p 73=5 e c
+NakedSingle p 76=1 e c
+NakedSingle p 77=2 e c
 PUZZLE .89.2....2..5.94.8...8..9.21629875..5..4.2.89948....2.79.2.83..32.6..89.8...9.2..
 NakedPair p e 40=3 42=7 c 37=[3, 7] 38=[3, 7]
 NakedPair p e 11=6 20=4 20=6 c 0=[4, 6] 18=[4, 6]
@@ -628,3 +743,80 @@ NakedSingle p 73=9 e c
 NakedSingle p 76=1 e c
 NakedSingle p 79=2 e c
 NakedSingle p 80=5 e c
+PUZZLE 6.7..5...2.51...9..4....2.....51.4.3...8.9...5.2.74.....1....2..2...15.6...7..3.9
+HiddenSingle p 32=2 e 40=2 77=2 32=6 c
+HiddenSingle p 44=2 e 44=1 44=5 44=7 c
+HiddenSingle p 43=5 e 25=5 43=1 43=6 43=7 c
+HiddenSingle p 26=5 e 26=1 26=7 26=8 c
+HiddenSingle p 79=1 e 7=1 25=1 52=1 79=4 79=8 c
+HiddenSingle p 18=1 e 1=1 36=1 18=3 18=8 18=9 c
+HiddenSingle p 76=2 e 4=2 76=4 76=5 76=6 76=8 c
+HiddenSingle p 3=2 e 3=3 3=4 3=9 c
+HiddenSingle p 73=5 e 55=5 73=6 73=8 c
+HiddenSingle p 58=5 e 58=3 58=4 58=6 58=8 58=9 c
+HiddenSingle p 51=9 e 46=9 51=1 51=6 51=8 c
+PointingPair p e 67=4 c 4=[4] 13=[4]
+ClaimingCandidate p e 54=4 63=4 65=4 c 72=[4] 74=[4]
+AlsXz p e 7=8 25=8 c 6:3=[1] 34:2=[6, 7, 8] 42:3=[1] 52:2=[6, 8]
+AlsXz p e 37=6 c 27:3=[7] 28:3=[7] 29:1=[6, 8, 9] 36:3=[7] 38:2=[3, 4, 6] 40:2=[3, 6]
+PUZZLE ..7..15......4..2....327....7.....864.6.3.7.918.....3....216....9..8......47..6..
+HiddenSingle p 17=7 e 62=7 71=7 17=1 17=3 17=8 c
+HiddenSingle p 49=7 e 49=5 49=6 49=9 c
+HiddenSingle p 48=6 e 3=6 12=6 48=4 48=5 48=9 c
+HiddenSingle p 63=6 e 0=6 9=6 18=6 63=2 63=3 63=5 63=7 c
+HiddenSingle p 10=6 e 1=6 19=6 10=1 10=3 10=5 c
+HiddenSingle p 25=6 e 7=6 25=1 25=4 25=9 c
+HiddenSingle p 4=6 e 4=9 c
+HiddenSingle p 70=7 e 61=7 70=1 70=4 70=5 c
+HiddenSingle p 54=7 e 54=3 54=5 54=8 c
+PointingPair p e 9=5 11=5 c 12=[5] 14=[5]
+PointingPair p e 69=4 71=4 c 66=[4] 68=[4]
+PointingPair p e 79=9 c 76=[9] 77=[9]
+NakedPair p e 61=5 c 43=[1, 5] 79=[1, 5]
+Skyscraper p e 39=5 41=5 c 31=[5] 43=[5] 76=[5] 79=[5]
+XChain p e 33=1 c 15:1=[1] 11:2=[1] 19:1=[1] 73:2=[1] 79:1=[1] 43:2=[1]
+HiddenSingle p 30=1 e 39=1 30=4 30=5 30=9 c
+NakedSingle p 39=8 e 3=8 12=8 41=8 c
+NakedSingle p 3=9 e 0=9 7=9 12=9 14=9 c
+NakedSingle p 7=4 e 1=4 8=4 24=4 26=4 61=4 c
+NakedSingle p 12=5 e 14=5 66=5 c
+NakedSingle p 14=8 e 9=8 11=8 15=8 c
+NakedSingle p 41=2 e 32=2 37=2 50=2 c
+NakedSingle p 37=5 e 19=5 27=5 29=5 43=5 47=5 55=5 73=5 c
+NakedSingle p 43=1 e 79=1 c
+NakedSingle p 55=3 e 1=3 56=3 60=3 62=3 65=3 72=3 73=3 c
+NakedSingle p 1=2 e 0=2 73=2 c
+NakedSingle p 61=9 e 60=9 c
+NakedSingle p 66=4 e 68=4 c
+NakedSingle p 73=1 e 19=1 65=1 80=1 c
+NakedSingle p 19=4 e c
+NakedSingle p 79=5 e 62=5 71=5 72=5 76=5 77=5 80=5 c
+NakedSingle p 76=9 e 31=9 77=9 c
+NakedSingle p 31=5 e 32=5 50=5 c
+NakedSingle p 77=3 e 68=3 80=3 c
+NakedSingle p 68=5 e 65=5 c
+NakedSingle p 65=2 e 29=2 47=2 69=2 71=2 72=2 c
+NakedSingle p 47=9 e 11=9 20=9 27=9 29=9 50=9 c
+NakedSingle p 29=3 e 11=3 27=3 c
+NakedSingle p 11=1 e 15=1 20=1 c
+NakedSingle p 27=2 e 33=2 c
+NakedSingle p 33=4 e 32=4 51=4 53=4 60=4 c
+NakedSingle p 32=9 e c
+NakedSingle p 50=4 e c
+NakedSingle p 51=2 e 53=2 c
+NakedSingle p 53=5 e c
+NakedSingle p 60=8 e 24=8 56=8 62=8 80=8 c
+NakedSingle p 56=5 e 20=5 c
+NakedSingle p 20=8 e 0=8 18=8 26=8 c
+NakedSingle p 0=3 e 8=3 9=3 c
+NakedSingle p 8=8 e c
+NakedSingle p 9=9 e 15=9 18=9 c
+NakedSingle p 15=3 e 69=3 c
+NakedSingle p 18=5 e c
+NakedSingle p 26=1 e 24=1 71=1 c
+NakedSingle p 24=9 e c
+NakedSingle p 62=4 e c
+NakedSingle p 69=1 e c
+NakedSingle p 71=3 e c
+NakedSingle p 72=8 e c
+NakedSingle p 80=2 e c
