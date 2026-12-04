@@ -28,7 +28,7 @@ describe('parseCorpus', () => {
     const text = [
       `PUZZLE ${PUZZLE}`,
       'HiddenSingle p 4=1 e 58=1 4=2 c',
-      'XyzWing p e 60=3 c 78=[2, 3, 8] 33=[3, 8]',
+      'XyzWing p e 60=3 c 78=[2, 3, 8] 33:2=[3, 8]',
       '',
       `PUZZLE ${PUZZLE}`,
       'NakedSingle p 0=9 e c 1=[]',
@@ -52,8 +52,8 @@ describe('parseCorpus', () => {
             placements: [],
             eliminations: [{ index: 60, digit: 3 }],
             cause: [
-              { index: 78, candidates: 0b10000110 },
-              { index: 33, candidates: 0b10000100 },
+              { index: 78, role: 0, candidates: 0b10000110 },
+              { index: 33, role: 2, candidates: 0b10000100 },
             ],
           },
         ],
@@ -65,7 +65,7 @@ describe('parseCorpus', () => {
             technique: 'NakedSingle',
             placements: [{ index: 0, digit: 9 }],
             eliminations: [],
-            cause: [{ index: 1, candidates: 0 }],
+            cause: [{ index: 1, role: 0, candidates: 0 }],
           },
         ],
       },

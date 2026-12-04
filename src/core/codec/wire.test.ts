@@ -54,8 +54,8 @@ const STEP: Step = {
     { index: 4, value: 4 },
   ],
   cause: [
-    { index: 7, candidates: [9, 4] },
-    { index: 0, candidates: [4] },
+    { index: 7, role: 3, candidates: [9, 4] },
+    { index: 0, role: 0, candidates: [4] },
   ],
 }
 
@@ -76,7 +76,7 @@ const step: HintResult = { kind: 'step', step: STEP }
 describe('wire format', () => {
   it('lays a step out as Rust does, keeping cause candidate order', () => {
     expect(encodeHint(step)).toEqual(
-      bytes(WIRE_VERSION, TAG.step, 17, 1, 80, 9, 2, 3, 4, 4, 4, 2, 7, 2, 9, 4, 0, 1, 4),
+      bytes(WIRE_VERSION, TAG.step, 17, 1, 80, 9, 2, 3, 4, 4, 4, 2, 7, 3, 2, 9, 4, 0, 0, 1, 4),
     )
   })
 
@@ -148,7 +148,8 @@ describe('wire format', () => {
     ['a cell index past the board', 4, 81],
     ['a placed digit of 0', 5, 0],
     ['an eliminated digit of 10', 8, 10],
-    ['a candidate of 0', 15, 0],
+    ['a role of 4', 13, 4],
+    ['a candidate of 0', 16, 0],
     ['an unknown technique', 2, TECHNIQUES.length],
   ])('refuses %s', (_, offset, value) => {
     const wrong = encodeHint(step)

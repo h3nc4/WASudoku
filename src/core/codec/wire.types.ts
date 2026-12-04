@@ -87,6 +87,8 @@ export interface CellDigit {
 /** A cell behind a deduction, with its candidates in the order the solver gave them. */
 export interface Cause {
   readonly index: number
+  /** The part the cell plays, 0 for a plain cause, as `CauseCell::role` in Rust documents. */
+  readonly role: number
   readonly candidates: readonly number[]
 }
 

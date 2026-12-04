@@ -193,6 +193,7 @@ fn collect_fish_causes(
             if board.cells[cell_idx] == 0 && (board.candidates[cell_idx] & cand_bit) != 0 {
                 cause_cells.push(CauseCell {
                     index: cell_idx,
+                    role: 0,
                     candidates: vec![num],
                 });
             }

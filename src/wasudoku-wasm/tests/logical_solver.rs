@@ -20,7 +20,7 @@ use wasudoku_wasm::board::Board;
 use wasudoku_wasm::generate::{self, Difficulty};
 use wasudoku_wasm::logical_solver::{self, LogicalBoard, TechniqueLevel, analyze_difficulty};
 use wasudoku_wasm::solver;
-use wasudoku_wasm::types::{Elimination, SolvingStep, Technique};
+use wasudoku_wasm::types::{CauseCell, Elimination, SolvingStep, Technique};
 
 fn board_from_str(s: &str) -> LogicalBoard {
     let simple_board: Board = s.parse().unwrap();
@@ -442,11 +442,39 @@ fn serialize_steps(steps: &[SolvingStep]) -> String {
         }
         out.push_str(" c");
         for c in &step.cause {
-            out.push_str(&format!(" {}={:?}", c.index, c.candidates));
+            if c.role == 0 {
+                out.push_str(&format!(" {}={:?}", c.index, c.candidates));
+            } else {
+                out.push_str(&format!(" {}:{}={:?}", c.index, c.role, c.candidates));
+            }
         }
         out.push('\n');
     }
     out
+}
+
+#[test]
+fn test_every_golden_cause_cell_has_role_zero() {
+    for puzzle in GOLDEN_PUZZLES {
+        let (steps, _) = logical_solver::solve_with_steps(&puzzle.parse().unwrap());
+        assert!(steps.iter().flat_map(|s| &s.cause).all(|c| c.role == 0));
+    }
+}
+
+#[test]
+fn test_a_nonzero_role_shows_in_the_dump() {
+    let cause = |role| CauseCell {
+        index: 5,
+        role,
+        candidates: vec![1, 2],
+    };
+    let step = SolvingStep {
+        technique: Technique::NakedSingle,
+        placements: vec![],
+        eliminations: vec![],
+        cause: vec![cause(0), cause(3)],
+    };
+    assert!(serialize_steps(&[step]).ends_with(" c 5=[1, 2] 5:3=[1, 2]\n"));
 }
 
 fn golden_dump() -> String {

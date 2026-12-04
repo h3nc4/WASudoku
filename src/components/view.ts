@@ -53,6 +53,8 @@ export interface CellView {
   readonly placed?: boolean
   /** A cell the walkthrough step or the hint reasons from. */
   readonly cause?: boolean
+  /** The part a cause cell plays, 0 or none for a plain cause. See `CauseCell.role`. */
+  readonly role?: number
   /** The cell a hint points at. */
   readonly target?: boolean
   /** Solver output, in the mono voice. */
@@ -164,6 +166,7 @@ export function cellAttributes(index: number, cell: CellView, focusable: boolean
     'data-solved': flag(cell.solved),
     'data-placed': flag(cell.placed),
     'data-cause': flag(cell.cause),
+    'data-role': cell.cause === true && cell.role ? String(cell.role) : undefined,
     'data-target': flag(cell.target),
     'data-flash': flag(cell.flashing),
   }

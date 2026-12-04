@@ -130,18 +130,22 @@ fn check_skyscraper_pair(
             cause: vec![
                 CauseCell {
                     index: roof_cell_1,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: roof_cell_2,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: base_cell_1,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: base_cell_2,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
             ],
@@ -277,18 +281,22 @@ fn construct_kite_step(
             cause: vec![
                 CauseCell {
                     index: rc,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: cc,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: other_rc,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: other_cc,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
             ],

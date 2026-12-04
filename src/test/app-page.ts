@@ -123,7 +123,7 @@ export const STEPS: readonly Step[] = [
     technique: 'HiddenSingle',
     placements: [{ index: at(3), digit: 6 }],
     eliminations: [{ index: at(5), digit: 6 }],
-    cause: [{ index: at(4), candidates: 0 }],
+    cause: [{ index: at(4), role: 0, candidates: 0 }],
   },
 ]
 

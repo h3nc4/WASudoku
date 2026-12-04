@@ -48,6 +48,7 @@ export function drawnCell(cell: GameCell | undefined, walkthrough: boolean): Cel
     invalid: cell.conflict || cell.wrong,
     placed: cell.placed,
     cause: cell.cause,
+    role: cell.causeRole,
     target: cell.hintTarget,
     solved,
     flashing: cell.flashing,
@@ -73,6 +74,7 @@ const listKey = (digits: readonly number[] | undefined): string => (digits ?? []
 /** True when both cells draw alike. The binding then skips the write. */
 export const sameDrawn = (a: CellView, b: CellView): boolean =>
   a.value === b.value &&
+  (a.role ?? 0) === (b.role ?? 0) &&
   FLAGS.every((flag) => (a[flag] ?? false) === (b[flag] ?? false)) &&
   LISTS.every((list) => listKey(a[list]) === listKey(b[list]))
 

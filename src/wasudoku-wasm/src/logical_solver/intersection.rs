@@ -131,6 +131,7 @@ fn build_pointing_step(cells: &[usize], elims: Vec<Elimination>, num: u8) -> Sol
             .iter()
             .map(|&i| CauseCell {
                 index: i,
+                role: 0,
                 candidates: vec![num],
             })
             .collect(),
@@ -197,6 +198,7 @@ fn find_claiming_in_unit(
                         .iter()
                         .map(|&i| CauseCell {
                             index: i,
+                            role: 0,
                             candidates: vec![num],
                         })
                         .collect(),

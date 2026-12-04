@@ -95,6 +95,9 @@ pub struct Elimination {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CauseCell {
     pub index: usize,
+    /// The part this cell plays, 0 for a plain cause.
+    /// 1 and 2 are the two colours, the two ALS sets or the alternating chain parity, and 3 is a trigger cell.
+    pub role: u8,
     /// The candidates in this cell that are relevant to the deduction.
     /// For a Naked Pair of {1, 8}, this would be `vec![1, 8]`.
     pub candidates: Vec<u8>,

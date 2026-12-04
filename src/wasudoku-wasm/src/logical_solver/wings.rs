@@ -109,14 +109,17 @@ fn check_xy_wing_pincers(
                     cause: vec![
                         CauseCell {
                             index: pivot_idx,
+                            role: 0,
                             candidates: vec![a, b],
                         },
                         CauseCell {
                             index: p1_idx,
+                            role: 0,
                             candidates: mask_to_vec(board.candidates[p1_idx]),
                         },
                         CauseCell {
                             index: p2_idx,
+                            role: 0,
                             candidates: mask_to_vec(board.candidates[p2_idx]),
                         },
                     ],
@@ -206,14 +209,17 @@ fn check_xyz_wing_pincers(
             cause: vec![
                 CauseCell {
                     index: pivot,
+                    role: 0,
                     candidates: mask_to_vec(pivot_mask),
                 },
                 CauseCell {
                     index: p1,
+                    role: 0,
                     candidates: mask_to_vec(m1),
                 },
                 CauseCell {
                     index: p2,
+                    role: 0,
                     candidates: mask_to_vec(m2),
                 },
             ],
@@ -311,19 +317,23 @@ fn check_w_wing_link(
                         cause: vec![
                             CauseCell {
                                 index: idx1,
+                                role: 0,
                                 candidates: vec![link_val, elim_val],
                             },
                             CauseCell {
                                 index: idx2,
+                                role: 0,
                                 candidates: vec![link_val, elim_val],
                             },
                             // Optionally include the strong link cells in cause for highlighting
                             CauseCell {
                                 index: p1,
+                                role: 0,
                                 candidates: vec![link_val],
                             },
                             CauseCell {
                                 index: p2,
+                                role: 0,
                                 candidates: vec![link_val],
                             },
                         ],

@@ -69,6 +69,9 @@
   --error: light-dark(#b02a21, #ff958a);
   --solver: light-dark(#855000, #f2a541);
   --solver-wash: light-dark(rgb(184 115 10 / 0.16), rgb(242 165 65 / 0.18));
+  --role-1: light-dark(#1b5fb5, #7ab4ff);
+  --role-2: light-dark(#8e2a8c, #e49be0);
+  --role-3: light-dark(#0b6b52, #55d3a8);
   --graph-line: light-dark(rgb(110 130 160 / 0.08), rgb(160 180 210 / 0.04));
   --moment-glow: light-dark(rgb(250 214 60 / 0.34), rgb(255 250 225 / 0.22));
   --moment-revert: light-dark(rgb(29 42 77 / 0.16), rgb(238 241 245 / 0.16));
@@ -133,6 +136,9 @@
     --error: #ff958a;
     --solver: #f2a541;
     --solver-wash: rgb(242 165 65 / 0.18);
+    --role-1: #7ab4ff;
+    --role-2: #e49be0;
+    --role-3: #55d3a8;
     --graph-line: rgb(160 180 210 / 0.04);
     --moment-glow: rgb(255 250 225 / 0.22);
     --moment-revert: rgb(238 241 245 / 0.16);
@@ -175,6 +181,9 @@
     --error: #b02a21;
     --solver: #855000;
     --solver-wash: rgb(184 115 10 / 0.16);
+    --role-1: #1b5fb5;
+    --role-2: #8e2a8c;
+    --role-3: #0b6b52;
     --graph-line: rgb(110 130 160 / 0.08);
     --moment-glow: rgb(250 214 60 / 0.34);
     --moment-revert: rgb(29 42 77 / 0.16);

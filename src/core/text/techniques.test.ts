@@ -44,7 +44,7 @@ const pointing = (cells: number[]): Step => ({
   technique: 'PointingPair',
   placements: [],
   eliminations: [{ index: at(60), digit: 3 }],
-  cause: cells.map((index) => ({ index: at(index), candidates: maskOf([3]) })),
+  cause: cells.map((index) => ({ index: at(index), role: 0, candidates: maskOf([3]) })),
 })
 
 describe('step text', () => {
@@ -60,15 +60,15 @@ describe('step text', () => {
       technique: 'XY-Wing',
       placements: [],
       eliminations: [{ index: at(4), digit: 2 }],
-      cause: [{ index: at(0), candidates: maskOf([1, 2]) }],
+      cause: [{ index: at(0), role: 0, candidates: maskOf([1, 2]) }],
     }
     expect(explainStep(wing)).toBe('XY-Wing.')
   })
 
   it('names a box-line pattern alone when its cause holds no digit', () => {
-    expect(explainStep({ ...pointing([0, 1]), cause: [{ index: at(0), candidates: 0 }] })).toBe(
-      'Pointing Pair.',
-    )
+    expect(
+      explainStep({ ...pointing([0, 1]), cause: [{ index: at(0), role: 0, candidates: 0 }] }),
+    ).toBe('Pointing Pair.')
   })
 
   it('names the column of a vertical pattern and the row otherwise', () => {
@@ -87,13 +87,13 @@ describe('step text', () => {
       technique: 'W-Wing',
       placements: [],
       eliminations: [{ index: at(2), digit: 4 }],
-      cause: [{ index: at(0), candidates: maskOf([4]) }],
+      cause: [{ index: at(0), role: 0, candidates: maskOf([4]) }],
     }
     expect(explainStep(wWing)).toBe(
       'Two cells hold only 4 but do not see each other. A strong link connects them, which forces one of the two cells to be 4. So 4 is removed from any cell that sees both.',
     )
     const order = (digits: Digit[]) =>
-      explainStep({ ...wWing, cause: [{ index: at(0), candidates: maskOf(digits) }] })
+      explainStep({ ...wWing, cause: [{ index: at(0), role: 0, candidates: maskOf(digits) }] })
     expect(order([9, 4])).toBe(order([4, 9]))
     expect(explainStep({ ...wWing, cause: [] })).toContain('A strong link connects them')
   })

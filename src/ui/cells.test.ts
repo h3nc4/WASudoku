@@ -35,6 +35,7 @@ const BLANK: GameCell = {
   peer: false,
   sameDigit: false,
   cause: false,
+  causeRole: 0,
   placed: false,
   hintTarget: false,
   flashing: false,
@@ -63,6 +64,7 @@ describe('drawnCell', () => {
       center: [],
     })
     expect(drawnCell({ ...BLANK, hintTarget: true }, false).target).toBe(true)
+    expect(drawnCell({ ...BLANK, cause: true, causeRole: 2 }, false).role).toBe(2)
     expect(drawnCell({ ...BLANK, digit: 5, flashing: true }, false)).toMatchObject({
       flashing: true,
       invalid: false,
@@ -83,6 +85,8 @@ describe('sameDrawn', () => {
     expect(sameDrawn({}, { selected: false, corner: [] })).toBe(true)
     expect(sameDrawn({ value: 1 }, { value: 2 })).toBe(false)
     expect(sameDrawn({ peer: true }, {})).toBe(false)
+    expect(sameDrawn({ cause: true, role: 1 }, { cause: true, role: 2 })).toBe(false)
+    expect(sameDrawn({ cause: true }, { cause: true, role: 0 })).toBe(true)
     expect(sameDrawn({ corner: [1, 2] }, { corner: [1, 2] })).toBe(true)
     expect(sameDrawn({ struck: [1] }, { struck: [2] })).toBe(false)
     expect(sameDrawn({ value: 5, flashing: true }, { value: 5 })).toBe(false)

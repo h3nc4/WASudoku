@@ -103,6 +103,7 @@ fn construct_naked_subset_step(
             .iter()
             .map(|&i| CauseCell {
                 index: i,
+                role: 0,
                 candidates: cands.clone(),
             })
             .collect(),
@@ -222,6 +223,7 @@ fn construct_hidden_subset_step(
             .iter()
             .map(|&idx| CauseCell {
                 index: idx,
+                role: 0,
                 candidates: subset_nums.to_vec(),
             })
             .collect(),

@@ -56,6 +56,8 @@ export interface CellDigit {
 /** A cell of the pattern behind a step, with the candidates that form it. */
 export interface CauseCell {
   readonly index: CellIndex
+  /** 0 is a plain cause. 1 and 2 are the two colours, ALS sets or chain parities, and 3 is a trigger cell. */
+  readonly role: number
   readonly candidates: number
 }
 

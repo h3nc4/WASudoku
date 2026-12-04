@@ -135,6 +135,17 @@ describe('boardRows', () => {
   })
 })
 
+describe('cell role attribute', () => {
+  const attributes = (cell: CellView) => boardRows([cell]).flat()[0]?.attributes
+
+  it('writes data-role for a cause cell of role 1 to 3 only', () => {
+    expect(attributes({ cause: true, role: 2 })).toMatchObject({ 'data-role': '2' })
+    expect(attributes({ cause: true, role: 0 })?.['data-role']).toBeUndefined()
+    expect(attributes({ cause: true })?.['data-role']).toBeUndefined()
+    expect(attributes({ role: 3 })?.['data-role']).toBeUndefined()
+  })
+})
+
 describe('centerSize', () => {
   it('drops a size past four notes', () => {
     expect(centerSize([1, 2, 3, 4])).toBe('few')

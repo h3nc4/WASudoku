@@ -123,6 +123,7 @@ fn solve_ur_type_1(board: &LogicalBoard, indices: &[usize; 4]) -> Option<Solving
                 .filter(|&(idx, _)| idx != i)
                 .map(|(_, &cell_idx)| CauseCell {
                     index: cell_idx,
+                    role: 0,
                     candidates: elim_vals.clone(),
                 })
                 .collect();

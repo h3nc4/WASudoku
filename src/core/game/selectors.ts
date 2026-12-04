@@ -58,7 +58,7 @@ import {
   playOf,
   type State,
 } from './state'
-import type { Hint, Step } from './steps'
+import type { CauseCell, Hint, Step } from './steps'
 import { currentStep, walkBoard, walkCandidates } from './walkthrough'
 
 // The ui imports the core only through this module. These parse what it reads off the page.
@@ -97,6 +97,8 @@ export interface CellView {
   readonly sameDigit: boolean
   /** Part of the pattern behind the walkthrough step or the hint. */
   readonly cause: boolean
+  /** The part the cause cell plays, from `CauseCell.role`, and 0 for a plain cause or no cause. */
+  readonly causeRole: number
   /** Filled by the walkthrough step. */
   readonly placed: boolean
   readonly hintTarget: boolean
@@ -105,9 +107,13 @@ export interface CellView {
 }
 
 const NO_CELLS: ReadonlySet<CellIndex> = new Set()
+const NO_ROLES: ReadonlyMap<CellIndex, number> = new Map()
 
 const cellsOf = (entries: readonly { readonly index: CellIndex }[]): ReadonlySet<CellIndex> =>
   new Set(entries.map(({ index }) => index))
+
+const rolesOf = (entries: readonly CauseCell[]): ReadonlyMap<CellIndex, number> =>
+  new Map(entries.map(({ index, role }) => [index, role]))
 
 function struck(
   entries: readonly { readonly index: CellIndex; readonly digit: Digit }[],
@@ -120,15 +126,15 @@ function struck(
 
 /** The cells a hint points at: its pattern, and its placements or else its eliminations. */
 function hintCells(hint: Hint | null): {
-  cause: ReadonlySet<CellIndex>
+  cause: ReadonlyMap<CellIndex, number>
   target: ReadonlySet<CellIndex>
 } {
-  if (hint === null) return { cause: NO_CELLS, target: NO_CELLS }
-  if (hint.kind !== 'step') return { cause: NO_CELLS, target: new Set([hint.index]) }
+  if (hint === null) return { cause: NO_ROLES, target: NO_CELLS }
+  if (hint.kind !== 'step') return { cause: NO_ROLES, target: new Set([hint.index]) }
   const { cause, placements, eliminations } = hint.step
   // A placement is the news, and its incidental eliminations are left unmarked.
   return {
-    cause: cellsOf(cause),
+    cause: rolesOf(cause),
     target: cellsOf(placements.length > 0 ? placements : eliminations),
   }
 }
@@ -137,7 +143,7 @@ interface Layer {
   readonly board: Board
   readonly notes: (index: CellIndex) => { candidates: number; centers: number }
   readonly eliminated: readonly number[]
-  readonly cause: ReadonlySet<CellIndex>
+  readonly cause: ReadonlyMap<CellIndex, number>
   readonly placed: ReadonlySet<CellIndex>
   readonly target: ReadonlySet<CellIndex>
 }
@@ -160,7 +166,7 @@ function layerOf(game: Game): Layer {
         centers: EMPTY_MASK,
       }),
       eliminated: struck(step?.eliminations ?? []),
-      cause: cellsOf(step?.cause ?? []),
+      cause: rolesOf(step?.cause ?? []),
       placed: cellsOf(step?.placements ?? []),
       target: NO_CELLS,
     }
@@ -203,6 +209,7 @@ export function selectCells(state: State): readonly CellView[] {
       peer: shaded && selected !== null && (selected === index || isPeer(selected, index)),
       sameDigit: shaded && digit !== null && digit === highlight,
       cause: layer.cause.has(index),
+      causeRole: layer.cause.get(index) ?? 0,
       placed: layer.placed.has(index),
       hintTarget: layer.target.has(index),
       flashing: flashing.has(index),
@@ -227,6 +234,7 @@ const CELL_FIELDS: readonly (keyof CellView)[] = [
   'peer',
   'sameDigit',
   'cause',
+  'causeRole',
   'placed',
   'hintTarget',
   'flashing',
