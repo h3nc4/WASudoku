@@ -18,6 +18,7 @@
 
 use wasudoku_wasm::board::Board;
 use wasudoku_wasm::generate::{self, Difficulty};
+use wasudoku_wasm::geometry::PEER_MASKS;
 use wasudoku_wasm::logical_solver::{self, LogicalBoard, TechniqueLevel, analyze_difficulty};
 use wasudoku_wasm::solver;
 use wasudoku_wasm::types::{CauseCell, Elimination, SolvingStep, Technique};
@@ -462,7 +463,10 @@ fn test_every_golden_cause_cell_has_role_zero() {
         assert!(
             steps
                 .iter()
-                .filter(|s| !matches!(s.technique, Technique::SimpleColouring | Technique::XChain))
+                .filter(|s| !matches!(
+                    s.technique,
+                    Technique::SimpleColouring | Technique::XChain | Technique::XyChain
+                ))
                 .flat_map(|s| &s.cause)
                 .all(|c| c.role == 0)
         );
@@ -589,4 +593,155 @@ fn test_grade_fails_when_one_cell_is_the_only_home_of_two_digits() {
             .unwrap();
     let (_, solved) = logical_solver::grade(&puzzle, TechniqueLevel::Master);
     assert!(!solved);
+}
+
+const XY_CHAIN_FOUR: &str =
+    "5286...4913649..257942.563....1..2....78263....25.9.6.24.3..9768.97.2413.7.9.4582";
+const XY_CHAIN_FOUR_ALTERNATE: &str =
+    "2....5.9..8.49...7.9........7....9.....123.....6....2........6.8...14.7..5.7....3";
+const XY_CHAIN_SEVEN: &str =
+    "...1.7.......2.93..26...1...8......5..56938..7......9...4...61..13.6.......8.9...";
+const XY_CHAIN_NINE: &str =
+    "1...3......62...5......943....62.7.37.......46.4.97....125......4...26......4...5";
+
+/// The first XY-Chain step a puzzle's logical solve takes through exactly these cells.
+fn xy_chain_through(puzzle: &str, cells: &[usize]) -> SolvingStep {
+    let (steps, _) = logical_solver::solve_with_steps(&puzzle.parse().unwrap());
+    steps
+        .into_iter()
+        .find(|s| {
+            s.technique == Technique::XyChain
+                && s.cause.iter().map(|c| c.index).eq(cells.iter().copied())
+        })
+        .unwrap_or_else(|| panic!("no XY-Chain through {cells:?} in {puzzle}"))
+}
+
+fn struck(step: &SolvingStep) -> Vec<(usize, u8)> {
+    step.eliminations
+        .iter()
+        .map(|e| (e.index, e.value))
+        .collect()
+}
+
+#[test]
+fn test_xy_chain_of_four_cells() {
+    let step = xy_chain_through(XY_CHAIN_FOUR, &[29, 45, 36, 43]);
+    assert_eq!(struck(&step), [(34, 5), (37, 5)]);
+    let digits: Vec<Vec<u8>> = step.cause.iter().map(|c| c.candidates.clone()).collect();
+    assert_eq!(digits, [vec![3, 5], vec![3, 4], vec![4, 9], vec![5, 9]]);
+    let roles: Vec<u8> = step.cause.iter().map(|c| c.role).collect();
+    assert_eq!(roles, [1, 2, 1, 2]);
+}
+
+#[test]
+fn test_xy_chain_striking_two_cells() {
+    let step = xy_chain_through(XY_CHAIN_FOUR_ALTERNATE, &[4, 23, 14, 32]);
+    assert_eq!(struck(&step), [(31, 8), (49, 8)]);
+}
+
+#[test]
+fn test_xy_chain_of_seven_cells() {
+    let step = xy_chain_through(XY_CHAIN_SEVEN, &[12, 10, 11, 47, 36, 44, 26]);
+    assert_eq!(struck(&step), [(22, 4), (23, 4)]);
+    let roles: Vec<u8> = step.cause.iter().map(|c| c.role).collect();
+    assert_eq!(roles, [1, 2, 1, 2, 1, 2, 1]);
+}
+
+#[test]
+fn test_xy_chain_of_nine_cells() {
+    let step = xy_chain_through(XY_CHAIN_NINE, &[15, 26, 22, 19, 21, 39, 75, 72, 54]);
+    assert_eq!(struck(&step), [(60, 9)]);
+}
+
+/// Panics unless `step` is a chain of bivalue cells that ends in the struck digit on both sides.
+fn assert_valid_xy_chain(step: &SolvingStep, puzzle: &Board) {
+    let cause = &step.cause;
+    assert!((4..=10).contains(&cause.len()), "{} cells", cause.len());
+    let z = step.eliminations[0].value;
+    assert!(step.eliminations.iter().all(|e| e.value == z));
+    let mut exit = z;
+    for (position, cell) in cause.iter().enumerate() {
+        assert_eq!(cell.role, 1 + (position % 2) as u8);
+        assert_eq!(cell.candidates.len(), 2, "{puzzle}");
+        if position == 0 {
+            assert!(cell.candidates.contains(&z), "{puzzle}");
+        } else {
+            assert!(PEER_MASKS[cause[position - 1].index] & (1 << cell.index) != 0);
+            assert!(cell.candidates.contains(&exit), "{puzzle}");
+        }
+        exit = *cell.candidates.iter().find(|&&d| d != exit).unwrap();
+    }
+    assert_eq!(exit, z, "{puzzle}");
+    let (first, last) = (cause[0].index, cause[cause.len() - 1].index);
+    for e in &step.eliminations {
+        assert!(PEER_MASKS[first] & PEER_MASKS[last] & (1 << e.index) != 0);
+    }
+}
+
+#[test]
+fn test_xy_chain_never_strikes_the_solution() {
+    let mut chains = 0;
+    for difficulty in [Difficulty::Expert, Difficulty::Extreme] {
+        for seed in 0..40 {
+            let (puzzle, solution) = generate::generate_with_seed(difficulty, seed);
+            for step in xy_chain_steps(&puzzle, &solution) {
+                assert_valid_xy_chain(&step, &puzzle);
+                chains += 1;
+            }
+        }
+    }
+    assert!(chains >= 50, "only {chains} chains came up");
+}
+
+fn xy_chain_steps(puzzle: &Board, solution: &Board) -> Vec<SolvingStep> {
+    let (steps, _) = logical_solver::solve_with_steps(puzzle);
+    for step in &steps {
+        for e in &step.eliminations {
+            assert_ne!(
+                solution.cells[e.index], e.value,
+                "{:?} struck the solution digit in {puzzle}",
+                step.technique
+            );
+        }
+    }
+    steps
+        .into_iter()
+        .filter(|s| s.technique == Technique::XyChain)
+        .collect()
+}
+
+fn bare_board(bivalue: &[(usize, &[u8])]) -> LogicalBoard {
+    let mut board = LogicalBoard {
+        cells: [0; 81],
+        candidates: [0; 81],
+    };
+    for &(index, digits) in bivalue {
+        board.candidates[index] = digits.iter().fold(0, |m, d| m | 1 << (d - 1));
+    }
+    board
+}
+
+#[test]
+fn test_xy_chain_needs_four_bivalue_cells() {
+    let board = bare_board(&[(0, &[1, 2]), (1, &[2, 3]), (9, &[1, 3])]);
+    assert!(logical_solver::wings::find_xy_chain(&board).is_none());
+}
+
+#[test]
+fn test_xy_chain_leaves_an_xy_wing_to_its_own_finder() {
+    let board = bare_board(&[(0, &[1, 2]), (1, &[2, 3]), (9, &[1, 3]), (80, &[4, 5])]);
+    assert!(logical_solver::wings::find_xy_chain(&board).is_none());
+}
+
+#[test]
+fn test_xy_chain_over_one_pair_is_a_remote_pair() {
+    let pair: &[u8] = &[1, 2];
+    let mut cells: Vec<(usize, &[u8])> = [0, 3, 30, 33].iter().map(|&i| (i, pair)).collect();
+    cells.extend([(6, &[1, 2, 5][..]), (27, &[1, 2, 5][..])]);
+    let step = logical_solver::wings::find_xy_chain(&bare_board(&cells)).unwrap();
+    assert_eq!(
+        step.cause.iter().map(|c| c.index).collect::<Vec<_>>(),
+        [0, 3, 30, 33]
+    );
+    assert_eq!(struck(&step), [(6, 1), (27, 1)]);
 }

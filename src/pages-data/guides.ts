@@ -145,6 +145,14 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'If neither cell were X, both would be Y. Neither end of the link could then be Y, and its unit would lack that digit. So at least one of the cells is X, and the solver removes X from every cell that sees both.',
     ],
   },
+  'XY-Chain': {
+    summary:
+      'An XY-Chain is a run of two-candidate cells, each linked to the next by a shared digit, that removes a digit from every cell seeing both ends.',
+    paragraphs: [
+      'Each cell in the chain has exactly two candidates and shares a unit with the next cell. Two neighbours have a digit in common. Both end cells hold the digit Z, and each end is linked to its neighbour through its other digit. A chain of three cells is an XY-Wing.',
+      'If the first cell is not Z, it takes its other digit. That removes the digit from the next cell, which takes its other digit in turn, and so on until the last cell, which becomes Z. Either way one end is Z, and the solver removes Z from every cell that sees both ends. A chain whose cells all hold the same two digits is a Remote Pair.',
+    ],
+  },
   Skyscraper: {
     summary:
       'A Skyscraper is a pair of rows with a digit in only two cells each, aligned at one end, and it clears that digit from cells seeing both other ends.',

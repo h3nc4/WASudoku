@@ -97,6 +97,23 @@ describe('step text', () => {
     expect(order([9, 4])).toBe(order([4, 9]))
     expect(explainStep({ ...wWing, cause: [] })).toContain('A strong link connects them')
   })
+
+  it('reads an XY-Chain from its cells in order and the digit it strikes', () => {
+    const chain: Step = {
+      technique: 'XY-Chain',
+      placements: [],
+      eliminations: [{ index: at(34), digit: 5 }],
+      cause: [29, 45, 36, 43].map((index, position) => ({
+        index: at(index),
+        role: 1 + (position % 2),
+        candidates: maskOf([3, 5]),
+      })),
+    }
+    expect(explainStep(chain)).toBe(
+      'Cells R4C3, R6C1, R5C1 and R5C8, in that order, form a chain of cells with two candidates, each sharing a digit with the next. If the first cell is not 5, every cell in turn takes its other digit and the last cell becomes 5. So one end is 5, and 5 is removed from any cell that sees both ends.',
+    )
+    expect(explainStep({ ...chain, cause: [] })).toBe('XY-Chain.')
+  })
 })
 
 describe('simple colouring text', () => {

@@ -459,6 +459,38 @@ PUZZLE 5286...4913649..257942.563....1..2....78263....25.9.6.24.3..9768.97.2413.
 PointingPair p e 51=7 c 6=[7] 15=[7]
 NakedPair p e 53=1 53=8 c 46=[1, 8] 51=[1, 8]
 HiddenTriple p e 4=1 c 4=[3, 4, 7] 31=[3, 4, 7] 49=[3, 4, 7]
+XyChain p e 34=5 37=5 c 29:1=[3, 5] 45:2=[3, 4] 36:1=[4, 9] 43:2=[5, 9]
+NakedSingle p 34=9 e 27=9 43=9 c
+NakedSingle p 37=1 e 44=1 46=1 c
+NakedSingle p 43=5 e c
+NakedSingle p 44=4 e 35=4 36=4 53=4 c
+NakedSingle p 36=9 e c
+NakedSingle p 46=8 e 28=8 51=8 c
+NakedSingle p 51=1 e 6=1 c
+NakedSingle p 6=7 e 4=7 5=7 15=7 c
+NakedSingle p 4=3 e 5=3 31=3 49=3 c
+NakedSingle p 5=1 e 22=1 59=1 c
+NakedSingle p 15=8 e 14=8 26=8 c
+NakedSingle p 14=7 e 32=7 c
+NakedSingle p 22=8 e 58=8 c
+NakedSingle p 26=1 e c
+NakedSingle p 32=3 e 27=3 29=3 c
+NakedSingle p 29=5 e 28=5 56=5 c
+NakedSingle p 28=6 e 27=6 64=6 c
+NakedSingle p 27=4 e 31=4 45=4 c
+NakedSingle p 31=7 e 35=7 49=7 c
+NakedSingle p 35=8 e c
+NakedSingle p 45=3 e 72=3 c
+NakedSingle p 49=4 e c
+NakedSingle p 53=7 e c
+NakedSingle p 56=1 e 58=1 74=1 c
+NakedSingle p 58=5 e 67=5 c
+NakedSingle p 59=8 e c
+NakedSingle p 64=5 e c
+NakedSingle p 67=6 e 76=6 c
+NakedSingle p 72=6 e c
+NakedSingle p 74=3 e c
+NakedSingle p 76=1 e c
 PUZZLE ..7......5...43.9..4.6..5..97...5.3...2...7...3.2...61..1..2.5..5.43...6......2..
 HiddenSingle p 35=2 e 8=2 17=2 26=2 35=4 35=8 c
 HiddenSingle p 10=2 e 0=2 1=2 18=2 10=1 10=6 10=8 c

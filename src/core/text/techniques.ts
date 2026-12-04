@@ -39,6 +39,7 @@ export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
   'XY-Wing': 'XY-Wing',
   'XYZ-Wing': 'XYZ-Wing',
   'W-Wing': 'W-Wing',
+  'XY-Chain': 'XY-Chain',
   Skyscraper: 'Skyscraper',
   TwoStringKite: 'Two-String Kite',
   SimpleColouring: 'Simple Colouring',
@@ -170,6 +171,13 @@ const xChain: Explainer = (step) => {
   return `The cells ${formatCells(causeCells(step))} form a chain for ${digit}. Its links alternate between strong ones, where exactly one of two cells is ${digit}, and weak ones, where two cells that see each other cannot both be ${digit}. If ${formatCell(first.index)} is not ${digit}, the links force ${formatCell(last.index)} to be ${digit}. So one of the two ends is ${digit}, and ${digit} is removed from ${trapped}.`
 }
 
+const xyChain: Explainer = (step) => {
+  const [struck] = step.eliminations
+  if (!struck || step.cause.length === 0) return null
+  const digit = String(struck.digit)
+  return `Cells ${formatCells(causeCells(step))}, in that order, form a chain of cells with two candidates, each sharing a digit with the next. If the first cell is not ${digit}, every cell in turn takes its other digit and the last cell becomes ${digit}. So one end is ${digit}, and ${digit} is removed from any cell that sees both ends.`
+}
+
 export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   NakedSingle: single(
     (cell, digit) => `Cell ${cell} has only one possible candidate left, ${String(digit)}.`,
@@ -220,6 +228,7 @@ export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   XChain: xChain,
   UniqueRectangleType1: uniqueRectangle,
   'W-Wing': wWing,
+  'XY-Chain': xyChain,
   Backtracking: () =>
     'The available logical techniques were not enough to solve the puzzle. A backtracking (brute-force) search found the solution.',
 }

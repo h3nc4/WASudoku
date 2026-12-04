@@ -156,6 +156,7 @@ fn technique_id(technique: Technique) -> &'static str {
         Technique::WWing => "W-Wing",
         Technique::SimpleColouring => "SimpleColouring",
         Technique::XChain => "XChain",
+        Technique::XyChain => "XY-Chain",
     }
 }
 
