@@ -46,6 +46,10 @@ export type Technique =
   | 'UniqueRectangleType2'
   | 'UniqueRectangleType4'
   | 'HiddenUniqueRectangle'
+  | 'FinnedXWing'
+  | 'SashimiXWing'
+  | 'FinnedSwordfish'
+  | 'SashimiSwordfish'
 
 /** Every technique, at the index of its wire code, as `tests/golden/techniques.txt` pins it from Rust. */
 export const TECHNIQUES: readonly Technique[] = [
@@ -77,6 +81,10 @@ export const TECHNIQUES: readonly Technique[] = [
   'UniqueRectangleType2',
   'UniqueRectangleType4',
   'HiddenUniqueRectangle',
+  'FinnedXWing',
+  'SashimiXWing',
+  'FinnedSwordfish',
+  'SashimiSwordfish',
 ]
 
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert' | 'extreme'

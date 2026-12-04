@@ -52,6 +52,10 @@ export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
   UniqueRectangleType2: 'Unique Rectangle Type 2',
   UniqueRectangleType4: 'Unique Rectangle Type 4',
   HiddenUniqueRectangle: 'Hidden Unique Rectangle',
+  FinnedXWing: 'Finned X-Wing',
+  SashimiXWing: 'Sashimi X-Wing',
+  FinnedSwordfish: 'Finned Swordfish',
+  SashimiSwordfish: 'Sashimi Swordfish',
   Backtracking: 'Backtracking',
 }
 
@@ -309,6 +313,22 @@ export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   UniqueRectangleType2: uniqueRectangleType2,
   UniqueRectangleType4: uniqueRectangleType4,
   HiddenUniqueRectangle: hiddenUniqueRectangle,
+  FinnedXWing: fish(
+    (digit, cells) =>
+      `The candidate ${digit} almost forms an X-Wing in the cells ${cells}, but an extra candidate, the fin, spoils the rectangle. If the fin is ${digit}, it removes ${digit} from the covering cells in its box. If it is not, the X-Wing holds and removes the same cells. So ${digit} is removed from the covering cells in the fin's box.`,
+  ),
+  SashimiXWing: fish(
+    (digit, cells) =>
+      `The candidate ${digit} almost forms an X-Wing in the cells ${cells}, but one row (or column) has lost a corner and a fin stands in for it. If the fin is ${digit}, it removes ${digit} from the covering cells in its box. If it is not, the remaining corners complete the X-Wing, which removes the same cells. So ${digit} is removed from the covering cells in the fin's box.`,
+  ),
+  FinnedSwordfish: fish(
+    (digit, cells) =>
+      `The candidate ${digit} almost forms a Swordfish in the cells ${cells}, but an extra candidate, the fin, falls outside the three covering lines. If the fin is ${digit}, it removes ${digit} from the covering cells in its box. If it is not, the Swordfish holds and removes the same cells. So ${digit} is removed from the covering cells in the fin's box.`,
+  ),
+  SashimiSwordfish: fish(
+    (digit, cells) =>
+      `The candidate ${digit} almost forms a Swordfish in the cells ${cells}, but one row (or column) has lost all but one corner and a fin stands in for the rest. If the fin is ${digit}, it removes ${digit} from the covering cells in its box. If it is not, the remaining corners complete the Swordfish, which removes the same cells. So ${digit} is removed from the covering cells in the fin's box.`,
+  ),
   'W-Wing': wWing,
   'XY-Chain': xyChain,
   'ALS-XZ': alsXz,

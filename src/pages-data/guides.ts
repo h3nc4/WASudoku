@@ -249,6 +249,38 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'If the opposite corner were Y, both links would put X in the other two corners, which leaves Y for the first corner. The four corners would then form a swappable pattern and the puzzle would have two solutions. So the solver removes Y from the opposite corner.',
     ],
   },
+  FinnedXWing: {
+    summary:
+      "A Finned X-Wing is an X-Wing with an extra candidate, the fin, and it clears the digit only from the fin's box.",
+    paragraphs: [
+      'Two rows hold a digit in the same two columns, except that one row has one more cell, the fin, outside those columns. Without the fin it would be a plain X-Wing.',
+      "If the fin is not the digit, the X-Wing is real and clears both columns. If the fin is the digit, it sees every cell of its box. Either way, the cells of the two columns that share the fin's box cannot take the digit, and the solver removes it there. The same works with rows and columns swapped.",
+    ],
+  },
+  SashimiXWing: {
+    summary:
+      "A Sashimi X-Wing is a Finned X-Wing where one row has only one corner left, and it clears the digit from the fin's box.",
+    paragraphs: [
+      'This is a Finned X-Wing with a missing corner. One of the two rows keeps a single cell in the two columns, and the fin makes up the rest of that row.',
+      "If the fin is not the digit, that row must use its one corner and the X-Wing is real. If it is, the fin clears its own box. Either way the solver removes the digit from the cells of the two columns that share the fin's box.",
+    ],
+  },
+  FinnedSwordfish: {
+    summary:
+      "A Finned Swordfish is a Swordfish with an extra candidate, the fin, and it clears the digit only from the fin's box.",
+    paragraphs: [
+      'Three rows hold a digit in the same three columns, except for one or more extra cells, the fins, that all lie in one box. Without the fins it would be a plain Swordfish.',
+      "If no fin is the digit, the Swordfish is real and clears all three columns. If one is, it sees every cell of its box. Either way, the cells of the three columns that share the fins' box cannot take the digit, and the solver removes it there. The same works with rows and columns swapped.",
+    ],
+  },
+  SashimiSwordfish: {
+    summary:
+      "A Sashimi Swordfish is a Finned Swordfish where one row has only one corner left, and it clears the digit from the fin's box.",
+    paragraphs: [
+      'This is a Finned Swordfish with a missing corner. One of the three rows keeps a single cell in the three columns, and the fins make up the rest of that row.',
+      "If no fin is the digit, every row uses its corners and the Swordfish is real. If one is, it clears its own box. Either way the solver removes the digit from the cells of the three columns that share the fins' box.",
+    ],
+  },
   Backtracking: {
     summary:
       'When logic runs out, WASudoku finishes the board with a backtracking search and marks that point in the walkthrough.',

@@ -57,6 +57,7 @@ const RUST_FINDERS: Readonly<Record<string, readonly Technique[]>> = {
   find_two_string_kite: ['TwoStringKite'],
   find_simple_colouring: ['SimpleColouring'],
   find_empty_rectangle: ['EmptyRectangle'],
+  find_finned_fish: ['FinnedXWing', 'SashimiXWing', 'FinnedSwordfish', 'SashimiSwordfish'],
   find_unique_rectangle_type_1: ['UniqueRectangleType1'],
   find_w_wing: ['W-Wing'],
   find_x_chain: ['XChain'],
@@ -84,9 +85,13 @@ describe('the finder order', () => {
     expect(PAGE_ORDER.at(-1)).toBe('Backtracking')
   })
 
-  it('grades Jellyfish above its finder, and backtracking at no level', () => {
+  it('grades the larger fish above their finders, and backtracking at no level', () => {
     expect(levelOf('Swordfish')).toBe('Advanced')
     expect(levelOf('Jellyfish')).toBe('Master')
+    expect(levelOf('FinnedXWing')).toBe('Advanced')
+    expect(levelOf('SashimiXWing')).toBe('Master')
+    expect(levelOf('FinnedSwordfish')).toBe('Master')
+    expect(levelOf('SashimiSwordfish')).toBe('Master')
     expect(levelOf('Backtracking')).toBeNull()
   })
 })

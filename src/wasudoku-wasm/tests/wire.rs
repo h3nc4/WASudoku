@@ -164,6 +164,10 @@ fn technique_id(technique: Technique) -> &'static str {
         Technique::UniqueRectangleType2 => "UniqueRectangleType2",
         Technique::UniqueRectangleType4 => "UniqueRectangleType4",
         Technique::HiddenUniqueRectangle => "HiddenUniqueRectangle",
+        Technique::FinnedXWing => "FinnedXWing",
+        Technique::SashimiXWing => "SashimiXWing",
+        Technique::FinnedSwordfish => "FinnedSwordfish",
+        Technique::SashimiSwordfish => "SashimiSwordfish",
     }
 }
 

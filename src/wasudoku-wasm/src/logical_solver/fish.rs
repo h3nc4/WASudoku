@@ -17,7 +17,7 @@
  */
 
 use super::LogicalBoard;
-use crate::geometry::{SIZE, cell};
+use crate::geometry::{BOX, SIZE, cell};
 use crate::types::{CauseCell, Elimination, SolvingStep, Technique};
 
 struct FishSearchContext<'a> {
@@ -29,6 +29,7 @@ struct FishSearchContext<'a> {
     tech_name: Technique,
 }
 
+/// Plain fish, smallest size first, and within a size by digit.
 pub fn find_fish_techniques(board: &LogicalBoard) -> Option<SolvingStep> {
     // Calculate masks once for all Fish.
     // Returns row_masks[num][row] and col_masks[num][col]
@@ -40,8 +41,8 @@ pub fn find_fish_techniques(board: &LogicalBoard) -> Option<SolvingStep> {
         (4, Technique::Jellyfish),
     ];
 
-    for num in 1..=SIZE {
-        for &(size, name) in &FISH_CONFIGS {
+    for &(size, name) in &FISH_CONFIGS {
+        for num in 1..=SIZE {
             if let Some(step) = check_fish(board, num, &row_masks[num], size, true, name) {
                 return Some(step);
             }
@@ -53,7 +54,29 @@ pub fn find_fish_techniques(board: &LogicalBoard) -> Option<SolvingStep> {
     None
 }
 
-/// Generalized Fish Finder (X-Wing, Swordfish, Jellyfish)
+/// The finned and sashimi fish, once every plain one and every cheaper pattern has failed.
+pub fn find_finned_fish(board: &LogicalBoard) -> Option<SolvingStep> {
+    let (row_masks, col_masks) = board.get_all_fish_masks();
+
+    for (size, names) in [
+        (2, [Technique::FinnedXWing, Technique::SashimiXWing]),
+        (3, [Technique::FinnedSwordfish, Technique::SashimiSwordfish]),
+    ] {
+        for num in 1..=SIZE {
+            let rows = FinnedSearch::new(board, num, &row_masks[num], size, true, names);
+            if let Some(step) = rows.find() {
+                return Some(step);
+            }
+            let cols = FinnedSearch::new(board, num, &col_masks[num], size, false, names);
+            if let Some(step) = cols.find() {
+                return Some(step);
+            }
+        }
+    }
+    None
+}
+
+/// Plain fish finder (X-Wing, Swordfish, Jellyfish)
 fn check_fish(
     board: &LogicalBoard,
     num: usize,
@@ -235,4 +258,176 @@ fn collect_fish_eliminations(
         }
     }
     eliminations
+}
+
+/// A finned or sashimi fish of one digit, one size and one orientation.
+struct FinnedSearch<'a> {
+    board: &'a LogicalBoard,
+    num: usize,
+    masks: &'a [u16; SIZE],
+    size: usize,
+    is_row_base: bool,
+    names: [Technique; 2],
+}
+
+/// A base line, with the position mask of its fins.
+#[derive(Clone, Copy)]
+struct BaseLine {
+    line: usize,
+    fins: u16,
+}
+
+impl<'a> FinnedSearch<'a> {
+    fn new(
+        board: &'a LogicalBoard,
+        num: usize,
+        masks: &'a [u16; SIZE],
+        size: usize,
+        is_row_base: bool,
+        names: [Technique; 2],
+    ) -> Self {
+        FinnedSearch {
+            board,
+            num,
+            masks,
+            size,
+            is_row_base,
+            names,
+        }
+    }
+
+    fn cell_at(&self, line: usize, pos: usize) -> usize {
+        if self.is_row_base {
+            cell(line, pos)
+        } else {
+            cell(pos, line)
+        }
+    }
+
+    /// The first choice of base lines and cover that leaves an elimination.
+    fn find(&self) -> Option<SolvingStep> {
+        // A base line has its cover cells and fins in one box band, so at most size + 3 candidates
+        let usable: Vec<usize> = (0..SIZE)
+            .filter(|&l| (2..=self.size + BOX).contains(&(self.masks[l].count_ones() as usize)))
+            .collect();
+        if usable.len() < self.size {
+            return None;
+        }
+        self.choose(&usable, 0, &mut Vec::with_capacity(self.size))
+    }
+
+    /// Picks `size` base lines in ascending order, then looks for a cover of them.
+    fn choose(
+        &self,
+        usable: &[usize],
+        start: usize,
+        chosen: &mut Vec<usize>,
+    ) -> Option<SolvingStep> {
+        if chosen.len() == self.size {
+            return self.cover_of(chosen);
+        }
+        for (i, &line) in usable.iter().enumerate().skip(start) {
+            chosen.push(line);
+            let step = self.choose(usable, i + 1, chosen);
+            chosen.pop();
+            if step.is_some() {
+                return step;
+            }
+        }
+        None
+    }
+
+    /// Tries every cover inside the union of the base lines whose fins share one box.
+    fn cover_of(&self, base: &[usize]) -> Option<SolvingStep> {
+        let union = base.iter().fold(0, |m, &l| m | self.masks[l]);
+        let width = union.count_ones() as usize;
+        if width <= self.size || width > self.size + BOX {
+            return None;
+        }
+        let mut cover = union;
+        loop {
+            if cover.count_ones() as usize == self.size
+                && let Some(step) = self.construct(base, cover)
+            {
+                return Some(step);
+            }
+            if cover == 0 {
+                return None;
+            }
+            cover = (cover - 1) & union;
+        }
+    }
+
+    /// The step for `cover` when the base lines all meet it and their fins share a box.
+    fn construct(&self, base: &[usize], cover: u16) -> Option<SolvingStep> {
+        let lines: Vec<BaseLine> = base
+            .iter()
+            .map(|&line| BaseLine {
+                line,
+                fins: self.masks[line] & !cover,
+            })
+            .collect();
+        let fins = lines.iter().fold(0, |m, b| m | b.fins);
+        let pos_band = fins.trailing_zeros() as usize / BOX;
+        let mut finned = lines.iter().filter(|b| b.fins != 0);
+        let line_band = finned.clone().next().map_or(0, |b| b.line / BOX);
+        let one_box =
+            fins >> (pos_band * BOX) >> BOX == 0 && finned.all(|b| b.line / BOX == line_band);
+        if !one_box || lines.iter().any(|b| self.masks[b.line] & cover == 0) {
+            return None;
+        }
+        let num = self.num as u8;
+        let bit = 1 << (num - 1);
+        let has_candidate =
+            |idx: usize| self.board.cells[idx] == 0 && self.board.candidates[idx] & bit != 0;
+
+        let mut eliminations = Vec::new();
+        for pos in (pos_band * BOX..(pos_band + 1) * BOX).filter(|&p| cover & (1 << p) != 0) {
+            for line in line_band * BOX..(line_band + 1) * BOX {
+                let idx = self.cell_at(line, pos);
+                if !base.contains(&line) && has_candidate(idx) {
+                    eliminations.push(Elimination {
+                        index: idx,
+                        value: num,
+                    });
+                }
+            }
+        }
+        if eliminations.is_empty() {
+            return None;
+        }
+
+        let mut cause = Vec::new();
+        for b in &lines {
+            for pos in (0..SIZE).filter(|&p| cover & (1 << p) != 0) {
+                let idx = self.cell_at(b.line, pos);
+                if has_candidate(idx) {
+                    cause.push(CauseCell {
+                        index: idx,
+                        role: 0,
+                        candidates: vec![num],
+                    });
+                }
+            }
+        }
+        for b in &lines {
+            for pos in (0..SIZE).filter(|&p| b.fins & (1 << p) != 0) {
+                cause.push(CauseCell {
+                    index: self.cell_at(b.line, pos),
+                    role: 0,
+                    candidates: vec![num],
+                });
+            }
+        }
+        // A base line reduced to one cover cell is what makes the fish a sashimi
+        let sashimi = lines
+            .iter()
+            .any(|b| (self.masks[b.line] & cover).count_ones() == 1);
+        Some(SolvingStep {
+            technique: self.names[usize::from(sashimi)],
+            placements: vec![],
+            eliminations,
+            cause,
+        })
+    }
 }

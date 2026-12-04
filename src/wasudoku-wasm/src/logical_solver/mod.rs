@@ -40,8 +40,8 @@ pub enum TechniqueLevel {
     None,         // No logical moves found
     Basic,        // Naked/Hidden Singles
     Intermediate, // Pointing Subsets, Naked/Hidden Pairs/Triples, Box-Line Reduction
-    Advanced, // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite, Naked Quad, Empty Rectangle
-    Master,   // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain, Hidden Quad, ALS-XZ
+    Advanced, // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite, Naked Quad, Empty Rectangle, Finned X-Wing
+    Master, // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain, Hidden Quad, ALS-XZ, Sashimi X-Wing, finned Swordfish
 }
 
 impl Technique {
@@ -64,7 +64,8 @@ impl Technique {
             | Technique::Skyscraper
             | Technique::TwoStringKite
             | Technique::SimpleColouring
-            | Technique::EmptyRectangle => TechniqueLevel::Advanced,
+            | Technique::EmptyRectangle
+            | Technique::FinnedXWing => TechniqueLevel::Advanced,
             Technique::Jellyfish
             | Technique::UniqueRectangleType1
             | Technique::WWing
@@ -74,7 +75,10 @@ impl Technique {
             | Technique::UniqueRectangleType2
             | Technique::UniqueRectangleType4
             | Technique::HiddenUniqueRectangle
-            | Technique::AlsXz => TechniqueLevel::Master,
+            | Technique::AlsXz
+            | Technique::SashimiXWing
+            | Technique::FinnedSwordfish
+            | Technique::SashimiSwordfish => TechniqueLevel::Master,
         }
     }
 }
@@ -236,7 +240,7 @@ impl LogicalBoard {
 type Finder = fn(&LogicalBoard) -> Option<SolvingStep>;
 
 /// Every finder in the order the solver tries them, with the lowest level each can report.
-const FINDERS: [(Finder, TechniqueLevel); 25] = [
+const FINDERS: [(Finder, TechniqueLevel); 26] = [
     (basic::find_naked_single, TechniqueLevel::Basic),
     (basic::find_hidden_single, TechniqueLevel::Basic),
     (subsets::find_naked_pair, TechniqueLevel::Intermediate),
@@ -251,7 +255,7 @@ const FINDERS: [(Finder, TechniqueLevel); 25] = [
         intersection::find_claiming_candidates,
         TechniqueLevel::Intermediate,
     ),
-    // Advanced Techniques, where the fish finder also reports the Master level Jellyfish
+    // Advanced Techniques, where the fish finders also report the Master level fish
     (fish::find_fish_techniques, TechniqueLevel::Advanced),
     (subsets::find_naked_quad, TechniqueLevel::Advanced),
     (wings::find_xy_wing, TechniqueLevel::Advanced),
@@ -260,6 +264,7 @@ const FINDERS: [(Finder, TechniqueLevel); 25] = [
     (single_digit::find_two_string_kite, TechniqueLevel::Advanced),
     (colouring::find_simple_colouring, TechniqueLevel::Advanced),
     (single_digit::find_empty_rectangle, TechniqueLevel::Advanced),
+    (fish::find_finned_fish, TechniqueLevel::Advanced),
     // Master Techniques
     (
         uniqueness::find_unique_rectangle_type_1,

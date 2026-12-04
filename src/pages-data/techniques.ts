@@ -50,6 +50,10 @@ export const FINDERS: readonly Finder[] = [
   { techniques: ['TwoStringKite'], level: 'Advanced' },
   { techniques: ['SimpleColouring'], level: 'Advanced' },
   { techniques: ['EmptyRectangle'], level: 'Advanced' },
+  {
+    techniques: ['FinnedXWing', 'SashimiXWing', 'FinnedSwordfish', 'SashimiSwordfish'],
+    level: 'Advanced',
+  },
   { techniques: ['UniqueRectangleType1'], level: 'Master' },
   { techniques: ['W-Wing'], level: 'Master' },
   { techniques: ['XChain'], level: 'Master' },
@@ -61,8 +65,13 @@ export const FINDERS: readonly Finder[] = [
   { techniques: ['ALS-XZ'], level: 'Master' },
 ]
 
-/** The fish finder reports Jellyfish at the Master level, above the finder's own. */
-const LEVEL_OVERRIDES: Partial<Record<Technique, Level>> = { Jellyfish: 'Master' }
+/** The fish finders report these at the Master level, above their own. */
+const LEVEL_OVERRIDES: Partial<Record<Technique, Level>> = {
+  Jellyfish: 'Master',
+  SashimiXWing: 'Master',
+  FinnedSwordfish: 'Master',
+  SashimiSwordfish: 'Master',
+}
 
 /** The logical techniques in solver order, then the search that finishes what they leave. */
 export const PAGE_ORDER: readonly Technique[] = [

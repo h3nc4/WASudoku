@@ -24,11 +24,11 @@ use wasudoku_wasm::logical_solver::{self, LogicalBoard};
 use wasudoku_wasm::types::{SolvingStep, Technique};
 
 const SIX: &str =
-    ".......7.59.1....3..42.3..8.3...5....194.638....9...2.3..6.94..9....1.32.8.......";
+    "5.6.....312..435...4.5.........81.....23.96.....26.........2.1...943..653.....2.9";
 const EIGHT: &str =
-    "...53.72......4..97...1...6..8...2....34.19....5...1..9...6...23..2......62.58...";
+    "..154.3.85..3....1.2..9..4...7.35....3.....6....41.9...7..6..5.4....3..78.2.574..";
 const EIGHT_TOO: &str =
-    "5..4.2...4...395...395...7.......39.3.7.5.1.4.94.......5...794...639...5...1.5..6";
+    ".....8.4.7..64.......9.5.281.9.......6.3.1.8.......1.659.1.2.......36..9.8.5.....";
 
 /// The board before the first X-Chain step of `puzzle`, and the step.
 fn first_x_chain(puzzle: &str) -> (LogicalBoard, SolvingStep) {
@@ -86,8 +86,8 @@ fn is_sound_chain(board: &LogicalBoard, step: &SolvingStep) -> bool {
 #[test]
 fn test_a_six_cell_chain_removes_the_digit_from_the_cell_seeing_both_ends() {
     let (board, step) = first_x_chain(SIX);
-    assert_eq!(chain(&step), [50, 30, 66, 65, 56, 62]);
-    assert_eq!(eliminated(&step), [(53, 7)]);
+    assert_eq!(chain(&step), [5, 68, 69, 79, 16, 11]);
+    assert_eq!(eliminated(&step), [(1, 7)]);
     assert!(step.cause.iter().all(|c| c.candidates == [7]));
     assert!(is_sound_chain(&board, &step));
 }
@@ -95,12 +95,12 @@ fn test_a_six_cell_chain_removes_the_digit_from_the_cell_seeing_both_ends() {
 #[test]
 fn test_an_eight_cell_chain_is_found_when_no_shorter_one_exists() {
     let (board, step) = first_x_chain(EIGHT);
-    assert_eq!(chain(&step), [16, 8, 1, 28, 27, 72, 75, 57]);
-    assert_eq!(eliminated(&step), [(61, 1)]);
+    assert_eq!(chain(&step), [14, 50, 46, 28, 34, 70, 60, 57]);
+    assert_eq!(eliminated(&step), [(21, 8)]);
     assert!(is_sound_chain(&board, &step));
     let (board, step) = first_x_chain(EIGHT_TOO);
-    assert_eq!(chain(&step), [17, 26, 23, 32, 49, 45, 54, 56]);
-    assert_eq!(eliminated(&step), [(11, 1)]);
+    assert_eq!(chain(&step), [24, 22, 3, 66, 64, 46, 52, 61]);
+    assert_eq!(eliminated(&step), [(60, 7)]);
     assert!(is_sound_chain(&board, &step));
 }
 

@@ -443,7 +443,7 @@ fn test_jellyfish_detection() {
 fn test_unique_rectangle_type1_detection() {
     // A specific layout that has a deadly pattern UR Type 1
     let puzzle_str =
-        ".....3....4.91.7..9.6....43.2......4...675...3......7.27....6.1..5.69.2....2.....";
+        "9....83....832..6......475..4.....1.2...9...7.1.....9..936......7..138....24....6";
     let initial_board: Board = puzzle_str.parse().unwrap();
     let (steps, _) = logical_solver::solve_with_steps(&initial_board);
 
@@ -685,7 +685,7 @@ fn test_hidden_quad_is_found_in_a_real_grid() {
     assert_eq!(stats.master_count, 4);
 }
 
-const GOLDEN_PUZZLES: [&str; 21] = [
+const GOLDEN_PUZZLES: [&str; 24] = [
     ".....8..5..97...1..1.....687.51..........3..46......57.6...5.9..8........4.9.....",
     "538421769421769...769538....8.17.6.2..29........28.3..857312946...6.71...1.8...7.",
     ".613.5.8.3.5.8.26..8..6.3.561254....8....615.5..9.....12..5...893....5..75...2.4.",
@@ -707,6 +707,9 @@ const GOLDEN_PUZZLES: [&str; 21] = [
     "....9.6..89..4...3.4...3..513..68.2...........2.93..763..1...8.9...2..37..4.8....",
     "13...5.2.8...2.1....6...8.....54...7.4..1..5.5...92.....4...6....3.6...1.5.9...43",
     "..78...2..4...13...21.6.....73...21.2.......8.18...63.....5.18...62...7..5...34..",
+    "9....83....832..6......475..4.....1.2...9...7.1.....9..936......7..138....24....6",
+    "6.....7.54.9..5.1..2.6......86..4......5.1......3..16......3.4..4.2..9.65.2.....1",
+    "5.6.....312..435...4.5.........81.....23.96.....26.........2.1...943..653.....2.9",
 ];
 
 fn serialize_steps(steps: &[SolvingStep]) -> String {
@@ -1030,4 +1033,255 @@ fn test_xy_chain_over_one_pair_is_a_remote_pair() {
         [0, 3, 30, 33]
     );
     assert_eq!(struck(&step), [(6, 1), (27, 1)]);
+}
+
+/// An empty board whose only candidates are `digit` in the `(row, column)` cells.
+fn board_with(digit: u8, cells: &[(usize, usize)], transpose: bool) -> LogicalBoard {
+    let mut board = LogicalBoard {
+        cells: [0; 81],
+        candidates: [0; 81],
+    };
+    for &(row, col) in cells {
+        let (row, col) = if transpose { (col, row) } else { (row, col) };
+        board.candidates[row * 9 + col] |= 1 << (digit - 1);
+    }
+    board
+}
+
+/// The eliminated cells of a finned fish step, as sorted `(row, column)` pairs of the untransposed board.
+fn struck_cells(step: &SolvingStep, transpose: bool) -> Vec<(usize, usize)> {
+    let mut cells: Vec<(usize, usize)> = step
+        .eliminations
+        .iter()
+        .map(|e| (e.index / 9, e.index % 9))
+        .map(|(r, c)| if transpose { (c, r) } else { (r, c) })
+        .collect();
+    cells.sort_unstable();
+    cells
+}
+
+/// Fills column 1 so that it is no base line, which leaves each board below one orientation to read.
+const CROWD: [(usize, usize); 3] = [(3, 1), (6, 1), (7, 1)];
+
+/// The cells of box 0 the finned patterns below strike.
+const BOX_STRIKES: [(usize, usize); 2] = [(1, 1), (2, 1)];
+
+#[test]
+fn test_finned_x_wing_strikes_only_the_fin_box() {
+    for transpose in [false, true] {
+        let cells = [
+            (0, 1),
+            (0, 2),
+            (0, 6),
+            (5, 1),
+            (5, 6),
+            (1, 1),
+            (2, 1),
+            (8, 1),
+            (3, 6),
+        ];
+        let board = board_with(1, &cells, transpose);
+        let step = logical_solver::fish::find_finned_fish(&board).expect("a Finned X-Wing");
+        assert_eq!(step.technique, Technique::FinnedXWing);
+        assert_eq!(struck_cells(&step, transpose), BOX_STRIKES);
+        assert!(step.eliminations.iter().all(|e| e.value == 1));
+        let fin = if transpose { 18 } else { 2 };
+        assert_eq!(step.cause.len(), 5);
+        assert_eq!(step.cause[4].index, fin);
+        assert!(step.cause.iter().all(|c| c.candidates == vec![1]));
+    }
+}
+
+#[test]
+fn test_sashimi_x_wing_has_a_row_with_one_corner() {
+    let cells = [(0, 1), (0, 2), (5, 1), (5, 6), (1, 1), (2, 1)];
+    let board = board_with(1, &cells, false);
+    let step = logical_solver::fish::find_finned_fish(&board).expect("a Sashimi X-Wing");
+    assert_eq!(step.technique, Technique::SashimiXWing);
+    assert_eq!(struck_cells(&step, false), BOX_STRIKES);
+}
+
+#[test]
+fn test_finned_swordfish_strikes_only_the_fin_box() {
+    for transpose in [false, true] {
+        let cells = [
+            (0, 1),
+            (0, 2),
+            (0, 5),
+            (4, 1),
+            (4, 5),
+            (4, 7),
+            (8, 5),
+            (8, 7),
+            (1, 1),
+            (2, 1),
+        ];
+        let board = board_with(1, &[&cells[..], &CROWD[..]].concat(), transpose);
+        let step = logical_solver::fish::find_finned_fish(&board).expect("a Finned Swordfish");
+        assert_eq!(step.technique, Technique::FinnedSwordfish);
+        assert_eq!(struck_cells(&step, transpose), BOX_STRIKES);
+        assert_eq!(step.cause.len(), 8);
+    }
+}
+
+#[test]
+fn test_sashimi_swordfish_has_a_row_with_one_corner() {
+    let cells = [
+        (0, 1),
+        (0, 2),
+        (4, 1),
+        (4, 5),
+        (4, 7),
+        (8, 5),
+        (8, 7),
+        (1, 1),
+        (2, 1),
+    ];
+    let board = board_with(1, &[&cells[..], &CROWD[..]].concat(), false);
+    let step = logical_solver::fish::find_finned_fish(&board).expect("a Sashimi Swordfish");
+    assert_eq!(step.technique, Technique::SashimiSwordfish);
+    assert_eq!(struck_cells(&step, false), BOX_STRIKES);
+}
+
+#[test]
+fn test_finned_fish_needs_a_candidate_to_strike() {
+    let cells = [(0, 1), (0, 2), (0, 6), (5, 1), (5, 6)];
+    let board = board_with(1, &cells, false);
+    assert!(logical_solver::fish::find_finned_fish(&board).is_none());
+}
+
+#[test]
+fn test_finned_fish_rejects_fins_in_two_boxes() {
+    let cells = [
+        (0, 1),
+        (0, 2),
+        (0, 6),
+        (5, 1),
+        (5, 6),
+        (5, 7),
+        (1, 1),
+        (2, 1),
+    ];
+    let board = board_with(1, &[&cells[..], &CROWD[..]].concat(), false);
+    assert!(logical_solver::fish::find_finned_fish(&board).is_none());
+}
+
+#[test]
+fn test_finned_fish_needs_every_base_line_to_meet_the_cover() {
+    // Only the cover {0, 3} strikes (2, 0), and row 1 has no cell in it
+    let cells = [(0, 0), (0, 3), (1, 1), (1, 2), (2, 0)];
+    let board = board_with(1, &cells, false);
+    assert!(logical_solver::fish::find_finned_fish(&board).is_none());
+}
+
+#[test]
+fn test_finned_fish_skips_a_plain_fish_and_a_pattern_too_wide() {
+    let plain = board_with(1, &[(0, 1), (0, 6), (5, 1), (5, 6), (1, 1)], false);
+    assert!(logical_solver::fish::find_finned_fish(&plain).is_none());
+
+    let wide: Vec<(usize, usize)> = (0..5)
+        .map(|c| (0, c))
+        .chain((4..9).map(|c| (1, c)))
+        .collect();
+    assert!(logical_solver::fish::find_finned_fish(&board_with(1, &wide, false)).is_none());
+
+    assert!(logical_solver::fish::find_finned_fish(&board_with(1, &[], false)).is_none());
+}
+
+#[test]
+fn test_a_smaller_fish_wins_over_a_lower_digit() {
+    // Digit 1 holds a Jellyfish on rows 0 to 3 and digit 5 an X-Wing on rows 0 and 1
+    let block: Vec<(usize, usize)> = (0..4).flat_map(|r| (0..4).map(move |c| (r, c))).collect();
+    let mut board = board_with(1, &block, false);
+    board.candidates[4 * 9] |= 1;
+    for (row, col) in [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0)] {
+        board.candidates[row * 9 + col] |= 1 << 4;
+    }
+    let step = logical_solver::fish::find_fish_techniques(&board).unwrap();
+    assert_eq!(step.technique, Technique::XWing);
+    assert_eq!(
+        step.eliminations,
+        [Elimination {
+            index: 18,
+            value: 5
+        }]
+    );
+
+    board.candidates[2 * 9] &= !(1 << 4);
+    let step = logical_solver::fish::find_fish_techniques(&board).unwrap();
+    assert_eq!(step.technique, Technique::Jellyfish);
+}
+
+#[test]
+fn test_finned_fish_techniques_have_the_expected_levels() {
+    assert_eq!(Technique::FinnedXWing.level(), TechniqueLevel::Advanced);
+    for technique in [
+        Technique::SashimiXWing,
+        Technique::FinnedSwordfish,
+        Technique::SashimiSwordfish,
+    ] {
+        assert_eq!(technique.level(), TechniqueLevel::Master);
+    }
+}
+
+#[test]
+fn test_finned_fish_are_found_on_real_puzzles() {
+    let expected = [
+        (
+            ".613.5.8.3.5.8.26..8..6.3.561254....8....615.5..9.....12..5...893....5..75...2.4.",
+            Technique::FinnedXWing,
+        ),
+        (
+            "....9.6..89..4...3.4...3..513..68.2...........2.93..763..1...8.9...2..37..4.8....",
+            Technique::SashimiXWing,
+        ),
+    ];
+    for (puzzle, technique) in expected {
+        let (steps, _) = logical_solver::solve_with_steps(&puzzle.parse().unwrap());
+        assert!(
+            steps.iter().any(|s| s.technique == technique),
+            "{technique:?}"
+        );
+    }
+}
+
+/// A fish that strikes a digit the unique solution holds is a wrong deduction, so none may exist.
+#[test]
+fn test_no_step_strikes_a_digit_of_the_solution() {
+    let mut puzzles: Vec<(Board, Board)> = GOLDEN_PUZZLES
+        .iter()
+        .map(|p| p.parse::<Board>().unwrap())
+        .filter_map(|puzzle| solver::unique_solution(&puzzle).map(|solution| (puzzle, solution)))
+        .collect();
+    for seed in 0..120 {
+        puzzles.push(generate::generate_with_seed(Difficulty::Extreme, seed));
+    }
+    for seed in 0..6 {
+        puzzles.push(generate::generate_with_seed(Difficulty::Hard, seed));
+    }
+    let mut seen = [0usize; Technique::ALL.len()];
+    for (puzzle, solution) in &puzzles {
+        let (steps, _) = logical_solver::solve_with_steps(puzzle);
+        for step in &steps {
+            seen[step.technique as usize] += 1;
+            for placement in &step.placements {
+                assert_eq!(solution.cells[placement.index], placement.value, "{puzzle}");
+            }
+            for elimination in &step.eliminations {
+                assert_ne!(
+                    solution.cells[elimination.index], elimination.value,
+                    "{:?} on {puzzle}",
+                    step.technique
+                );
+            }
+        }
+    }
+    for technique in [
+        Technique::FinnedXWing,
+        Technique::SashimiXWing,
+        Technique::FinnedSwordfish,
+        Technique::SashimiSwordfish,
+    ] {
+        assert!(seen[technique as usize] > 0, "{technique:?} never appeared");
+    }
 }
