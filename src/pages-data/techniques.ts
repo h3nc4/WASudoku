@@ -55,6 +55,9 @@ export const FINDERS: readonly Finder[] = [
   { techniques: ['XChain'], level: 'Master' },
   { techniques: ['XY-Chain'], level: 'Master' },
   { techniques: ['HiddenQuad'], level: 'Master' },
+  { techniques: ['UniqueRectangleType2'], level: 'Master' },
+  { techniques: ['UniqueRectangleType4'], level: 'Master' },
+  { techniques: ['HiddenUniqueRectangle'], level: 'Master' },
   { techniques: ['ALS-XZ'], level: 'Master' },
 ]
 

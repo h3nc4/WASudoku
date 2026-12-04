@@ -236,6 +236,78 @@ describe('x-chain text', () => {
   })
 })
 
+describe('rectangle text', () => {
+  const rectangle = (technique: Technique, digit: Digit, roof: Digit[]): Step => ({
+    technique,
+    placements: [],
+    eliminations: [{ index: at(56), digit }],
+    cause: [
+      { index: at(33), role: 0, candidates: maskOf([4, 9]) },
+      { index: at(35), role: 0, candidates: maskOf([4, 9]) },
+      { index: at(60), role: 0, candidates: maskOf(roof) },
+      { index: at(62), role: 0, candidates: maskOf(roof) },
+    ],
+  })
+
+  it('reads a Type 2 rectangle by its extra digit', () => {
+    expect(explainStep(rectangle('UniqueRectangleType2', 2, [2, 4, 9]))).toBe(
+      'Cells R4C7 and R4C9 hold only 4 and 9. Cells R7C7 and R7C9 hold 4 and 9 and 2. If neither of them were 2, the four cells could swap 4 and 9 and the puzzle would have two solutions. So one of them is 2, and 2 is removed from any cell that sees both.',
+    )
+  })
+
+  it('reads a Type 4 rectangle by the digit it strikes, whichever way the pair runs', () => {
+    const text = explainStep(rectangle('UniqueRectangleType4', 9, [4, 9]))
+    expect(text).toContain('In a unit shared by R7C7 and R7C9, 4 fits nowhere else')
+    expect(text).toContain('So 9 is removed from both.')
+    expect(explainStep(rectangle('UniqueRectangleType4', 4, [4, 9]))).toContain('So 4 is removed')
+    expect(explainStep({ ...rectangle('UniqueRectangleType4', 4, [4]), cause: [] })).toBe(
+      'Unique Rectangle Type 4.',
+    )
+  })
+
+  it('names a rectangle alone when its cause lacks a roof or a struck digit', () => {
+    const type2 = rectangle('UniqueRectangleType2', 2, [2, 4, 9])
+    expect(explainStep({ ...type2, cause: type2.cause.slice(0, 3) })).toBe(
+      'Unique Rectangle Type 2.',
+    )
+    expect(explainStep({ ...type2, eliminations: [] })).toBe('Unique Rectangle Type 2.')
+  })
+
+  it('reads a Hidden Unique Rectangle from its corner and the two link ends', () => {
+    const hidden: Step = {
+      technique: 'HiddenUniqueRectangle',
+      placements: [],
+      eliminations: [{ index: at(17), digit: 9 }],
+      cause: [
+        { index: at(79), role: 0, candidates: maskOf([6, 9]) },
+        { index: at(16), role: 0, candidates: maskOf([6]) },
+        { index: at(80), role: 0, candidates: maskOf([6]) },
+      ],
+    }
+    expect(explainStep(hidden)).toBe(
+      'Cell R9C8 holds only 6 and 9. In the row and the column of cell R2C9, 6 has only two places, and R2C8 and R9C9 are the other ends. If R2C9 were 9, both ends would be 6, and the four cells could swap 6 and 9, giving two solutions. So 9 is removed from R2C9.',
+    )
+    expect(explainStep({ ...hidden, cause: hidden.cause.slice(0, 2) })).toBe(
+      'Hidden Unique Rectangle.',
+    )
+  })
+
+  it('reads a pair that holds only the struck digit as that digit twice', () => {
+    const lone = rectangle('UniqueRectangleType4', 9, [9])
+    const cause = lone.cause.map((cell) => ({ ...cell, candidates: maskOf([9]) }))
+    expect(explainStep({ ...lone, cause })).toContain('Cells R4C7 and R4C9 hold only 9 and 9.')
+    const corner = { index: at(79), role: 0, candidates: maskOf([9]) }
+    const link = { index: at(16), role: 0, candidates: maskOf([6]) }
+    const hidden: Step = {
+      technique: 'HiddenUniqueRectangle',
+      placements: [],
+      eliminations: [{ index: at(17), digit: 9 }],
+      cause: [corner, link, { ...link, index: at(80) }],
+    }
+    expect(explainStep(hidden)).toContain('Cell R9C8 holds only 9 and 9.')
+  })
+})
+
 describe('trace text', () => {
   it('points at the placement with its digit, or without it for a hint', () => {
     expect(traceText(single)).toEqual({ where: 'R1C1 = 5', label: 'Naked Single' })

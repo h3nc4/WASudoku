@@ -71,6 +71,9 @@ impl Technique {
             | Technique::XChain
             | Technique::XyChain
             | Technique::HiddenQuad
+            | Technique::UniqueRectangleType2
+            | Technique::UniqueRectangleType4
+            | Technique::HiddenUniqueRectangle
             | Technique::AlsXz => TechniqueLevel::Master,
         }
     }
@@ -233,7 +236,7 @@ impl LogicalBoard {
 type Finder = fn(&LogicalBoard) -> Option<SolvingStep>;
 
 /// Every finder in the order the solver tries them, with the lowest level each can report.
-const FINDERS: [(Finder, TechniqueLevel); 22] = [
+const FINDERS: [(Finder, TechniqueLevel); 25] = [
     (basic::find_naked_single, TechniqueLevel::Basic),
     (basic::find_hidden_single, TechniqueLevel::Basic),
     (subsets::find_naked_pair, TechniqueLevel::Intermediate),
@@ -266,6 +269,18 @@ const FINDERS: [(Finder, TechniqueLevel); 22] = [
     (xchain::find_x_chain, TechniqueLevel::Master),
     (wings::find_xy_chain, TechniqueLevel::Master),
     (subsets::find_hidden_quad, TechniqueLevel::Master),
+    (
+        uniqueness::find_unique_rectangle_type_2,
+        TechniqueLevel::Master,
+    ),
+    (
+        uniqueness::find_unique_rectangle_type_4,
+        TechniqueLevel::Master,
+    ),
+    (
+        uniqueness::find_hidden_unique_rectangle,
+        TechniqueLevel::Master,
+    ),
     (als::find_als_xz, TechniqueLevel::Master),
 ];
 

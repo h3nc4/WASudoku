@@ -46,6 +46,9 @@ export const TECHNIQUES = [
   'NakedQuad',
   'HiddenQuad',
   'EmptyRectangle',
+  'UniqueRectangleType2',
+  'UniqueRectangleType4',
+  'HiddenUniqueRectangle',
   'Backtracking',
 ] as const
 export type Technique = (typeof TECHNIQUES)[number]

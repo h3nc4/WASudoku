@@ -113,6 +113,7 @@ PointingPair p e 44=9 c 37=[9] 38=[9]
 PointingPair p e 68=8 c 32=[8] 50=[8]
 HiddenPair p e 59=4 59=7 76=1 c 59=[3, 9] 76=[3, 9]
 TwoStringKite p e 21=1 c 80=[1] 70=[1] 75=[1] 25=[1]
+HiddenUniqueRectangle p e 66=6 c 74=[8, 6] 65=[8] 75=[8]
 AlsXz p e 44=2 49=2 c 32:3=[8] 39:1=[2, 7] 40:1=[2, 3, 7] 33:3=[8] 34:2=[3, 7, 9] 35:2=[3, 7, 9] 52:2=[2, 3, 7]
 AlsXz p e 67=1 c 39:1=[2, 7] 40:3=[3] 49:3=[3] 74:2=[6, 8] 75:2=[1, 6, 8] 76:3=[3] 78:2=[6, 9]
 NakedSingle p 67=7 e 4=7 40=7 49=7 57=7 66=7 68=7 70=7 71=7 c
@@ -157,7 +158,7 @@ NakedSingle p 46=7 e c
 NakedSingle p 51=6 e 53=6 78=6 c
 NakedSingle p 52=2 e 53=2 70=2 c
 NakedSingle p 53=4 e c
-NakedSingle p 57=6 e 56=6 66=6 75=6 c
+NakedSingle p 57=6 e 56=6 75=6 c
 NakedSingle p 56=4 e 65=4 c
 NakedSingle p 59=9 e c
 NakedSingle p 61=3 e c
@@ -1041,3 +1042,206 @@ NakedSingle p 64=2 e c
 NakedSingle p 65=8 e c
 NakedSingle p 68=3 e c
 NakedSingle p 71=7 e c
+PUZZLE ....9.6..89..4...3.4...3..513..68.2...........2.93..763..1...8.9...2..37..4.8....
+NakedSingle p 16=1 e 7=1 8=1 11=1 14=1 15=1 24=1 25=1 43=1 79=1 c
+NakedSingle p 7=4 e 8=4 43=4 c
+NakedSingle p 25=9 e 24=9 43=9 79=9 c
+NakedSingle p 43=5 e 33=5 36=5 37=5 38=5 39=5 40=5 41=5 42=5 51=5 79=5 c
+NakedSingle p 79=6 e 72=6 73=6 75=6 77=6 c
+HiddenSingle p 2=3 e 2=1 2=2 2=5 2=7 c
+HiddenSingle p 42=3 e 42=1 42=4 42=8 42=9 c
+HiddenSingle p 75=3 e 75=5 75=7 c
+HiddenSingle p 58=5 e 55=5 56=5 59=5 60=5 66=5 68=5 77=5 58=7 c
+NakedPair p e 29=9 30=4 c 33=[4, 9] 35=[4, 9]
+HiddenSingle p 38=9 e 44=9 38=6 38=7 38=8 c
+NakedPair p e 64=6 65=6 69=4 c 66=[4, 6] 68=[4, 6]
+NakedPair p e 44=4 51=4 c 33=[4, 9] 35=[4, 9]
+NakedPair p e 59=4 59=6 c 66=[4, 6] 68=[4, 6]
+NakedPair p e 5=7 14=7 41=7 c 59=[7, 9] 77=[7, 9]
+XyWing p e 65=5 c 51=[1, 8] 47=[5, 8] 69=[1, 5]
+TwoStringKite p e 20=7 c 30=[7] 40=[7] 29=[7] 22=[7]
+EmptyRectangle p e 3=5 c 0=[5] 1=[5] 11=[5] 29=[5] 30=[5]
+XChain p e 73=1 c 1:1=[1] 5:2=[1] 22:1=[1] 40:2=[1] 44:1=[1] 80:2=[1]
+PointingPair p e 69=1 c 64=[1] 65=[1]
+NakedSingle p 69=5 e 64=5 78=5 c
+XChain p e 11=7 c 15:1=[7] 24:2=[7] 22:1=[7] 40:2=[7] 30:1=[7] 29:2=[7]
+UniqueRectangleType2 p e 56=2 78=2 80=2 c 33=[4, 9] 35=[4, 9] 60=[4, 9, 2] 62=[4, 9, 2]
+HiddenSingle p 72=2 e 0=2 18=2 72=5 72=7 c
+HiddenSingle p 73=5 e 1=5 73=7 c
+HiddenSingle p 77=7 e 59=7 77=9 c
+NakedSingle p 59=9 e 60=9 62=9 c
+WWing p e 37=7 c 1=[1, 7] 40=[1, 7] 20=[1] 22=[1]
+WWing p e 1=7 c 18=[6, 7] 55=[6, 7] 36=[6] 37=[6]
+NakedSingle p 1=1 e 5=1 20=1 64=1 c
+NakedSingle p 64=8 e 37=8 65=8 c
+NakedSingle p 37=6 e 36=6 55=6 c
+NakedSingle p 55=7 e 56=7 c
+NakedSingle p 56=6 e 11=6 20=6 c
+NakedSingle p 20=2 e 11=2 21=2 24=2 c
+NakedSingle p 11=5 e 0=5 12=5 14=5 29=5 47=5 c
+NakedSingle p 0=7 e 3=7 18=7 36=7 c
+NakedSingle p 18=6 e 21=6 c
+NakedSingle p 29=7 e 30=7 c
+NakedSingle p 30=5 e 50=5 c
+NakedSingle p 36=4 e 39=4 41=4 45=4 c
+NakedSingle p 45=5 e c
+NakedSingle p 47=8 e 51=8 c
+NakedSingle p 51=1 e 44=1 50=1 78=1 c
+NakedSingle p 44=8 e 8=8 c
+NakedSingle p 8=2 e 3=2 5=2 15=2 62=2 c
+NakedSingle p 3=8 e 21=8 c
+NakedSingle p 5=5 e c
+NakedSingle p 15=7 e 12=7 24=7 c
+NakedSingle p 21=7 e 22=7 39=7 c
+NakedSingle p 22=1 e 40=1 c
+NakedSingle p 24=8 e c
+NakedSingle p 39=2 e 12=2 41=2 c
+NakedSingle p 12=6 e 14=6 66=6 c
+NakedSingle p 14=2 e c
+NakedSingle p 40=7 e c
+NakedSingle p 41=1 e c
+NakedSingle p 50=4 e 68=4 c
+NakedSingle p 62=4 e 35=4 60=4 c
+NakedSingle p 35=9 e 33=9 80=9 c
+NakedSingle p 33=4 e c
+NakedSingle p 60=2 e c
+NakedSingle p 65=1 e c
+NakedSingle p 66=4 e c
+NakedSingle p 68=6 e c
+NakedSingle p 78=9 e c
+NakedSingle p 80=1 e c
+PUZZLE 13...5.2.8...2.1....6...8.....54...7.4..1..5.5...92.....4...6....3.6...1.5.9...43
+HiddenSingle p 26=5 e 17=5 62=5 26=4 26=9 c
+HiddenSingle p 11=5 e 11=7 11=9 c
+HiddenSingle p 58=5 e 58=3 58=7 58=8 c
+HiddenSingle p 69=5 e 69=2 69=7 69=9 c
+HiddenSingle p 72=6 e 27=6 36=6 72=2 72=7 c
+HiddenSingle p 18=4 e 21=4 23=4 18=2 18=7 18=9 c
+HiddenSingle p 19=2 e 28=2 55=2 64=2 19=7 19=9 c
+HiddenSingle p 22=3 e 12=3 14=3 21=3 23=3 25=3 22=7 c
+HiddenSingle p 16=3 e 34=3 52=3 16=6 16=7 16=9 c
+NakedTriple p e 34=8 34=9 52=8 c 25=[7, 8, 9] 61=[7, 8, 9] 70=[7, 8, 9]
+NakedPair p e 44=6 53=6 c 34=[1, 6] 52=[1, 6]
+PointingPair p e 62=8 c 44=[8] 53=[8]
+ClaimingCandidate p e 32=6 48=6 c 39=[6] 41=[6]
+XWing p e 2=7 3=7 74=7 77=7 c 4=[7] 76=[7] 6=[7] 78=[7]
+NakedSingle p 2=9 e 6=9 8=9 10=9 29=9 38=9 c
+NakedSingle p 10=7 e 12=7 14=7 46=7 55=7 64=7 c
+PointingPair p e 36=7 c 54=[7] 63=[7]
+ClaimingCandidate p e 44=9 c 33=[9] 42=[9]
+TwoStringKite p e 38=2 c 78=[2] 62=[2] 74=[2] 44=[2]
+UniqueRectangleType4 p e 28=1 46=1 c 34=[1, 6] 52=[1, 6] 28=[1, 6] 46=[1, 6]
+HiddenSingle p 55=1 e 57=1 59=1 74=1 55=8 55=9 c
+HiddenSingle p 77=1 e 23=1 77=8 c
+HiddenSingle p 21=1 e 21=7 c
+XyzWing p e 68=8 c 59=[3, 7, 8] 32=[3, 8] 76=[7, 8]
+WWing p e 38=8 c 44=[2, 8] 74=[2, 8] 62=[2] 78=[2]
+NakedSingle p 38=7 e 39=7 41=7 47=7 c
+HiddenSingle p 48=7 e 57=7 66=7 48=3 48=8 c
+HiddenSingle p 51=3 e 33=3 42=3 51=4 c
+HiddenSingle p 53=4 e 8=4 17=4 53=8 c
+NakedSingle p 8=6 e 3=6 17=6 c
+NakedSingle p 17=9 e 14=9 25=9 62=9 c
+NakedSingle p 25=7 e 6=7 23=7 61=7 70=7 c
+NakedSingle p 6=4 e 3=4 c
+NakedSingle p 3=8 e 4=8 39=8 57=8 66=8 c
+NakedSingle p 4=7 e 76=7 c
+NakedSingle p 23=9 e c
+NakedSingle p 62=2 e 44=2 54=2 57=2 78=2 c
+NakedSingle p 44=8 e 41=8 c
+NakedSingle p 57=3 e 39=3 59=3 c
+NakedSingle p 39=6 e 12=6 41=6 c
+NakedSingle p 12=4 e 14=4 66=4 c
+NakedSingle p 14=6 e c
+NakedSingle p 41=3 e 32=3 36=3 c
+NakedSingle p 32=8 e 28=8 29=8 59=8 c
+NakedSingle p 59=7 e 54=7 68=7 c
+NakedSingle p 54=9 e 27=9 36=9 61=9 63=9 64=9 c
+NakedSingle p 36=2 e 27=2 29=2 42=2 63=2 c
+NakedSingle p 27=3 e c
+NakedSingle p 29=1 e 34=1 47=1 c
+NakedSingle p 34=6 e 28=6 52=6 c
+NakedSingle p 28=9 e 33=9 c
+NakedSingle p 33=2 e c
+NakedSingle p 42=9 e c
+NakedSingle p 47=8 e 46=8 74=8 c
+NakedSingle p 46=6 e c
+NakedSingle p 52=1 e c
+NakedSingle p 61=8 e 70=8 c
+NakedSingle p 63=7 e c
+NakedSingle p 64=8 e c
+NakedSingle p 66=2 e c
+NakedSingle p 68=4 e c
+NakedSingle p 70=9 e c
+NakedSingle p 74=2 e c
+NakedSingle p 76=8 e c
+NakedSingle p 78=7 e c
+PUZZLE ..78...2..4...13...21.6.....73...21.2.......8.18...63.....5.18...62...7..5...34..
+HiddenSingle p 8=1 e 8=4 8=5 8=6 8=9 c
+HiddenSingle p 13=2 e 49=2 13=7 13=9 c
+HiddenSingle p 9=8 e 18=8 63=8 72=8 9=5 9=6 9=9 c
+HiddenSingle p 24=8 e 24=5 24=7 24=9 c
+HiddenSingle p 50=2 e 50=4 50=5 50=7 50=9 c
+HiddenSingle p 76=8 e 31=8 67=8 68=8 76=1 76=7 76=9 c
+HiddenSingle p 32=8 e 32=4 32=5 32=6 32=9 c
+HiddenSingle p 64=8 e 64=3 64=9 c
+HiddenSingle p 42=7 e 39=7 40=7 41=7 53=7 42=5 42=9 c
+HiddenSingle p 49=7 e 48=7 49=4 49=9 c
+NakedTriple p e 72=9 75=6 75=9 c 74=[2, 6, 9] 79=[2, 6, 9] 80=[2, 6, 9]
+PointingPair p e 21=4 23=4 c 25=[4] 26=[4]
+PointingPair p e 62=6 c 57=[6] 59=[6]
+HiddenPair p e 39=4 39=5 39=6 39=9 40=4 40=9 c 39=[1, 3] 40=[1, 3]
+XyzWing p e 25=9 c 16=[5, 6, 9] 6=[5, 9] 79=[6, 9]
+EmptyRectangle p e 12=5 c 30=[5] 41=[5] 48=[5] 38=[5] 11=[5]
+EmptyRectangle p e 17=5 c 35=[5] 43=[5] 53=[5] 38=[5] 11=[5]
+WWing p e 41=9 67=9 c 31=[4, 9] 68=[4, 9] 4=[4] 5=[4]
+XyChain p e 5=9 23=9 57=9 c 12:1=[7, 9] 75:2=[1, 7] 67:1=[1, 4] 68:2=[4, 9]
+XyWing p e 69=9 c 5=[4, 5] 6=[5, 9] 68=[4, 9]
+NakedSingle p 69=5 e 6=5 71=5 c
+NakedSingle p 6=9 e 0=9 1=9 4=9 16=9 17=9 26=9 c
+HiddenSingle p 31=9 e 27=9 30=9 35=9 48=9 31=4 c
+NakedTriple p e 18=5 21=5 21=7 c 23=[4, 5, 7] 25=[4, 5, 7] 26=[4, 5, 7]
+PointingPair p e 41=5 c 5=[5] 23=[5]
+HiddenTriple p e 57=7 c 30=[4, 5, 6] 48=[4, 5, 6] 57=[4, 5, 6]
+XWing p e 25=5 c 11=[5] 16=[5] 38=[5] 43=[5]
+NakedSingle p 25=4 e 26=4 43=4 c
+XyWing p e 45=9 c 1=[3, 6] 18=[3, 9] 37=[6, 9]
+HiddenSingle p 53=9 e 43=9 62=9 71=9 80=9 53=4 53=5 c
+NakedSingle p 43=5 e 16=5 35=5 38=5 c
+NakedSingle p 16=6 e 17=6 79=6 c
+NakedSingle p 17=7 e 12=7 26=7 c
+NakedSingle p 12=9 e 11=9 21=9 c
+NakedSingle p 11=5 e 0=5 c
+NakedSingle p 21=3 e 4=3 18=3 39=3 c
+NakedSingle p 4=4 e 5=4 67=4 c
+NakedSingle p 5=5 e 23=5 c
+NakedSingle p 18=9 e 54=9 63=9 c
+NakedSingle p 23=7 e 59=7 c
+NakedSingle p 26=5 e c
+NakedSingle p 35=4 e 27=4 30=4 c
+NakedSingle p 39=1 e 40=1 75=1 c
+NakedSingle p 40=3 e c
+NakedSingle p 67=1 e 63=1 c
+NakedSingle p 71=3 e 62=3 63=3 c
+NakedSingle p 62=2 e 56=2 80=2 c
+NakedSingle p 63=4 e 45=4 54=4 56=4 68=4 c
+NakedSingle p 45=5 e 27=5 48=5 c
+NakedSingle p 27=6 e 0=6 30=6 37=6 c
+NakedSingle p 0=3 e 1=3 54=3 c
+NakedSingle p 1=6 e c
+NakedSingle p 30=5 e c
+NakedSingle p 37=9 e 38=9 55=9 c
+NakedSingle p 38=4 e 41=4 c
+NakedSingle p 41=6 e 59=6 c
+NakedSingle p 48=4 e 57=4 c
+NakedSingle p 54=7 e 72=7 c
+NakedSingle p 55=3 e c
+NakedSingle p 56=9 e 59=9 74=9 c
+NakedSingle p 57=6 e c
+NakedSingle p 59=4 e c
+NakedSingle p 68=9 e c
+NakedSingle p 72=1 e c
+NakedSingle p 74=2 e c
+NakedSingle p 75=7 e c
+NakedSingle p 79=9 e c
+NakedSingle p 80=6 e c

@@ -63,6 +63,9 @@ const RUST_FINDERS: Readonly<Record<string, readonly Technique[]>> = {
   find_xy_chain: ['XY-Chain'],
   find_als_xz: ['ALS-XZ'],
   find_hidden_quad: ['HiddenQuad'],
+  find_unique_rectangle_type_2: ['UniqueRectangleType2'],
+  find_unique_rectangle_type_4: ['UniqueRectangleType4'],
+  find_hidden_unique_rectangle: ['HiddenUniqueRectangle'],
 }
 
 describe('the finder order', () => {
@@ -93,6 +96,9 @@ describe('techniqueSlug', () => {
     ['ClaimingCandidate', 'box-line-reduction'],
     ['XYZ-Wing', 'xyz-wing'],
     ['UniqueRectangleType1', 'unique-rectangle-type-1'],
+    ['UniqueRectangleType2', 'unique-rectangle-type-2'],
+    ['UniqueRectangleType4', 'unique-rectangle-type-4'],
+    ['HiddenUniqueRectangle', 'hidden-unique-rectangle'],
     ['TwoStringKite', 'two-string-kite'],
     ['EmptyRectangle', 'empty-rectangle'],
   ] as const)('names %s %s', (technique, slug) => {

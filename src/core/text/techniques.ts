@@ -49,6 +49,9 @@ export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
   XChain: 'X-Chain',
   EmptyRectangle: 'Empty Rectangle',
   UniqueRectangleType1: 'Unique Rectangle Type 1',
+  UniqueRectangleType2: 'Unique Rectangle Type 2',
+  UniqueRectangleType4: 'Unique Rectangle Type 4',
+  HiddenUniqueRectangle: 'Hidden Unique Rectangle',
   Backtracking: 'Backtracking',
 }
 
@@ -134,6 +137,41 @@ const uniqueRectangle: Explainer = (step) => {
   if (!first || !struck) return null
   const digits = listAnd(first.candidates)
   return `A "deadly pattern" of ${digits} spans two boxes. To avoid a puzzle with several solutions, ${digits} must be removed from cell ${formatCell(struck.index)}, which holds extra possibilities.`
+}
+
+// The cause lists the two floor cells, then the two roof cells, and the first of them names the pair.
+const rectangleCells = (step: Step) => {
+  const [first, second, third, fourth] = causeCells(step).map(formatCell)
+  const [floor] = step.cause
+  const [struck] = step.eliminations
+  return first && second && third && fourth && floor && struck
+    ? { floor: `${first} and ${second}`, roof: `${third} and ${fourth}`, pair: floor, struck }
+    : null
+}
+
+const uniqueRectangleType2: Explainer = (step) => {
+  const found = rectangleCells(step)
+  if (!found) return null
+  const pair = listAnd(found.pair.candidates)
+  const z = String(found.struck.digit)
+  return `Cells ${found.floor} hold only ${pair}. Cells ${found.roof} hold ${pair} and ${z}. If neither of them were ${z}, the four cells could swap ${pair} and the puzzle would have two solutions. So one of them is ${z}, and ${z} is removed from any cell that sees both.`
+}
+
+const uniqueRectangleType4: Explainer = (step) => {
+  const found = rectangleCells(step)
+  if (!found) return null
+  const y = String(found.struck.digit)
+  const x = String(digitsOf(found.pair.candidates).find((digit) => String(digit) !== y) ?? y)
+  return `Cells ${found.floor} hold only ${x} and ${y}. In a unit shared by ${found.roof}, ${x} fits nowhere else, so one of the two is ${x}. If the other were ${y}, the four cells could swap ${x} and ${y} and the puzzle would have two solutions. So ${y} is removed from both.`
+}
+
+const hiddenUniqueRectangle: Explainer = (step) => {
+  const [struck] = step.eliminations
+  const [corner, row, col] = step.cause
+  if (!struck || !corner || !row || !col) return null
+  const y = String(struck.digit)
+  const x = String(digitsOf(corner.candidates).find((digit) => digit !== struck.digit) ?? y)
+  return `Cell ${formatCell(corner.index)} holds only ${x} and ${y}. In the row and the column of cell ${formatCell(struck.index)}, ${x} has only two places, and ${formatCell(row.index)} and ${formatCell(col.index)} are the other ends. If ${formatCell(struck.index)} were ${y}, both ends would be ${x}, and the four cells could swap ${x} and ${y}, giving two solutions. So ${y} is removed from ${formatCell(struck.index)}.`
 }
 
 // The pair's other digit is whichever is not struck, and the pair prints in ascending order.
@@ -268,6 +306,9 @@ export const EXPLAINERS: Readonly<Record<Technique, Explainer>> = {
   XChain: xChain,
   EmptyRectangle: emptyRectangle,
   UniqueRectangleType1: uniqueRectangle,
+  UniqueRectangleType2: uniqueRectangleType2,
+  UniqueRectangleType4: uniqueRectangleType4,
+  HiddenUniqueRectangle: hiddenUniqueRectangle,
   'W-Wing': wWing,
   'XY-Chain': xyChain,
   'ALS-XZ': alsXz,

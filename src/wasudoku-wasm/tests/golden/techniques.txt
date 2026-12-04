@@ -23,3 +23,6 @@
 22 NakedQuad
 23 HiddenQuad
 24 EmptyRectangle
+25 UniqueRectangleType2
+26 UniqueRectangleType4
+27 HiddenUniqueRectangle

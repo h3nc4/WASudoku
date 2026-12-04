@@ -45,11 +45,14 @@ pub enum Technique {
     NakedQuad,
     HiddenQuad,
     EmptyRectangle,
+    UniqueRectangleType2,
+    UniqueRectangleType4,
+    HiddenUniqueRectangle,
 }
 
 impl Technique {
     /// Every technique, in declaration order, which is the order of their wire codes.
-    pub const ALL: [Technique; 25] = [
+    pub const ALL: [Technique; 28] = [
         Self::NakedSingle,
         Self::HiddenSingle,
         Self::NakedPair,
@@ -75,6 +78,9 @@ impl Technique {
         Self::NakedQuad,
         Self::HiddenQuad,
         Self::EmptyRectangle,
+        Self::UniqueRectangleType2,
+        Self::UniqueRectangleType4,
+        Self::HiddenUniqueRectangle,
     ];
 }
 

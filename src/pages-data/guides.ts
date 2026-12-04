@@ -225,6 +225,30 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'If the fourth corner also took one of the two digits, the digits could swap around the rectangle and the puzzle would have two solutions. A proper puzzle has one, and the solver removes both digits from the fourth corner. This relies on the puzzle having a unique solution, which every puzzle WASudoku generates has.',
     ],
   },
+  UniqueRectangleType2: {
+    summary:
+      'A Unique Rectangle Type 2 has one extra digit in both roof cells of a rectangle, so one of them must be that digit, and it clears the digit from cells seeing both.',
+    paragraphs: [
+      'The rectangle is made of empty cells on two rows and two columns, spread over exactly two boxes. Two corners on one side, the floor, hold only the digits X and Y. The two corners on the other side, the roof, hold X, Y and the same extra digit Z.',
+      'If neither roof cell were Z, all four corners would be limited to X and Y, and the digits could swap around the rectangle to give a second solution. So at least one roof cell is Z, and the solver removes Z from every cell that sees both. This relies on the puzzle having a unique solution, which every puzzle WASudoku generates has.',
+    ],
+  },
+  UniqueRectangleType4: {
+    summary:
+      'A Unique Rectangle Type 4 finds a digit of the pair confined to the roof cells of a rectangle, and removes the other digit from both.',
+    paragraphs: [
+      'Two floor corners hold only X and Y, and the two roof corners hold X and Y with other digits. The roof cells share a row, column or box, and in that unit X fits in no cell but the two roof cells.',
+      'So one roof cell is X. If the other roof cell were Y, the four corners would hold X and Y in a swappable pattern and the puzzle would have two solutions. The solver removes Y from both roof cells. The same works with X and Y exchanged.',
+    ],
+  },
+  HiddenUniqueRectangle: {
+    summary:
+      'A Hidden Unique Rectangle uses strong links on one digit to show that the opposite corner of a rectangle cannot take the other digit of a pair.',
+    paragraphs: [
+      'One corner of the rectangle holds only X and Y, and the other three corners hold both digits too. In the row and the column of the corner opposite it, X has only two places, so each of those lines links that corner to one of the other two.',
+      'If the opposite corner were Y, both links would put X in the other two corners, which leaves Y for the first corner. The four corners would then form a swappable pattern and the puzzle would have two solutions. So the solver removes Y from the opposite corner.',
+    ],
+  },
   Backtracking: {
     summary:
       'When logic runs out, WASudoku finishes the board with a backtracking search and marks that point in the walkthrough.',
