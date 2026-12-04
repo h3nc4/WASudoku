@@ -31,7 +31,7 @@ import {
 import { STOPPED_CLOCK } from '../clock'
 import { readGame, readMetrics, readPool, STORAGE_KEYS, writeGame } from '../codec/storage'
 import { type CellIndex, type Digit, maskOf } from '../digits'
-import { MAX_HISTORY } from '../history'
+import { MAX_HISTORY, startHistory } from '../history'
 import { EMPTY_POOL, MAX_POOL_SIZE, type Pool } from '../pool'
 import type { Effect } from './effects'
 import type { Event } from './events'
@@ -461,13 +461,23 @@ describe('update', () => {
       expect(effects).toContainEqual({ kind: 'refill', pool: state.pool })
     })
 
-    it('reads dots in a pooled solution as gaps, which never win', () => {
-      const state = run(
-        { ...INITIAL_STATE, pool: { ...EMPTY_POOL, easy: [entry(NEAR, `.${SOLUTION.slice(1)}`)] } },
-        [{ type: 'newGame', difficulty: 'easy' }, select(0), digit(5)],
-      ).state
-      expect(state.game.mode).toBe('playing')
-      expect(play(state).mistakes).toBe(1)
+    it.each([
+      ['gaps', `.${SOLUTION.slice(1)}`],
+      ['a clashing grid', `1${SOLUTION.slice(1)}`],
+      ['a grid that drops a clue', SOLUTION.replace('5', '9')],
+    ])('drops a pooled puzzle whose solution is %s and generates instead', (_, solution) => {
+      const pool = { ...EMPTY_POOL, easy: [entry(NEAR, solution)] }
+      const { state, effects } = step(
+        { ...INITIAL_STATE, pool },
+        { type: 'newGame', difficulty: 'easy' },
+      )
+      expect(state.game.mode).toBe('selecting')
+      expect(state.pool.easy).toEqual([])
+      expect(effects).toContainEqual({
+        kind: 'solver',
+        id: 1,
+        task: { kind: 'generate', difficulty: 'easy' },
+      })
     })
 
     it('asks the generator when the pool is empty, keeping the current game until it answers', () => {
@@ -516,7 +526,9 @@ describe('update', () => {
     it('ignores a reply whose kind does not match the request', () => {
       const asked = step(INITIAL_STATE, { type: 'newGame', difficulty: 'easy' }).state
       expect(step(asked, { type: 'solved', id: 1, result: fullSolve() }).state).toBe(asked)
-      expect(step(asked, { type: 'validated', id: 1, solution: null }).state).toBe(asked)
+      expect(step(asked, { type: 'validated', id: 1, verdict: { kind: 'several' } }).state).toBe(
+        asked,
+      )
       const validating = run(entering(), [select(0), digit(5), { type: 'validate' }]).state
       const id = validating.pending?.id ?? 0
       expect(step(validating, { type: 'generated', id, puzzle: entry(PUZZLE) }).state).toBe(
@@ -573,7 +585,7 @@ describe('update', () => {
       ])
       const done = step(
         asked.state,
-        { type: 'validated', id: 1, solution: board(SOLUTION) },
+        { type: 'validated', id: 1, verdict: { kind: 'unique', solution: board(SOLUTION) } },
         T0 + 5,
       )
       expect(done.state.game.mode).toBe('playing')
@@ -591,12 +603,20 @@ describe('update', () => {
       expect(step(asked, { type: 'validate' }).state).toBe(asked)
     })
 
-    it('stays in entry on an invalid puzzle or a validator error', () => {
+    it.each([
+      ['unsolvable', 'puzzleUnsolvable'],
+      ['several', 'puzzleSeveral'],
+      ['conflict', 'puzzleConflict'],
+    ] as const)('refuses a %s puzzle with its own message and stays in entry', (kind, message) => {
       const asked = run(entering(), [select(0), digit(5), { type: 'validate' }]).state
-      const invalid = step(asked, { type: 'validated', id: 1, solution: null })
-      expect(invalid.state.game.mode).toBe('entering')
-      expect(invalid.state.pending).toBeNull()
-      expect(invalid.effects).toEqual([{ kind: 'toast', message: 'invalidPuzzle', tone: 'error' }])
+      const refused = step(asked, { type: 'validated', id: 1, verdict: { kind } })
+      expect(refused.state.game.mode).toBe('entering')
+      expect(refused.state.pending).toBeNull()
+      expect(refused.effects).toEqual([{ kind: 'toast', message, tone: 'error' }])
+    })
+
+    it('stays in entry on a validator error', () => {
+      const asked = run(entering(), [select(0), digit(5), { type: 'validate' }]).state
       const failed = step(asked, { type: 'failed', id: 1, reason: 'x' })
       expect(failed.effects).toEqual([{ kind: 'toast', message: 'validateFailed', tone: 'error' }])
     })
@@ -604,9 +624,13 @@ describe('update', () => {
     it('ignores a validation reply once entry was left', () => {
       const asked = run(entering(), [select(0), digit(5), { type: 'validate' }]).state
       const left = { ...asked, game: playing().game }
-      expect(step(left, { type: 'validated', id: 1, solution: board(SOLUTION) }).state.game).toBe(
-        left.game,
-      )
+      expect(
+        step(left, {
+          type: 'validated',
+          id: 1,
+          verdict: { kind: 'unique', solution: board(SOLUTION) },
+        }).state.game,
+      ).toBe(left.game)
     })
 
     it('freezes the grid while validating', () => {
@@ -635,7 +659,14 @@ describe('update', () => {
       expect(step(playing(), { type: 'paste', text: 'nope' }).effects).toEqual([
         { kind: 'toast', message: 'badPaste', tone: 'error' },
       ])
-      expect(step(INITIAL_STATE, { type: 'paste', text: PUZZLE }).state).toBe(INITIAL_STATE)
+      const walk = walkthrough()
+      expect(step(walk, { type: 'paste', text: PUZZLE }).state).toBe(walk)
+    })
+
+    it('offers a puzzle pasted on the selection screen', () => {
+      expect(step(INITIAL_STATE, { type: 'paste', text: PUZZLE }).state.offer).toBe(
+        PUZZLE.replaceAll('0', '.'),
+      )
     })
 
     it('cancels a validation the import replaces', () => {
@@ -656,6 +687,13 @@ describe('update', () => {
       })
       expect(state.offer).toBe(PUZZLE)
       expect(effects).toEqual([{ kind: 'replaceUrl', href: 'https://wasudoku.test/?x=1#top' }])
+    })
+
+    it('offers a link written with other blanks as the same puzzle', () => {
+      const search = `?p=${PUZZLE.replaceAll('.', '0')}`
+      expect(
+        step(INITIAL_STATE, { type: 'opened', search, href: 'https://a.test/' }).state.offer,
+      ).toBe(PUZZLE)
     })
 
     it('does nothing without a valid puzzle in the address', () => {
@@ -696,6 +734,80 @@ describe('update', () => {
       const accepted = step({ ...asked, offer: PUZZLE }, { type: 'acceptOffer' })
       expect(accepted.effects[0]).toEqual({ kind: 'cancel', id: 1 })
       expect(step(INITIAL_STATE, { type: 'acceptOffer' }).state).toBe(INITIAL_STATE)
+    })
+  })
+
+  describe('every entry path ends in validation', () => {
+    const asking = (state: State) => step(state, { type: 'acceptOffer' }).state
+    const PATHS: readonly (readonly [string, () => State])[] = [
+      [
+        'typing and Start',
+        () => run(entering(), [select(0), digit(5), { type: 'validate' }]).state,
+      ],
+      [
+        'a paste into the entry grid and Start',
+        () => run(entering(), [{ type: 'paste', text: PUZZLE }, { type: 'validate' }]).state,
+      ],
+      [
+        'a paste on the selection screen',
+        () => asking(step(INITIAL_STATE, { type: 'paste', text: PUZZLE }).state),
+      ],
+      ['a paste during play', () => asking(step(playing(), { type: 'paste', text: PUZZLE }).state)],
+      [
+        'a shared link',
+        () =>
+          asking(
+            step(INITIAL_STATE, { type: 'opened', search: `?p=${PUZZLE}`, href: 'https://a.test/' })
+              .state,
+          ),
+      ],
+      [
+        'a shared link in any blank spelling',
+        () =>
+          asking(
+            step(INITIAL_STATE, {
+              type: 'opened',
+              search: `?p=${PUZZLE.replaceAll('.', '_')}`,
+              href: 'https://a.test/',
+            }).state,
+          ),
+      ],
+    ]
+
+    it.each(PATHS)('waits on the solver after %s', (_, build) => {
+      const state = build()
+      expect(state.game.mode).toBe('entering')
+      expect(state.pending).toMatchObject({ task: 'validate' })
+    })
+
+    const REFUSED = [
+      ['unsolvable', 'puzzleUnsolvable'],
+      ['several', 'puzzleSeveral'],
+      ['conflict', 'puzzleConflict'],
+    ] as const
+
+    describe.each(PATHS)('after %s', (_, build) => {
+      it.each(REFUSED)('refuses a %s verdict and plays nothing', (kind, message) => {
+        const state = build()
+        const { state: next, effects } = step(state, {
+          type: 'validated',
+          id: state.pending?.id ?? 0,
+          verdict: { kind },
+        })
+        expect(next.game.mode).toBe('entering')
+        expect(next.pending).toBeNull()
+        expect(effects).toEqual([{ kind: 'toast', message, tone: 'error' }])
+      })
+
+      it('plays only on a unique verdict', () => {
+        const state = build()
+        const { state: next } = step(state, {
+          type: 'validated',
+          id: state.pending?.id ?? 0,
+          verdict: { kind: 'unique', solution: board(SOLUTION) },
+        })
+        expect(next.game.mode).toBe('playing')
+      })
     })
   })
 
@@ -1149,7 +1261,7 @@ describe('update', () => {
       const typing = run(entering(), [{ type: 'toggleSticky' }, select(0), digit(5), pad(3)]).state
       const started = step(
         { ...typing, pending: { id: 9, task: 'validate' } },
-        { type: 'validated', id: 9, solution: board(SOLUTION) },
+        { type: 'validated', id: 9, verdict: { kind: 'unique', solution: board(SOLUTION) } },
       ).state
       expect(started.input).toMatchObject({ sticky: true, stickyDigit: null })
     })
@@ -1227,14 +1339,36 @@ describe('update', () => {
       expect(play(state).clock).toEqual(STOPPED_CLOCK)
     })
 
-    it('resumes a typed-in puzzle as play with no solution, as the old build did', () => {
+    it('resumes a typed-in puzzle in entry, so Start still validates it', () => {
       const typed = run(entering(), [select(0), digit(5)]).state
       const state = step(INITIAL_STATE, {
         type: 'loaded',
         slices: slices(serialize(typed, STORAGE_KEYS.GAME, T0), null, null),
       }).state
-      expect(state.game.mode).toBe('playing')
-      expect(play(state).solution).toBeNull()
+      expect(state.game).toEqual({
+        mode: 'entering',
+        history: typed.game.mode === 'entering' ? typed.game.history : null,
+      })
+    })
+
+    it('resumes a play whose solution is missing or does not fit as a fresh entry of its puzzle', () => {
+      const saved = (solution: Board | null) => ({
+        history: startHistory(board(NEAR)),
+        puzzle: board(PUZZLE),
+        solution,
+        difficulty: null,
+      })
+      for (const solution of [null, board(NEAR), board(SOLUTION.replace('5', '9'))]) {
+        const { state } = step(INITIAL_STATE, {
+          type: 'loaded',
+          slices: {
+            game: { status: 'ok', value: saved(solution) },
+            metrics: { status: 'absent' },
+            pool: { status: 'absent' },
+          },
+        })
+        expect(state.game).toEqual({ mode: 'entering', history: startHistory(board(PUZZLE)) })
+      }
     })
 
     it('writes a legacy game back at once', () => {

@@ -18,13 +18,13 @@
 
 import { type Board, boardToString, EMPTY_BOARD, parseBoard, withGivens } from '../board'
 import { buildShareUrl, readSharedPuzzle, stripSharedPuzzle } from '../codec/share'
+import { parsePuzzleText } from '../codec/text'
 import { startHistory } from '../history'
-import { type Outcome, stay } from './effects'
+import { type MessageId, type Outcome, stay } from './effects'
+import type { Verdict } from './events'
 import { canValidate, isEditable } from './guards'
 import { request, settlePlay, startSession } from './session'
 import { boardOf, newPlay, playOf, type State } from './state'
-
-const WHITESPACE = /\s/g
 
 export const onEnterCustom = (state: State): Outcome =>
   startSession(state, { mode: 'entering', history: startHistory(EMPTY_BOARD) })
@@ -35,16 +35,22 @@ export function onValidate(state: State): Outcome {
   return request(state, { task: 'validate' }, { kind: 'validate', puzzle: boardToString(board) })
 }
 
-/** A typed-in puzzle with one solution starts as a custom game, its digits turned into givens. */
-export function onValidated(state: State, solution: Board | null): Outcome {
+const REFUSALS = {
+  unsolvable: 'puzzleUnsolvable',
+  several: 'puzzleSeveral',
+  conflict: 'puzzleConflict',
+} as const satisfies Record<Exclude<Verdict['kind'], 'unique'>, MessageId>
+
+/** A typed-in puzzle with one solution starts as a custom game, its digits turned into givens. Any other verdict refuses it. */
+export function onValidated(state: State, verdict: Verdict): Outcome {
   const { game } = state
   if (game.mode !== 'entering') return stay(state)
-  if (solution === null) {
-    return { state, effects: [{ kind: 'toast', message: 'invalidPuzzle', tone: 'error' }] }
+  if (verdict.kind !== 'unique') {
+    return { state, effects: [{ kind: 'toast', message: REFUSALS[verdict.kind], tone: 'error' }] }
   }
   const puzzle = withGivens(game.history.present)
   // Unlike a new puzzle from the menu, validation keeps the selection and the input mode.
-  const play = newPlay(puzzle, startHistory(puzzle), solution, null)
+  const play = newPlay(puzzle, startHistory(puzzle), verdict.solution, null)
   return {
     state: { ...state, game: settlePlay(play) },
     effects: [{ kind: 'toast', message: 'validated', tone: 'success' }],
@@ -71,14 +77,14 @@ export function onAcceptOffer(state: State): Outcome {
 
 export const onDeclineOffer = (state: State): Outcome => stay({ ...state, offer: null })
 
-/** A pasted puzzle is offered during play and replaces the board while one is typed in. */
+/** A pasted puzzle is offered on the selection screen and during play, and replaces the board while one is typed in. */
 export function onPaste(state: State, text: string): Outcome {
-  if (!isEditable(state)) return stay(state)
-  const puzzle = text.replaceAll(WHITESPACE, '')
-  const board = parseBoard(puzzle)
-  if (board === null)
+  if (!isEditable(state) && state.game.mode !== 'selecting') return stay(state)
+  const parsed = parsePuzzleText(text)
+  const board = parsed.ok ? parseBoard(parsed.puzzle) : null
+  if (!parsed.ok || board === null)
     return { state, effects: [{ kind: 'toast', message: 'badPaste', tone: 'error' }] }
-  if (state.game.mode !== 'entering') return stay({ ...state, offer: puzzle })
+  if (state.game.mode !== 'entering') return stay({ ...state, offer: parsed.puzzle })
   return startSession(state, { mode: 'entering', history: startHistory(board) }, [
     { kind: 'toast', message: 'imported', tone: 'success' },
   ])

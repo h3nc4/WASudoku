@@ -110,12 +110,13 @@ function validated(id: number, result: Wire.ValidateResult): Reply {
       return failed(id, result.error)
     case 'unique': {
       const solution = toBoard(result.solution)
-      return solution === null ? failed(id, OUT_OF_RANGE) : { type: 'validated', id, solution }
+      if (solution === null) return failed(id, OUT_OF_RANGE)
+      return { type: 'validated', id, verdict: { kind: 'unique', solution } }
     }
     case 'unsolvable':
     case 'several':
     case 'conflict':
-      return { type: 'validated', id, solution: null }
+      return { type: 'validated', id, verdict: { kind: result.kind } }
   }
 }
 

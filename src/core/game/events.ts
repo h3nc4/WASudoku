@@ -32,6 +32,11 @@ export interface LoadedSlices {
   readonly pool: Loaded<Pool>
 }
 
+/** What validation found: the one solution, or why the board is refused. */
+export type Verdict =
+  | { readonly kind: 'unique'; readonly solution: Board }
+  | { readonly kind: 'unsolvable' | 'several' | 'conflict' }
+
 /** Player intents. The update ignores one the state does not allow. */
 export type UserEvent =
   /** A digit typed on a focused cell, which then shades that digit. */
@@ -84,8 +89,8 @@ export type SystemEvent =
   | { readonly type: 'tick' }
   | { readonly type: 'flashEnded'; readonly pulse: number }
   | { readonly type: 'solved'; readonly id: number; readonly result: SolveResult }
-  /** The unique solution of a validated board, or null when it has none or several. */
-  | { readonly type: 'validated'; readonly id: number; readonly solution: Board | null }
+  /** The unique solution of a validated board, or the reason it has none. */
+  | { readonly type: 'validated'; readonly id: number; readonly verdict: Verdict }
   | { readonly type: 'generated'; readonly id: number; readonly puzzle: PuzzleData }
   | { readonly type: 'failed'; readonly id: number; readonly reason: string }
   /** A round of background generation, stored in one update. */

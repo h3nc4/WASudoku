@@ -21,6 +21,7 @@ export type IconName =
   | 'chevron-down'
   | 'chevron-left'
   | 'chevron-right'
+  | 'clipboard-paste'
   | 'eraser'
   | 'eye'
   | 'github'

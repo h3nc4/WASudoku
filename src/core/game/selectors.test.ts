@@ -387,6 +387,9 @@ describe('selectors', () => {
       expect(selectControls(hinting)).toMatchObject({ newPuzzle: true, busy: 'hint', solve: false })
     })
 
+    // The solution with 1 and 2 swapped, a full grid without clashes that is not the solution.
+    const SWAPPED = Array.from(SOLUTION, (d) => (d === '1' ? '2' : d === '2' ? '1' : d)).join('')
+
     it('names why solving is refused', () => {
       const clash = run(start(), [select(2), digit(5)])
       expect(selectControls(clash)).toMatchObject({ solve: false, solveBlock: 'conflicts' })
@@ -397,9 +400,9 @@ describe('selectors', () => {
             game: {
               status: 'ok',
               value: {
-                history: { past: [], present: board(SOLUTION), future: [] },
+                history: { past: [], present: board(SWAPPED), future: [] },
                 puzzle: board(PUZZLE),
-                solution: null,
+                solution: board(SOLUTION),
                 difficulty: null,
               },
             },
@@ -424,7 +427,7 @@ describe('selectors', () => {
         { type: 'validate' },
       ])
       const played = run(custom, [
-        { type: 'validated', id: 1, solution: board(SOLUTION) },
+        { type: 'validated', id: 1, verdict: { kind: 'unique', solution: board(SOLUTION) } },
         select(0),
         { type: 'erase', how: 'delete' },
       ])
@@ -439,7 +442,7 @@ describe('selectors', () => {
               value: {
                 history: { past: [], present: blankBoard, future: [] },
                 puzzle: blankBoard,
-                solution: null,
+                solution: board(SOLUTION),
                 difficulty: null,
               },
             },
@@ -693,7 +696,9 @@ describe('selectors', () => {
         digit(5),
         { type: 'validate' },
       ])
-      const validated = run(typed, [{ type: 'validated', id: 1, solution: board(SOLUTION) }])
+      const validated = run(typed, [
+        { type: 'validated', id: 1, verdict: { kind: 'unique', solution: board(SOLUTION) } },
+      ])
       expect(selectBoardChange(typed, validated).moment).toBeNull()
     })
 

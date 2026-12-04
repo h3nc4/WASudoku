@@ -48,6 +48,16 @@ describe('readSharedPuzzle', () => {
     expect(readSharedPuzzle(search)).toBeNull()
   })
 
+  it.each([
+    ['zeros', '1'.repeat(9) + '0'.repeat(72)],
+    ['underscores', '1'.repeat(9) + '_'.repeat(72)],
+    ['dashes', '1'.repeat(9) + '-'.repeat(72)],
+    ['percent escaped rows', `${'1'.repeat(9)}%0A${'.'.repeat(72)}`],
+    ['plus signs for spaces', `${'1'.repeat(9)}+${'.'.repeat(72)}`],
+  ])('reads %s as the puzzle with dots', (_, value) => {
+    expect(readSharedPuzzle(`?p=${value}`)).toBe(puzzle)
+  })
+
   it('reads the first puzzle, escaped or not, and only under its own name', () => {
     expect(readSharedPuzzle(`?p=${puzzle}&p=${'2'.repeat(81)}`)).toBe(puzzle)
     expect(readSharedPuzzle(`%70=%31${puzzle.slice(1)}`)).toBe(puzzle)

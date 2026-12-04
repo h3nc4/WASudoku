@@ -67,7 +67,7 @@ describe('the first visit', async () => {
     expect(doc.querySelector('main')).toHaveAttribute('inert')
     const card = doc.querySelector('section[aria-labelledby="welcome-title"]')
     expect(doc.getElementById('welcome-title')?.textContent.trim()).toBe('Welcome to WASudoku')
-    expect(card?.querySelectorAll('button')).toHaveLength(6)
+    expect(card?.querySelectorAll('button')).toHaveLength(7)
   })
 
   it('opens the dialogs natively, with names and a form that closes them', () => {
@@ -187,7 +187,7 @@ describe('the first visit', async () => {
 
   it('draws every icon from the inline sprite', () => {
     const symbols = new Set([...doc.querySelectorAll('svg.sprite symbol')].map((s) => s.id))
-    expect(symbols.size).toBe(28)
+    expect(symbols.size).toBe(29)
     const uses = [...doc.querySelectorAll('use')].map((u) => u.getAttribute('href')?.slice(1))
     expect(uses.length).toBeGreaterThan(0)
     for (const id of uses) expect(symbols.has(id ?? '')).toBe(true)

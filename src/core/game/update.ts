@@ -99,7 +99,7 @@ function onReply(state: State, event: Extract<Event, { id: unknown }>): Outcome 
       if (pending.task === 'hint') return onHintSolved(next, event.result)
       return pending.task === 'solve' ? onSolved(next, event.result) : stay(state)
     case 'validated':
-      return pending.task === 'validate' ? onValidated(next, event.solution) : stay(state)
+      return pending.task === 'validate' ? onValidated(next, event.verdict) : stay(state)
     case 'generated':
       return pending.task === 'generate'
         ? onGenerated(next, pending.difficulty, event.puzzle)

@@ -37,6 +37,7 @@ export function bindMenus(
   store: Store,
   address: Address,
   startOver: (event: GameEvent) => void,
+  paste: () => void,
 ): () => void {
   const disposer = new Disposer()
   const share = required(doc, '#share-menu', HTMLElement)
@@ -48,6 +49,7 @@ export function bindMenus(
     const action = closestTo(event, '[data-action]')?.dataset['action']
     if (action === 'copy-link') store.dispatch(shareEvent(address))
     if (action === 'copy-text') store.dispatch({ type: 'export' })
+    if (action === 'paste') paste()
   })
 
   disposer.on(fresh, 'click', (event) => {
@@ -59,6 +61,10 @@ export function bindMenus(
   const screen = required(doc, '#selection-screen', HTMLElement)
   disposer.on(screen, 'click', (event) => {
     const button = closestTo(event, 'button')
+    if (button?.dataset['action'] === 'paste') {
+      paste()
+      return
+    }
     const chosen = button === null ? null : newPuzzleEvent(button)
     if (chosen !== null) store.dispatch(chosen)
   })

@@ -23,6 +23,7 @@ import { type Runtime, startRuntime } from '../runtime/main'
 import type { Address } from '../runtime/share-link'
 import type { Store } from '../runtime/store'
 import { startFromQuery } from './boot'
+import { pasteFromClipboard } from './clipboard'
 import { bindControls } from './controls'
 import { bindDialogs } from './dialogs'
 import { all, closestTo, Disposer, required } from './dom'
@@ -76,7 +77,8 @@ export function mountApp(doc: Document, store: Store, ports: AppPorts): () => vo
   disposer.add(bindHint(doc, store))
   disposer.add(bindAnnouncer(doc, store))
   disposer.add(bindWalkthrough(doc, store))
-  disposer.add(bindMenus(doc, store, ports.address, dialogs.startOver))
+  const paste = pasteFromClipboard(doc.defaultView?.navigator.clipboard, store, toastSink(toaster))
+  disposer.add(bindMenus(doc, store, ports.address, dialogs.startOver, paste))
   disposer.add(bindThemeToggle(required(doc, '#theme-button', HTMLElement)))
   disposer.add(bindShortcuts(doc, toaster.raise))
   for (const area of KEEP_FOCUS.flatMap((selector) => all(doc, selector, HTMLElement))) {

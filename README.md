@@ -18,7 +18,7 @@ Each [release](https://github.com/h3nc4/WASudoku/releases) attaches the static b
 - **Solve with reasons.** **Solve** lists each step the engine took, with its technique and the cells behind it, and steps through the board as it stood at each one.
 - **Hints.** **Hint** shows the next step without placing it, and points at a wrong digit first.
 - **Notes and sticky numbers.** Pen, corner and centre notes, auto-fill of candidates, undo and redo, and a sticky mode that locks one digit for a run of taps.
-- **Your own puzzles.** **Create Your Own** takes a typed or pasted grid and checks it has one solution. A puzzle shares as a link.
+- **Your own puzzles.** **Create Your Own** takes a typed or pasted grid and checks it has one solution. A paste reads 81 characters or a drawn grid, with `.`, `0`, `_` or `-` for blanks and spaces, `|` and `+` between cells. **Paste Puzzle** reads the clipboard, and a link, a paste and a saved game all pass the same check. A puzzle shares as a link.
 - **Saved as you play.** The game, its timer and its mistakes stay in the browser and reopen where they were left.
 
 [How the solver works](https://wasudoku.h3nc4.com/solver/) describes the engine and each technique it uses.

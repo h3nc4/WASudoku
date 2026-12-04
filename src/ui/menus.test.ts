@@ -39,10 +39,12 @@ describe('newPuzzleEvent', () => {
 describe('bindMenus', () => {
   let dispose: () => void = () => undefined
   const startOver = vi.fn()
+  const paste = vi.fn()
 
   beforeEach(() => {
     mountPage()
     startOver.mockClear()
+    paste.mockClear()
   })
 
   afterEach(() => {
@@ -51,7 +53,7 @@ describe('bindMenus', () => {
   })
 
   function start(test = playing()) {
-    dispose = bindMenus(document, test.store, ADDRESS, startOver)
+    dispose = bindMenus(document, test.store, ADDRESS, startOver, paste)
     return test
   }
 
@@ -78,6 +80,15 @@ describe('bindMenus', () => {
     expect(startOver).toHaveBeenLastCalledWith({ type: 'enterCustom' })
     item('#new-menu [role="separator"]').click()
     expect(startOver).toHaveBeenCalledTimes(2)
+  })
+
+  it('pastes from the share menu and the selection screen without starting over', () => {
+    start()
+    item('#share-menu [data-action="paste"]').click()
+    expect(paste).toHaveBeenCalledTimes(1)
+    item('#paste-button').click()
+    expect(paste).toHaveBeenCalledTimes(2)
+    expect(startOver).not.toHaveBeenCalled()
   })
 
   it('starts a puzzle from the selection screen', () => {

@@ -18,8 +18,8 @@
 
 import type { MessageId } from '../game/effects'
 
-/** Every toast id the runtime raises: the game's, plus the two its clipboard sink adds. */
-export type ToastTextId = MessageId | 'copyFailed' | 'clipboardUnavailable'
+/** Every toast id the runtime raises: the game's, plus the three its clipboard sink adds. */
+export type ToastTextId = MessageId | 'copyFailed' | 'pasteFailed' | 'clipboardUnavailable'
 
 /** Toast text by id. A failure reads as one plain sentence, never the solver's own error. */
 export const TOASTS: Readonly<Record<ToastTextId, string>> = {
@@ -28,14 +28,17 @@ export const TOASTS: Readonly<Record<ToastTextId, string>> = {
   generated: 'New puzzle generated!',
   generateFailed: 'Failed to generate a new puzzle.',
   validated: 'Puzzle is valid and has a unique solution.',
-  invalidPuzzle: 'Puzzle is invalid or does not have a unique solution.',
+  puzzleUnsolvable: 'Puzzle has no solution, so it cannot be played.',
+  puzzleSeveral: 'Puzzle has more than one solution, so it needs more clues.',
+  puzzleConflict: 'Puzzle repeats a digit in a row, column or box.',
   validateFailed: 'The puzzle could not be checked.',
   noHint: 'No hint is available for this board.',
-  badPaste: 'Invalid board format in clipboard.',
+  badPaste: 'The text is not a puzzle of 81 cells with blanks as . 0 _ or -.',
   imported: 'Board imported from clipboard.',
   exported: 'Board exported to clipboard.',
   linkCopied: 'Puzzle link copied to clipboard.',
   copyFailed: 'Failed to copy to clipboard.',
+  pasteFailed: 'Could not read the clipboard, so press Ctrl+V on the board instead.',
   clipboardUnavailable: 'Clipboard API not available in this browser or context.',
 }
 

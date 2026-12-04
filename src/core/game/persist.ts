@@ -16,7 +16,7 @@
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { EMPTY_BOARD } from '../board'
+import { EMPTY_BOARD, isBoardEmpty } from '../board'
 import { clockFromSeconds, elapsedSeconds } from '../clock'
 import {
   type Loaded,
@@ -29,7 +29,9 @@ import {
   writeMetrics,
   writePool,
 } from '../codec/storage'
+import { startHistory } from '../history'
 import { EMPTY_POOL, type Pool } from '../pool'
+import { isSolutionFor } from '../rules'
 import type { Effect, Outcome } from './effects'
 import type { LoadedSlices } from './events'
 import { settlePlay } from './session'
@@ -97,8 +99,12 @@ const corruptKey = (
 ): Effect[] =>
   loaded.status === 'corrupt' ? [{ kind: 'corrupt', key, reason: loaded.reason }] : []
 
-/** A saved game always resumes in play, a typed-in puzzle included, as the build it replaces does. */
+/** A saved game resumes in play only with a solution that fits its puzzle. Any other is typed in again and validated on Start. */
 function resumed(saved: SavedGame, metrics: Metrics): Game {
+  if (saved.solution === null || !isSolutionFor(saved.puzzle, saved.solution)) {
+    const history = isBoardEmpty(saved.puzzle) ? saved.history : startHistory(saved.puzzle)
+    return { mode: 'entering', history }
+  }
   const play = newPlay(saved.puzzle, saved.history, saved.solution, saved.difficulty)
   return settlePlay({ ...play, clock: clockFromSeconds(metrics.timer), mistakes: metrics.mistakes })
 }

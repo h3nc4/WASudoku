@@ -151,18 +151,22 @@ describe('toReply', () => {
       kind: 'validate',
       decoded: decoded({ kind: 'unique', solution: cellsOf(SOLUTION) }),
     })
-    expect(reply).toEqual({ type: 'validated', id: 4, solution: parseBoard(SOLUTION) })
+    expect(reply).toEqual({
+      type: 'validated',
+      id: 4,
+      verdict: { kind: 'unique', solution: parseBoard(SOLUTION) },
+    })
   })
 
   it.each([
     { kind: 'unsolvable' },
     { kind: 'several' },
     { kind: 'conflict', cells: [0, 1] },
-  ] as const)('refuses a $kind board with a null solution', (result) => {
+  ] as const)('refuses a $kind board with its reason', (result) => {
     expect(toReply(5, { kind: 'validate', decoded: decoded(result) })).toEqual({
       type: 'validated',
       id: 5,
-      solution: null,
+      verdict: { kind: result.kind },
     })
   })
 

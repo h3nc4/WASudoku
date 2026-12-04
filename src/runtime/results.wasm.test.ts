@@ -146,13 +146,14 @@ describe('wire results mapped onto core steps, against the real wasm', () => {
     expect(await reply({ kind: 'solve', puzzle })).toEqual({ type: 'failed', id: 1, reason })
   })
 
-  it('validates what the wire validates, and refuses the rest with a null solution', async () => {
+  it('validates what the wire validates, and refuses the rest', async () => {
     for (const puzzle of [...SOLVABLE, NORVIG, CONFLICTING]) {
       const mapped = await reply({ kind: 'validate', puzzle })
       if (mapped.type !== 'validated') throw new Error(mapped.type)
       const wired = decodeValidate(wire.validate(cellsOf(puzzle)))
       const unique = wired.ok && wired.result.kind === 'unique' ? wired.result.solution : null
-      expect(mapped.solution === null ? null : boardToString(mapped.solution)).toBe(
+      const solution = mapped.verdict.kind === 'unique' ? mapped.verdict.solution : null
+      expect(solution === null ? null : boardToString(solution)).toBe(
         unique === null ? null : unique.join(''),
       )
     }

@@ -156,7 +156,9 @@ describe('solver', () => {
     expect(solver.calls[0]?.options?.signal).toBeInstanceOf(AbortSignal)
     expect(solver.calls[0]?.options?.lane).toBeUndefined()
     await settle()
-    expect(events).toEqual([{ type: 'validated', id: 4, solution: parseBoard(SOLUTION) }])
+    expect(events).toEqual([
+      { type: 'validated', id: 4, verdict: { kind: 'unique', solution: parseBoard(SOLUTION) } },
+    ])
   })
 
   it('seeds a generate from the seed port', () => {
