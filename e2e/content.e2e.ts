@@ -23,7 +23,7 @@ import { THEME_KEY } from '../src/ui/theme'
 import { serveSite, type StaticSite } from './server'
 
 const BUILD = 'dist'
-const PAGES = 21
+const PAGES = 35
 const NARROW = { width: 320, height: 640 }
 const WIDE = { width: 1280, height: 900 }
 // The default axe run leaves target-size off, WCAG 2.2 AA 2.5.8 needs it on.
