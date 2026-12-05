@@ -18,7 +18,8 @@
 
 use super::{LogicalBoard, are_peers, common_peer_eliminations, mask_to_vec};
 use crate::geometry::{CELLS, PEERS, UNITS};
-use crate::types::{CauseCell, SolvingStep, Technique};
+use crate::types::{CauseCell, Elimination, SolvingStep, Technique};
+use std::collections::HashSet;
 
 // --- XY-Wing ---
 
@@ -109,14 +110,17 @@ fn check_xy_wing_pincers(
                     cause: vec![
                         CauseCell {
                             index: pivot_idx,
+                            role: 0,
                             candidates: vec![a, b],
                         },
                         CauseCell {
                             index: p1_idx,
+                            role: 0,
                             candidates: mask_to_vec(board.candidates[p1_idx]),
                         },
                         CauseCell {
                             index: p2_idx,
+                            role: 0,
                             candidates: mask_to_vec(board.candidates[p2_idx]),
                         },
                     ],
@@ -206,14 +210,17 @@ fn check_xyz_wing_pincers(
             cause: vec![
                 CauseCell {
                     index: pivot,
+                    role: 0,
                     candidates: mask_to_vec(pivot_mask),
                 },
                 CauseCell {
                     index: p1,
+                    role: 0,
                     candidates: mask_to_vec(m1),
                 },
                 CauseCell {
                     index: p2,
+                    role: 0,
                     candidates: mask_to_vec(m2),
                 },
             ],
@@ -311,19 +318,23 @@ fn check_w_wing_link(
                         cause: vec![
                             CauseCell {
                                 index: idx1,
+                                role: 0,
                                 candidates: vec![link_val, elim_val],
                             },
                             CauseCell {
                                 index: idx2,
+                                role: 0,
                                 candidates: vec![link_val, elim_val],
                             },
                             // Optionally include the strong link cells in cause for highlighting
                             CauseCell {
                                 index: p1,
+                                role: 0,
                                 candidates: vec![link_val],
                             },
                             CauseCell {
                                 index: p2,
+                                role: 0,
                                 candidates: vec![link_val],
                             },
                         ],
@@ -333,4 +344,112 @@ fn check_w_wing_link(
         }
     }
     None
+}
+
+// XY-Chain
+
+/// The fewest cells in a chain, since three are an XY-Wing.
+const XY_CHAIN_MIN: usize = 4;
+/// The most cells in a chain, since a longer one never came up on generated Expert or Extreme puzzles.
+const XY_CHAIN_MAX: usize = 10;
+
+/// Bivalue cells chained by peers, where `z` sits in both end cells and cells seeing both ends lose `z`.
+/// Cause cells follow chain order, role 1 on even positions and role 2 on odd ones.
+pub fn find_xy_chain(board: &LogicalBoard) -> Option<SolvingStep> {
+    let bivalue_cells = get_bivalue_cells(board);
+    if bivalue_cells.len() < XY_CHAIN_MIN {
+        return None;
+    }
+
+    let mut search = XyChainSearch {
+        board,
+        path: Vec::with_capacity(XY_CHAIN_MAX),
+        visited: 0,
+        best: None,
+        barren: HashSet::new(),
+    };
+    for &(start, mask) in &bivalue_cells {
+        for z in mask_to_vec(mask) {
+            search.path.push(start);
+            search.visited = 1 << start;
+            search.extend(z, mask & !(1 << (z - 1)));
+            search.path.pop();
+        }
+    }
+
+    let (path, eliminations) = search.best?;
+    Some(SolvingStep {
+        technique: Technique::XyChain,
+        placements: vec![],
+        eliminations,
+        cause: path
+            .iter()
+            .enumerate()
+            .map(|(position, &index)| CauseCell {
+                index,
+                role: 1 + (position % 2) as u8,
+                candidates: mask_to_vec(board.candidates[index]),
+            })
+            .collect(),
+    })
+}
+
+/// The shortest chain found so far, searched depth first from every bivalue cell.
+struct XyChainSearch<'a> {
+    board: &'a LogicalBoard,
+    path: Vec<usize>,
+    visited: u128,
+    best: Option<(Vec<usize>, Vec<Elimination>)>,
+    /// End pairs and digits already known to strike nothing.
+    barren: HashSet<(usize, usize, u8)>,
+}
+
+impl XyChainSearch<'_> {
+    /// Grows the path from its last cell, which leaves through the digit in `exit`.
+    fn extend(&mut self, z: u8, exit: u16) {
+        let tail = self.path[self.path.len() - 1];
+        let limit = self
+            .best
+            .as_ref()
+            .map_or(XY_CHAIN_MAX, |(chain, _)| chain.len() - 1);
+        if self.path.len() >= limit {
+            return;
+        }
+        for &peer in &PEERS[tail] {
+            let next = usize::from(peer);
+            let mask = self.board.candidates[next];
+            if self.board.cells[next] != 0
+                || mask.count_ones() != 2
+                || mask & exit == 0
+                || self.visited & (1 << next) != 0
+            {
+                continue;
+            }
+            let leaves = mask & !exit;
+            self.path.push(next);
+            self.visited |= 1 << next;
+            if leaves == 1 << (z - 1) {
+                self.close(z);
+            }
+            self.extend(z, leaves);
+            self.visited &= !(1 << next);
+            self.path.pop();
+        }
+    }
+
+    /// Keeps the path as the best chain when it is long enough and its ends strike something.
+    fn close(&mut self, z: u8) {
+        let first = self.path[0];
+        let last = self.path[self.path.len() - 1];
+        let key = (first.min(last), first.max(last), z);
+        if self.path.len() < XY_CHAIN_MIN || self.barren.contains(&key) {
+            return;
+        }
+        let eliminations = common_peer_eliminations(self.board, &[first, last], z);
+        if eliminations.is_empty() {
+            self.barren.insert(key);
+        } else {
+            self.best = Some((self.path.clone(), eliminations));
+        }
+    }
 }

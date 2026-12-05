@@ -61,10 +61,10 @@ function mask(candidates: readonly number[]): number | null {
   return digits.every((digit): digit is Digit => digit !== null) ? maskOf(digits) : null
 }
 
-function causeCell({ index, candidates }: Wire.Cause): CauseCell | null {
+function causeCell({ index, role, candidates }: Wire.Cause): CauseCell | null {
   const cell = toCellIndex(index)
   const digits = mask(candidates)
-  return cell === null || digits === null ? null : { index: cell, candidates: digits }
+  return cell === null || digits === null ? null : { index: cell, role, candidates: digits }
 }
 
 const all = <T>(items: readonly (T | null)[]): readonly T[] | null =>

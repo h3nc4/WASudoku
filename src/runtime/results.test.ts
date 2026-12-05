@@ -41,7 +41,7 @@ const W_WING_STEP: Wire.Step = {
   technique: 'W-Wing',
   placements: [],
   eliminations: [{ index: 10, value: 4 }],
-  cause: [{ index: 0, candidates: [9, 4] }],
+  cause: [{ index: 0, role: 0, candidates: [9, 4] }],
 }
 
 const solved = (steps: readonly Wire.Step[] = [], solution = cellsOf(SOLUTION)) =>
@@ -64,15 +64,21 @@ describe('toStep', () => {
       technique: 'W-Wing',
       placements: [],
       eliminations: [{ index: 10, digit: 4 }],
-      cause: [{ index: 0, candidates: (1 << 8) | (1 << 3) }],
+      cause: [{ index: 0, role: 0, candidates: (1 << 8) | (1 << 3) }],
     })
   })
 
   it.each([
     ['a placement off the board', { ...W_WING_STEP, placements: [{ index: 81, value: 1 }] }],
     ['an elimination of no digit', { ...W_WING_STEP, eliminations: [{ index: 0, value: 0 }] }],
-    ['a cause cell off the board', { ...W_WING_STEP, cause: [{ index: -1, candidates: [1] }] }],
-    ['a cause candidate past 9', { ...W_WING_STEP, cause: [{ index: 0, candidates: [10] }] }],
+    [
+      'a cause cell off the board',
+      { ...W_WING_STEP, cause: [{ index: -1, role: 0, candidates: [1] }] },
+    ],
+    [
+      'a cause candidate past 9',
+      { ...W_WING_STEP, cause: [{ index: 0, role: 0, candidates: [10] }] },
+    ],
     ['an unknown technique', { ...W_WING_STEP, technique: 'Guess' as Wire.Technique }],
   ])('refuses %s', (_, step) => {
     expect(toStep(step)).toBeNull()

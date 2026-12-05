@@ -36,6 +36,20 @@ export type Technique =
   | 'TwoStringKite'
   | 'UniqueRectangleType1'
   | 'W-Wing'
+  | 'SimpleColouring'
+  | 'XChain'
+  | 'XY-Chain'
+  | 'ALS-XZ'
+  | 'NakedQuad'
+  | 'HiddenQuad'
+  | 'EmptyRectangle'
+  | 'UniqueRectangleType2'
+  | 'UniqueRectangleType4'
+  | 'HiddenUniqueRectangle'
+  | 'FinnedXWing'
+  | 'SashimiXWing'
+  | 'FinnedSwordfish'
+  | 'SashimiSwordfish'
 
 /** Every technique, at the index of its wire code, as `tests/golden/techniques.txt` pins it from Rust. */
 export const TECHNIQUES: readonly Technique[] = [
@@ -57,6 +71,20 @@ export const TECHNIQUES: readonly Technique[] = [
   'TwoStringKite',
   'UniqueRectangleType1',
   'W-Wing',
+  'SimpleColouring',
+  'XChain',
+  'XY-Chain',
+  'ALS-XZ',
+  'NakedQuad',
+  'HiddenQuad',
+  'EmptyRectangle',
+  'UniqueRectangleType2',
+  'UniqueRectangleType4',
+  'HiddenUniqueRectangle',
+  'FinnedXWing',
+  'SashimiXWing',
+  'FinnedSwordfish',
+  'SashimiSwordfish',
 ]
 
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert' | 'extreme'
@@ -87,6 +115,8 @@ export interface CellDigit {
 /** A cell behind a deduction, with its candidates in the order the solver gave them. */
 export interface Cause {
   readonly index: number
+  /** The part the cell plays, 0 for a plain cause, as `CauseCell::role` in Rust documents. */
+  readonly role: number
   readonly candidates: readonly number[]
 }
 

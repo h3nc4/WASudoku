@@ -154,6 +154,20 @@ fn technique_id(technique: Technique) -> &'static str {
         Technique::TwoStringKite => "TwoStringKite",
         Technique::UniqueRectangleType1 => "UniqueRectangleType1",
         Technique::WWing => "W-Wing",
+        Technique::SimpleColouring => "SimpleColouring",
+        Technique::XChain => "XChain",
+        Technique::XyChain => "XY-Chain",
+        Technique::AlsXz => "ALS-XZ",
+        Technique::NakedQuad => "NakedQuad",
+        Technique::HiddenQuad => "HiddenQuad",
+        Technique::EmptyRectangle => "EmptyRectangle",
+        Technique::UniqueRectangleType2 => "UniqueRectangleType2",
+        Technique::UniqueRectangleType4 => "UniqueRectangleType4",
+        Technique::HiddenUniqueRectangle => "HiddenUniqueRectangle",
+        Technique::FinnedXWing => "FinnedXWing",
+        Technique::SashimiXWing => "SashimiXWing",
+        Technique::FinnedSwordfish => "FinnedSwordfish",
+        Technique::SashimiSwordfish => "SashimiSwordfish",
     }
 }
 
@@ -192,13 +206,14 @@ fn step() -> SolvingStep {
         eliminations: vec![Elimination { index: 3, value: 4 }],
         cause: vec![CauseCell {
             index: 7,
+            role: 2,
             candidates: vec![9, 4],
         }],
     }
 }
 
 #[test]
-fn test_a_step_keeps_the_order_of_its_cause_candidates() {
+fn test_a_step_keeps_the_role_and_order_of_its_cause_candidates() {
     let bytes = wire::hint(&Ok(Hint::Step(step())));
     let technique = Technique::WWing as u8;
     assert_eq!(
@@ -215,6 +230,7 @@ fn test_a_step_keeps_the_order_of_its_cause_candidates() {
             4,
             1,
             7,
+            2,
             2,
             9,
             4
@@ -301,7 +317,7 @@ fn test_a_list_never_outgrows_its_count_byte() {
     let bytes = wire::hint(&Ok(Hint::Step(long)));
     let eliminations = 2 + 1 + 1 + 2;
     assert_eq!(bytes[eliminations], u8::MAX);
-    assert_eq!(bytes.len(), 2 + 1 + 3 + 1 + 2 * 255 + 1 + 4);
+    assert_eq!(bytes.len(), 2 + 1 + 3 + 1 + 2 * 255 + 1 + 5);
 }
 
 #[test]

@@ -24,7 +24,7 @@ use crate::board::Board;
 use crate::types::SolvingStep;
 
 /// The layout version, the first byte of every result.
-pub const VERSION: u8 = 1;
+pub const VERSION: u8 = 2;
 
 /// The kind of result, which sets the body after it. A board in a body is its 81 cell bytes.
 #[repr(u8)]
@@ -82,7 +82,7 @@ impl Writer {
     }
 
     /// The technique code, then lists of placements, eliminations and causes.
-    /// A cause is a cell and its candidates, in the order the finder emitted them.
+    /// A cause is a cell, its role and its candidates, in the order the finder emitted them.
     fn step(&mut self, step: &SolvingStep) {
         self.byte(step.technique as u8);
         self.list(&step.placements, |w, p| {
@@ -95,6 +95,7 @@ impl Writer {
         });
         self.list(&step.cause, |w, c| {
             w.cell(c.index);
+            w.byte(c.role);
             w.list(&c.candidates, |w, &d| w.byte(d));
         });
     }

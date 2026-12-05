@@ -16,3 +16,17 @@
 15 TwoStringKite
 16 UniqueRectangleType1
 17 W-Wing
+18 SimpleColouring
+19 XChain
+20 XY-Chain
+21 ALS-XZ
+22 NakedQuad
+23 HiddenQuad
+24 EmptyRectangle
+25 UniqueRectangleType2
+26 UniqueRectangleType4
+27 HiddenUniqueRectangle
+28 FinnedXWing
+29 SashimiXWing
+30 FinnedSwordfish
+31 SashimiSwordfish

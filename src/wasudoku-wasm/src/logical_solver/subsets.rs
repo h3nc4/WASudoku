@@ -30,6 +30,10 @@ pub fn find_naked_triple(board: &LogicalBoard) -> Option<SolvingStep> {
     find_naked_subset(board, 3, Technique::NakedTriple)
 }
 
+pub fn find_naked_quad(board: &LogicalBoard) -> Option<SolvingStep> {
+    find_naked_subset(board, 4, Technique::NakedQuad)
+}
+
 /// Finds `size` cells in one unit whose candidates together span exactly `size` digits.
 pub fn find_naked_subset(
     board: &LogicalBoard,
@@ -103,6 +107,7 @@ fn construct_naked_subset_step(
             .iter()
             .map(|&i| CauseCell {
                 index: i,
+                role: 0,
                 candidates: cands.clone(),
             })
             .collect(),
@@ -117,6 +122,10 @@ pub fn find_hidden_pair(board: &LogicalBoard) -> Option<SolvingStep> {
 
 pub fn find_hidden_triple(board: &LogicalBoard) -> Option<SolvingStep> {
     find_hidden_subset(board, 3, Technique::HiddenTriple)
+}
+
+pub fn find_hidden_quad(board: &LogicalBoard) -> Option<SolvingStep> {
+    find_hidden_subset(board, 4, Technique::HiddenQuad)
 }
 
 /// Finds `size` digits in one unit that together appear in exactly `size` cells.
@@ -222,6 +231,7 @@ fn construct_hidden_subset_step(
             .iter()
             .map(|&idx| CauseCell {
                 index: idx,
+                role: 0,
                 candidates: subset_nums.to_vec(),
             })
             .collect(),

@@ -50,12 +50,23 @@ const RUST_FINDERS: Readonly<Record<string, readonly Technique[]>> = {
   find_hidden_triple: ['HiddenTriple'],
   find_claiming_candidates: ['ClaimingCandidate'],
   find_fish_techniques: ['X-Wing', 'Swordfish', 'Jellyfish'],
+  find_naked_quad: ['NakedQuad'],
   find_xy_wing: ['XY-Wing'],
   find_xyz_wing: ['XYZ-Wing'],
   find_skyscraper: ['Skyscraper'],
   find_two_string_kite: ['TwoStringKite'],
+  find_simple_colouring: ['SimpleColouring'],
+  find_empty_rectangle: ['EmptyRectangle'],
+  find_finned_fish: ['FinnedXWing', 'SashimiXWing', 'FinnedSwordfish', 'SashimiSwordfish'],
   find_unique_rectangle_type_1: ['UniqueRectangleType1'],
   find_w_wing: ['W-Wing'],
+  find_x_chain: ['XChain'],
+  find_xy_chain: ['XY-Chain'],
+  find_als_xz: ['ALS-XZ'],
+  find_hidden_quad: ['HiddenQuad'],
+  find_unique_rectangle_type_2: ['UniqueRectangleType2'],
+  find_unique_rectangle_type_4: ['UniqueRectangleType4'],
+  find_hidden_unique_rectangle: ['HiddenUniqueRectangle'],
 }
 
 describe('the finder order', () => {
@@ -74,9 +85,13 @@ describe('the finder order', () => {
     expect(PAGE_ORDER.at(-1)).toBe('Backtracking')
   })
 
-  it('grades Jellyfish above its finder, and backtracking at no level', () => {
+  it('grades the larger fish above their finders, and backtracking at no level', () => {
     expect(levelOf('Swordfish')).toBe('Advanced')
     expect(levelOf('Jellyfish')).toBe('Master')
+    expect(levelOf('FinnedXWing')).toBe('Advanced')
+    expect(levelOf('SashimiXWing')).toBe('Master')
+    expect(levelOf('FinnedSwordfish')).toBe('Master')
+    expect(levelOf('SashimiSwordfish')).toBe('Master')
     expect(levelOf('Backtracking')).toBeNull()
   })
 })
@@ -86,7 +101,11 @@ describe('techniqueSlug', () => {
     ['ClaimingCandidate', 'box-line-reduction'],
     ['XYZ-Wing', 'xyz-wing'],
     ['UniqueRectangleType1', 'unique-rectangle-type-1'],
+    ['UniqueRectangleType2', 'unique-rectangle-type-2'],
+    ['UniqueRectangleType4', 'unique-rectangle-type-4'],
+    ['HiddenUniqueRectangle', 'hidden-unique-rectangle'],
     ['TwoStringKite', 'two-string-kite'],
+    ['EmptyRectangle', 'empty-rectangle'],
   ] as const)('names %s %s', (technique, slug) => {
     expect(techniqueSlug(technique)).toBe(slug)
   })
@@ -118,7 +137,7 @@ describe('techniquePaths', () => {
       label: 'Hidden Single',
     })
     expect(last?.props.page.next).toBeNull()
-    expect(last?.props.page.previous?.label).toBe('W-Wing')
+    expect(last?.props.page.previous?.label).toBe('ALS-XZ')
   })
 
   it('draws a real example of each technique, from a puzzle with one solution', () => {

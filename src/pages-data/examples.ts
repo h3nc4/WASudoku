@@ -58,10 +58,11 @@ function struckMasks(eliminations: readonly CellDigit[]): Map<CellIndex, number>
 /** Givens in ink, earlier placements in the solver's voice, and candidates as corner notes. */
 function cellViews(board: Board, candidates: readonly number[], step: Step | null): CellView[] {
   const placed = new Map(step?.placements.map(({ index, digit }) => [index, digit]))
-  const cause = new Set(step?.cause.map(({ index }) => index))
+  const cause = new Map(step?.cause.map(({ index, role }) => [index, role]))
   const struck = struckMasks(step?.eliminations ?? [])
   return CELLS.map((index): CellView => {
-    const marks = cause.has(index) ? { cause: true } : {}
+    const role = cause.get(index)
+    const marks = role === undefined ? {} : { cause: true, ...(role > 0 ? { role } : {}) }
     const placedDigit = placed.get(index)
     if (placedDigit !== undefined) return { value: placedDigit, placed: true, ...marks }
     const digit = valueAt(board, index)

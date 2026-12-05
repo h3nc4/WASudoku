@@ -34,7 +34,7 @@ import {
 } from './wire.types'
 
 /** The layout version, the first byte of every result. */
-export const WIRE_VERSION = 1
+export const WIRE_VERSION = 2
 /** The cells of a board, and the bytes it takes. */
 export const BOARD_LENGTH = 81
 
@@ -53,6 +53,8 @@ export const TAG = {
 
 const LAST_CELL = BOARD_LENGTH - 1
 const MAX_DIGIT = 9
+/** The roles a cause cell can play, as `CauseCell::role` documents them. */
+const MAX_ROLE = 3
 /** The longest list one count byte describes. */
 const MAX_LIST = 0xff
 /** The most steps the `u16` count describes. */
@@ -92,6 +94,7 @@ class Reader {
 
   cell = (): number => this.within(0, LAST_CELL)
   digit = (): number => this.within(1, MAX_DIGIT)
+  role = (): number => this.within(0, MAX_ROLE)
 
   /** A board, whose cells may be empty only when `empty` allows it. */
   board(empty: boolean): Cells {
@@ -129,7 +132,11 @@ class Reader {
     technique: this.of(TECHNIQUES, this.byte(), 'NakedSingle'),
     placements: this.list(this.cellDigit),
     eliminations: this.list(this.cellDigit),
-    cause: this.list(() => ({ index: this.cell(), candidates: this.list(this.digit) })),
+    cause: this.list(() => ({
+      index: this.cell(),
+      role: this.role(),
+      candidates: this.list(this.digit),
+    })),
   })
 
   end(): void {
@@ -230,8 +237,10 @@ class Writer {
   step(step: Step): this {
     this.byte(TECHNIQUES.indexOf(step.technique))
     this.cellDigits(step.placements).cellDigits(step.eliminations)
-    return this.list(step.cause, ({ index, candidates }) => {
-      this.byte(index).list(candidates, (d) => this.byte(d))
+    return this.list(step.cause, ({ index, role, candidates }) => {
+      this.byte(index)
+        .byte(role)
+        .list(candidates, (d) => this.byte(d))
     })
   }
 

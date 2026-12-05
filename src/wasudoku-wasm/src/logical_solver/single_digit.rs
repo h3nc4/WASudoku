@@ -18,7 +18,7 @@
 
 use super::{LogicalBoard, common_peer_eliminations, mask_to_vec};
 use crate::geometry::{SIZE, box_of, cell};
-use crate::types::{CauseCell, SolvingStep, Technique};
+use crate::types::{CauseCell, Elimination, SolvingStep, Technique};
 
 // --- Skyscraper ---
 
@@ -130,18 +130,22 @@ fn check_skyscraper_pair(
             cause: vec![
                 CauseCell {
                     index: roof_cell_1,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: roof_cell_2,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: base_cell_1,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: base_cell_2,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
             ],
@@ -277,22 +281,133 @@ fn construct_kite_step(
             cause: vec![
                 CauseCell {
                     index: rc,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: cc,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: other_rc,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
                 CauseCell {
                     index: other_cc,
+                    role: 0,
                     candidates: vec![num as u8],
                 },
             ],
         });
     }
     None
+}
+
+// --- Empty Rectangle ---
+
+/// The cell at `(a, b)` in the orientation being read, which is flipped for the row variant.
+fn oriented(transposed: bool, a: usize, b: usize) -> usize {
+    if transposed { cell(b, a) } else { cell(a, b) }
+}
+
+pub fn find_empty_rectangle(board: &LogicalBoard) -> Option<SolvingStep> {
+    let (row_masks, col_masks) = board.get_all_fish_masks();
+
+    for num in 1..=SIZE {
+        // The row variant is the column one with every row and column swapped
+        for (transposed, links) in [(false, &col_masks[num]), (true, &row_masks[num])] {
+            for box_index in 0..SIZE {
+                if let Some(step) = check_empty_rectangle_box(
+                    board,
+                    num,
+                    transposed,
+                    links,
+                    (box_index / 3, box_index % 3),
+                ) {
+                    return Some(step);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn check_empty_rectangle_box(
+    board: &LogicalBoard,
+    num: usize,
+    transposed: bool,
+    links: &[u16; SIZE],
+    (box_a, box_b): (usize, usize),
+) -> Option<SolvingStep> {
+    let bit = 1u16 << (num - 1);
+    let members: Vec<(usize, usize)> = (0..SIZE)
+        .map(|i| (box_a * 3 + i / 3, box_b * 3 + i % 3))
+        .filter(|&(a, b)| board.candidates[oriented(transposed, a, b)] & bit != 0)
+        .collect();
+
+    // On a single line the digit is Pointing, so a rectangle spans two lines both ways
+    let (lines, offsets) = members.iter().fold((0u16, 0u16), |(l, o), &(a, b)| {
+        (l | 1 << (a % 3), o | 1 << (b % 3))
+    });
+    if lines.count_ones() < 2 || offsets.count_ones() < 2 {
+        return None;
+    }
+
+    (0..SIZE).find_map(|cross| {
+        let (r, c) = (box_a * 3 + cross / 3, box_b * 3 + cross % 3);
+        if !members.iter().all(|&(a, b)| a == r || b == c) {
+            return None;
+        }
+        let ctx = (num, transposed, (r, c));
+        (0..SIZE)
+            .filter(|&k| k / 3 != c / 3 && links[k].count_ones() == 2)
+            .find_map(|k| empty_rectangle_link(board, ctx, k, links[k], &members))
+    })
+}
+
+/// Reads the pair on line `k` against the cross at `(r, c)`, striking the digit where `(far, c)` sees it.
+fn empty_rectangle_link(
+    board: &LogicalBoard,
+    (num, transposed, (r, c)): (usize, bool, (usize, usize)),
+    k: usize,
+    mask: u16,
+    members: &[(usize, usize)],
+) -> Option<SolvingStep> {
+    let first = mask.trailing_zeros() as usize;
+    let second = (mask & (mask - 1)).trailing_zeros() as usize;
+    let (near, far) = if first == r {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    let target = oriented(transposed, far, c);
+    if near != r || far / 3 == r / 3 || board.candidates[target] & (1 << (num - 1)) == 0 {
+        return None;
+    }
+
+    let digit = vec![num as u8];
+    let mut cause: Vec<CauseCell> = members
+        .iter()
+        .map(|&(a, b)| CauseCell {
+            index: oriented(transposed, a, b),
+            role: 0,
+            candidates: digit.clone(),
+        })
+        .collect();
+    cause.extend([near, far].map(|a| CauseCell {
+        index: oriented(transposed, a, k),
+        role: 0,
+        candidates: digit.clone(),
+    }));
+    Some(SolvingStep {
+        technique: Technique::EmptyRectangle,
+        placements: vec![],
+        eliminations: vec![Elimination {
+            index: target,
+            value: num as u8,
+        }],
+        cause,
+    })
 }

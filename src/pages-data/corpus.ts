@@ -40,13 +40,15 @@ const RUST_NAMES: Readonly<Record<string, Technique>> = {
   XyWing: 'XY-Wing',
   XyzWing: 'XYZ-Wing',
   WWing: 'W-Wing',
+  XyChain: 'XY-Chain',
+  AlsXz: 'ALS-XZ',
 }
 
 const PUZZLE_LINE = /^PUZZLE (\S{81})$/
 const STEP_LINE = /^(\S+) p(.*) e(.*) c(.*)$/
 // A match starts only at the first digit of a run, so a failed attempt never rescans it.
 const CELL_DIGIT = /(?<!\d)(\d+)=(\d+)/g
-const CAUSE_CELL = /(?<!\d)(\d+)=\[([\d, ]*)\]/g
+const CAUSE_CELL = /(?<!\d)(\d+)(?::(\d))?=\[([\d, ]*)\]/g
 const LIST_SEPARATOR = ', '
 
 function techniqueOf(name: string): Technique {
@@ -77,8 +79,9 @@ const candidatesOf = (list: string): number =>
   maskOf(list === '' ? [] : list.split(LIST_SEPARATOR).map(digitOf))
 
 const causeCells = (text: string): CauseCell[] =>
-  Array.from(text.matchAll(CAUSE_CELL), ([, index = '', list = '']) => ({
+  Array.from(text.matchAll(CAUSE_CELL), ([, index = '', role = '0', list = '']) => ({
     index: cellOf(index),
+    role: Number(role),
     candidates: candidatesOf(list),
   }))
 

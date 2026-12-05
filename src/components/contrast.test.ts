@@ -166,6 +166,12 @@ const PAIRS: readonly Pair[] = [
     on: ['plain', 'peer', 'same', 'selected', 'target', 'selected target'],
     min: MARK,
   },
+  ...['role-1', 'role-2', 'role-3'].map((fg) => ({
+    fg,
+    role: 'cause role ring',
+    on: ['plain', 'peer', 'same', 'selected', 'target', 'selected target'] as const,
+    min: MARK,
+  })),
 ]
 
 const THEMES: readonly Theme[] = ['light', 'dark']

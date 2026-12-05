@@ -73,6 +73,22 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'Those cells must take those digits, and the solver removes every other candidate from them.',
     ],
   },
+  NakedQuad: {
+    summary:
+      'A Naked Quad is a foursome of cells in one unit whose candidates together are four digits, which then leave the rest of that unit.',
+    paragraphs: [
+      'The candidates of four cells in a row, column or box come from the same four digits. A cell does not need all four, so it is enough for each cell to hold two or more of them.',
+      'Those cells use up the four digits between them. The solver removes the digits from every other cell of the unit. A quad that hides a pair or a triple is never reported, because the smaller pattern is found first.',
+    ],
+  },
+  HiddenQuad: {
+    summary:
+      'A Hidden Quad is a foursome of digits confined to the same four cells of a unit, and those cells lose every other candidate.',
+    paragraphs: [
+      'Within one row, column or box, four digits appear as candidates only inside the same four cells, though each digit may be missing from some of them.',
+      'Those cells must take those digits, and the solver removes every other candidate from them. The solver tries this last, since a unit with fewer than nine open cells shows the same pattern as a smaller naked subset.',
+    ],
+  },
   PointingPair: {
     summary:
       'A Pointing Pair is a digit confined to two cells of a box on one line, and it leaves the rest of that line.',
@@ -145,6 +161,22 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'If neither cell were X, both would be Y. Neither end of the link could then be Y, and its unit would lack that digit. So at least one of the cells is X, and the solver removes X from every cell that sees both.',
     ],
   },
+  'XY-Chain': {
+    summary:
+      'An XY-Chain is a run of two-candidate cells, each linked to the next by a shared digit, that removes a digit from every cell seeing both ends.',
+    paragraphs: [
+      'Each cell in the chain has exactly two candidates and shares a unit with the next cell. Two neighbours have a digit in common. Both end cells hold the digit Z, and each end is linked to its neighbour through its other digit. A chain of three cells is an XY-Wing.',
+      'If the first cell is not Z, it takes its other digit. That removes the digit from the next cell, which takes its other digit in turn, and so on until the last cell, which becomes Z. Either way one end is Z, and the solver removes Z from every cell that sees both ends. A chain whose cells all hold the same two digits is a Remote Pair.',
+    ],
+  },
+  'ALS-XZ': {
+    summary:
+      'An ALS-XZ links two almost locked sets through a digit they cannot both hold, and removes a second shared digit from cells seeing it in both.',
+    paragraphs: [
+      'An almost locked set is N cells in one unit that hold N + 1 candidates between them. If it loses one digit, the cells that remain use up all the others. Two such sets that share no cell can be linked by a restricted digit X, which every X in one set sees in the other.',
+      'The sets cannot both hold X, so one of them has none and is locked to its other digits. Both sets also hold a second digit Z, which one of the two must then take. Any cell outside them that sees every Z in both sets cannot be Z, and the solver removes it there.',
+    ],
+  },
   Skyscraper: {
     summary:
       'A Skyscraper is a pair of rows with a digit in only two cells each, aligned at one end, and it clears that digit from cells seeing both other ends.',
@@ -161,12 +193,92 @@ export const GUIDES: Readonly<Record<Technique, Guide>> = {
       'Those ends share a box, and at most one of them is the digit. The far end of the row or the far end of the column must take it, and a cell that sees both far ends cannot.',
     ],
   },
+  SimpleColouring: {
+    summary:
+      'Simple Colouring paints a chain of linked cells for one digit in two colours, and removes the digit wherever the colours rule it out.',
+    paragraphs: [
+      'Where a digit fits in only two cells of a row, column or box, one of the two is the digit and the other is not. Chain these links together and paint the cells alternately blue and purple. One colour holds the digit in every cell it covers, and the other colour holds it nowhere.',
+      'If two cells of one colour see each other, that colour cannot be the true one, and the solver removes the digit from all of its cells. If a cell outside the chain sees both colours, it sees the digit whichever colour is true, and the solver removes the digit there.',
+    ],
+  },
+  XChain: {
+    summary:
+      'An X-Chain follows one digit through alternating strong and weak links, and removes it from cells seeing both ends.',
+    paragraphs: [
+      'A strong link joins two cells that are the only places for the digit in a row, column or box, so exactly one of them holds it. A weak link joins any two cells that see each other, so at most one of them holds it. An X-Chain starts and ends on a strong link, and runs through three or four strong links with weak links between them.',
+      'If the first cell does not hold the digit, its strong link makes the next cell hold it. The weak link then clears the cell after, the next strong link makes the one after that hold it, and so on to the last cell. So at least one of the two ends holds the digit, and the solver removes it from every cell that sees both. Chains that stay inside one colouring cluster are left to Simple Colouring.',
+    ],
+  },
+  EmptyRectangle: {
+    summary:
+      'An Empty Rectangle is a digit confined to one row and one column of a box, and it clears that digit where a strong link in another column meets the row.',
+    paragraphs: [
+      'In a box, a digit can go only in one row and one column of the box, which forms an empty rectangle. The digit is in at least two cells that do not share a line, otherwise the box gives a Pointing Pair or Triple instead.',
+      'Outside the box, a column has the digit in exactly two cells, a strong link, and one end lies in the rectangle row. If the other end is the digit, any cell in its row sees it. If not, the first end is the digit, which clears the rectangle row and leaves only the rectangle column in the box. Either way the digit is out of the cell where the other end row meets the rectangle column, and the solver removes it there. The same works with rows and columns swapped.',
+    ],
+  },
   UniqueRectangleType1: {
     summary:
       'A Unique Rectangle Type 1 removes two digits from one corner of a rectangle that would otherwise give the puzzle two solutions.',
     paragraphs: [
       'The rectangle is made of empty cells on two rows and two columns, spread over exactly two boxes. The candidates of three corners are the same two digits, and the fourth corner has those digits and more.',
       'If the fourth corner also took one of the two digits, the digits could swap around the rectangle and the puzzle would have two solutions. A proper puzzle has one, and the solver removes both digits from the fourth corner. This relies on the puzzle having a unique solution, which every puzzle WASudoku generates has.',
+    ],
+  },
+  UniqueRectangleType2: {
+    summary:
+      'A Unique Rectangle Type 2 has one extra digit in both roof cells of a rectangle, so one of them must be that digit, and it clears the digit from cells seeing both.',
+    paragraphs: [
+      'The rectangle is made of empty cells on two rows and two columns, spread over exactly two boxes. Two corners on one side, the floor, hold only the digits X and Y. The two corners on the other side, the roof, hold X, Y and the same extra digit Z.',
+      'If neither roof cell were Z, all four corners would be limited to X and Y, and the digits could swap around the rectangle to give a second solution. So at least one roof cell is Z, and the solver removes Z from every cell that sees both. This relies on the puzzle having a unique solution, which every puzzle WASudoku generates has.',
+    ],
+  },
+  UniqueRectangleType4: {
+    summary:
+      'A Unique Rectangle Type 4 finds a digit of the pair confined to the roof cells of a rectangle, and removes the other digit from both.',
+    paragraphs: [
+      'Two floor corners hold only X and Y, and the two roof corners hold X and Y with other digits. The roof cells share a row, column or box, and in that unit X fits in no cell but the two roof cells.',
+      'So one roof cell is X. If the other roof cell were Y, the four corners would hold X and Y in a swappable pattern and the puzzle would have two solutions. The solver removes Y from both roof cells. The same works with X and Y exchanged.',
+    ],
+  },
+  HiddenUniqueRectangle: {
+    summary:
+      'A Hidden Unique Rectangle uses strong links on one digit to show that the opposite corner of a rectangle cannot take the other digit of a pair.',
+    paragraphs: [
+      'One corner of the rectangle holds only X and Y, and the other three corners hold both digits too. In the row and the column of the corner opposite it, X has only two places, so each of those lines links that corner to one of the other two.',
+      'If the opposite corner were Y, both links would put X in the other two corners, which leaves Y for the first corner. The four corners would then form a swappable pattern and the puzzle would have two solutions. So the solver removes Y from the opposite corner.',
+    ],
+  },
+  FinnedXWing: {
+    summary:
+      "A Finned X-Wing is an X-Wing with an extra candidate, the fin, and it clears the digit only from the fin's box.",
+    paragraphs: [
+      'Two rows hold a digit in the same two columns, except that one row has one more cell, the fin, outside those columns. Without the fin it would be a plain X-Wing.',
+      "If the fin is not the digit, the X-Wing is real and clears both columns. If the fin is the digit, it sees every cell of its box. Either way, the cells of the two columns that share the fin's box cannot take the digit, and the solver removes it there. The same works with rows and columns swapped.",
+    ],
+  },
+  SashimiXWing: {
+    summary:
+      "A Sashimi X-Wing is a Finned X-Wing where one row has only one corner left, and it clears the digit from the fin's box.",
+    paragraphs: [
+      'This is a Finned X-Wing with a missing corner. One of the two rows keeps a single cell in the two columns, and the fin makes up the rest of that row.',
+      "If the fin is not the digit, that row must use its one corner and the X-Wing is real. If it is, the fin clears its own box. Either way the solver removes the digit from the cells of the two columns that share the fin's box.",
+    ],
+  },
+  FinnedSwordfish: {
+    summary:
+      "A Finned Swordfish is a Swordfish with an extra candidate, the fin, and it clears the digit only from the fin's box.",
+    paragraphs: [
+      'Three rows hold a digit in the same three columns, except for one or more extra cells, the fins, that all lie in one box. Without the fins it would be a plain Swordfish.',
+      "If no fin is the digit, the Swordfish is real and clears all three columns. If one is, it sees every cell of its box. Either way, the cells of the three columns that share the fins' box cannot take the digit, and the solver removes it there. The same works with rows and columns swapped.",
+    ],
+  },
+  SashimiSwordfish: {
+    summary:
+      "A Sashimi Swordfish is a Finned Swordfish where one row has only one corner left, and it clears the digit from the fin's box.",
+    paragraphs: [
+      'This is a Finned Swordfish with a missing corner. One of the three rows keeps a single cell in the three columns, and the fins make up the rest of that row.',
+      "If no fin is the digit, every row uses its corners and the Swordfish is real. If one is, it clears its own box. Either way the solver removes the digit from the cells of the three columns that share the fins' box.",
     ],
   },
   Backtracking: {

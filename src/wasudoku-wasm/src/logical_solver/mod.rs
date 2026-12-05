@@ -19,13 +19,16 @@
 //! A logical Sudoku solver that uses human-like techniques.
 //! This module acts as the orchestrator, delegating specific technique checks to submodules.
 
+pub mod als;
 pub mod basic;
+pub mod colouring;
 pub mod fish;
 pub mod intersection;
 pub mod single_digit;
 pub mod subsets;
 pub mod uniqueness;
 pub mod wings;
+pub mod xchain;
 
 use crate::board::Board;
 use crate::geometry::{ALL_DIGITS, CELLS, MAX_DIGIT, PEER_MASKS, PEERS, SIZE, col_of, row_of};
@@ -37,8 +40,8 @@ pub enum TechniqueLevel {
     None,         // No logical moves found
     Basic,        // Naked/Hidden Singles
     Intermediate, // Pointing Subsets, Naked/Hidden Pairs/Triples, Box-Line Reduction
-    Advanced,     // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite
-    Master,       // Jellyfish, Unique Rectangle, W-Wing
+    Advanced, // X-Wing, Swordfish, XY-Wing, XYZ-Wing, Skyscraper, 2-String Kite, Naked Quad, Empty Rectangle, Finned X-Wing
+    Master, // Jellyfish, Unique Rectangle, W-Wing, X-Chain, XY-Chain, Hidden Quad, ALS-XZ, Sashimi X-Wing, finned Swordfish
 }
 
 impl Technique {
@@ -57,11 +60,25 @@ impl Technique {
             | Technique::Swordfish
             | Technique::XyWing
             | Technique::XyzWing
+            | Technique::NakedQuad
             | Technique::Skyscraper
-            | Technique::TwoStringKite => TechniqueLevel::Advanced,
-            Technique::Jellyfish | Technique::UniqueRectangleType1 | Technique::WWing => {
-                TechniqueLevel::Master
-            }
+            | Technique::TwoStringKite
+            | Technique::SimpleColouring
+            | Technique::EmptyRectangle
+            | Technique::FinnedXWing => TechniqueLevel::Advanced,
+            Technique::Jellyfish
+            | Technique::UniqueRectangleType1
+            | Technique::WWing
+            | Technique::XChain
+            | Technique::XyChain
+            | Technique::HiddenQuad
+            | Technique::UniqueRectangleType2
+            | Technique::UniqueRectangleType4
+            | Technique::HiddenUniqueRectangle
+            | Technique::AlsXz
+            | Technique::SashimiXWing
+            | Technique::FinnedSwordfish
+            | Technique::SashimiSwordfish => TechniqueLevel::Master,
         }
     }
 }
@@ -194,9 +211,8 @@ impl LogicalBoard {
         }
     }
 
-    /// Pre-calculates fish masks for all numbers at once in a single board pass.
-    /// Returns ([num][row_idx] -> mask, [num][col_idx] -> mask).
-    /// This is used by Fish, Skyscraper, and Two-String Kite.
+    /// Pre-calculates fish masks for all numbers in one board pass, as ([num][row] -> mask, [num][col] -> mask).
+    /// Fish, Skyscraper, Two-String Kite and Empty Rectangle use it.
     pub(crate) fn get_all_fish_masks(&self) -> ([[u16; SIZE]; SIZE + 1], [[u16; SIZE]; SIZE + 1]) {
         let mut row_masks = [[0u16; SIZE]; SIZE + 1];
         let mut col_masks = [[0u16; SIZE]; SIZE + 1];
@@ -223,7 +239,7 @@ impl LogicalBoard {
 type Finder = fn(&LogicalBoard) -> Option<SolvingStep>;
 
 /// Every finder in the order the solver tries them, with the lowest level each can report.
-const FINDERS: [(Finder, TechniqueLevel); 15] = [
+const FINDERS: [(Finder, TechniqueLevel); 26] = [
     (basic::find_naked_single, TechniqueLevel::Basic),
     (basic::find_hidden_single, TechniqueLevel::Basic),
     (subsets::find_naked_pair, TechniqueLevel::Intermediate),
@@ -238,18 +254,38 @@ const FINDERS: [(Finder, TechniqueLevel); 15] = [
         intersection::find_claiming_candidates,
         TechniqueLevel::Intermediate,
     ),
-    // Advanced Techniques, where the fish finder also reports the Master level Jellyfish
+    // Advanced Techniques, where the fish finders also report the Master level fish
     (fish::find_fish_techniques, TechniqueLevel::Advanced),
+    (subsets::find_naked_quad, TechniqueLevel::Advanced),
     (wings::find_xy_wing, TechniqueLevel::Advanced),
     (wings::find_xyz_wing, TechniqueLevel::Advanced),
     (single_digit::find_skyscraper, TechniqueLevel::Advanced),
     (single_digit::find_two_string_kite, TechniqueLevel::Advanced),
+    (colouring::find_simple_colouring, TechniqueLevel::Advanced),
+    (single_digit::find_empty_rectangle, TechniqueLevel::Advanced),
+    (fish::find_finned_fish, TechniqueLevel::Advanced),
     // Master Techniques
     (
         uniqueness::find_unique_rectangle_type_1,
         TechniqueLevel::Master,
     ),
     (wings::find_w_wing, TechniqueLevel::Master),
+    (xchain::find_x_chain, TechniqueLevel::Master),
+    (wings::find_xy_chain, TechniqueLevel::Master),
+    (subsets::find_hidden_quad, TechniqueLevel::Master),
+    (
+        uniqueness::find_unique_rectangle_type_2,
+        TechniqueLevel::Master,
+    ),
+    (
+        uniqueness::find_unique_rectangle_type_4,
+        TechniqueLevel::Master,
+    ),
+    (
+        uniqueness::find_hidden_unique_rectangle,
+        TechniqueLevel::Master,
+    ),
+    (als::find_als_xz, TechniqueLevel::Master),
 ];
 
 /// The first step `solve_with_steps` would take, without taking any further one.

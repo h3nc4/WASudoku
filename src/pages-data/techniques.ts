@@ -43,16 +43,35 @@ export const FINDERS: readonly Finder[] = [
   { techniques: ['HiddenTriple'], level: 'Intermediate' },
   { techniques: ['ClaimingCandidate'], level: 'Intermediate' },
   { techniques: ['X-Wing', 'Swordfish', 'Jellyfish'], level: 'Advanced' },
+  { techniques: ['NakedQuad'], level: 'Advanced' },
   { techniques: ['XY-Wing'], level: 'Advanced' },
   { techniques: ['XYZ-Wing'], level: 'Advanced' },
   { techniques: ['Skyscraper'], level: 'Advanced' },
   { techniques: ['TwoStringKite'], level: 'Advanced' },
+  { techniques: ['SimpleColouring'], level: 'Advanced' },
+  { techniques: ['EmptyRectangle'], level: 'Advanced' },
+  {
+    techniques: ['FinnedXWing', 'SashimiXWing', 'FinnedSwordfish', 'SashimiSwordfish'],
+    level: 'Advanced',
+  },
   { techniques: ['UniqueRectangleType1'], level: 'Master' },
   { techniques: ['W-Wing'], level: 'Master' },
+  { techniques: ['XChain'], level: 'Master' },
+  { techniques: ['XY-Chain'], level: 'Master' },
+  { techniques: ['HiddenQuad'], level: 'Master' },
+  { techniques: ['UniqueRectangleType2'], level: 'Master' },
+  { techniques: ['UniqueRectangleType4'], level: 'Master' },
+  { techniques: ['HiddenUniqueRectangle'], level: 'Master' },
+  { techniques: ['ALS-XZ'], level: 'Master' },
 ]
 
-/** The fish finder reports Jellyfish at the Master level, above the finder's own. */
-const LEVEL_OVERRIDES: Partial<Record<Technique, Level>> = { Jellyfish: 'Master' }
+/** The fish finders report these at the Master level, above their own. */
+const LEVEL_OVERRIDES: Partial<Record<Technique, Level>> = {
+  Jellyfish: 'Master',
+  SashimiXWing: 'Master',
+  FinnedSwordfish: 'Master',
+  SashimiSwordfish: 'Master',
+}
 
 /** The logical techniques in solver order, then the search that finishes what they leave. */
 export const PAGE_ORDER: readonly Technique[] = [

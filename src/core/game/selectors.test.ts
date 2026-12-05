@@ -181,11 +181,12 @@ describe('selectors', () => {
 
     it('marks a step hint: its pattern, its placement, and its eliminations otherwise', () => {
       const asked = run(start(), [{ type: 'hint' }])
-      const placing = step(2, 4, { cause: [{ index: at(0), candidates: maskOf([5]) }] })
+      const placing = step(2, 4, { cause: [{ index: at(0), role: 0, candidates: maskOf([5]) }] })
       const shown = run(asked, [
         { type: 'solved', id: 1, result: { steps: [placing], solution: board(SOLUTION) } },
       ])
       expect(cell(shown, 0).cause).toBe(true)
+      expect(cell(shown, 0).causeRole).toBe(0)
       expect(cell(shown, 2).hintTarget).toBe(true)
       expect(selectHint(shown)).toEqual({ kind: 'step', step: placing })
       const striking: Step = {
@@ -217,7 +218,7 @@ describe('selectors', () => {
     const steps = [
       step(3, 6, {
         eliminations: [{ index: at(2), digit: 1 }],
-        cause: [{ index: at(1), candidates: maskOf([3]) }],
+        cause: [{ index: at(1), role: 0, candidates: maskOf([3]) }],
       }),
       step(2, 4),
     ]
@@ -235,6 +236,19 @@ describe('selectors', () => {
       expect(selectWalkthrough(start())).toBeNull()
     })
 
+    it('carries the role of each cause cell in a hint and in a walkthrough step', () => {
+      const roles = step(2, 4, {
+        cause: [
+          { index: at(0), role: 1, candidates: maskOf([5]) },
+          { index: at(1), role: 3, candidates: maskOf([5]) },
+        ],
+      })
+      const shown = run(run(start(), [{ type: 'hint' }]), [
+        { type: 'solved', id: 1, result: { steps: [roles], solution: board(SOLUTION) } },
+      ])
+      expect([0, 1, 5].map((i) => cell(shown, i).causeRole)).toEqual([1, 3, 0])
+    })
+
     it('draws the board as given, with candidates and nothing marked, at the start', () => {
       const state = run(walkthrough(steps), [{ type: 'viewStep', cursor: 0 }])
       expect(cell(state, 2)).toMatchObject({
@@ -242,6 +256,7 @@ describe('selectors', () => {
         candidates: maskOf([1, 2, 4]),
         placed: false,
         cause: false,
+        causeRole: 0,
       })
       expect(cell(state, 0)).toMatchObject({ digit: 5, given: true, selected: false })
     })

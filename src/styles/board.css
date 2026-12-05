@@ -145,6 +145,18 @@
     --ring-color: var(--solver);
   }
 
+  .c[data-cause][data-role='1'] {
+    --ring-color: var(--role-1);
+  }
+
+  .c[data-cause][data-role='2'] {
+    --ring-color: var(--role-2);
+  }
+
+  .c[data-cause][data-role='3'] {
+    --ring-color: var(--role-3);
+  }
+
   .c[data-target] {
     --ring-width: 2px;
     --ring-color: var(--solver);

@@ -38,11 +38,25 @@ pub enum Technique {
     TwoStringKite,
     UniqueRectangleType1,
     WWing,
+    SimpleColouring,
+    XChain,
+    XyChain,
+    AlsXz,
+    NakedQuad,
+    HiddenQuad,
+    EmptyRectangle,
+    UniqueRectangleType2,
+    UniqueRectangleType4,
+    HiddenUniqueRectangle,
+    FinnedXWing,
+    SashimiXWing,
+    FinnedSwordfish,
+    SashimiSwordfish,
 }
 
 impl Technique {
     /// Every technique, in declaration order, which is the order of their wire codes.
-    pub const ALL: [Technique; 18] = [
+    pub const ALL: [Technique; 32] = [
         Self::NakedSingle,
         Self::HiddenSingle,
         Self::NakedPair,
@@ -61,6 +75,20 @@ impl Technique {
         Self::TwoStringKite,
         Self::UniqueRectangleType1,
         Self::WWing,
+        Self::SimpleColouring,
+        Self::XChain,
+        Self::XyChain,
+        Self::AlsXz,
+        Self::NakedQuad,
+        Self::HiddenQuad,
+        Self::EmptyRectangle,
+        Self::UniqueRectangleType2,
+        Self::UniqueRectangleType4,
+        Self::HiddenUniqueRectangle,
+        Self::FinnedXWing,
+        Self::SashimiXWing,
+        Self::FinnedSwordfish,
+        Self::SashimiSwordfish,
     ];
 }
 
@@ -95,6 +123,9 @@ pub struct Elimination {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CauseCell {
     pub index: usize,
+    /// The part this cell plays, 0 for a plain cause.
+    /// 1 and 2 are the two colours, the two ALS sets or the alternating chain parity, and 3 is a trigger cell.
+    pub role: u8,
     /// The candidates in this cell that are relevant to the deduction.
     /// For a Naked Pair of {1, 8}, this would be `vec![1, 8]`.
     pub candidates: Vec<u8>,
