@@ -24,7 +24,8 @@ import type { State } from './state'
 export type SolverTask =
   | { readonly kind: 'solve'; readonly puzzle: string }
   | { readonly kind: 'validate'; readonly puzzle: string }
-  | { readonly kind: 'generate'; readonly difficulty: Difficulty }
+  /** A seed pins the puzzle, as a daily puzzle needs. Without one the runtime picks its own. */
+  | { readonly kind: 'generate'; readonly difficulty: Difficulty; readonly seed?: number }
 
 /** Toasts by id. The UI maps each id to text in the player's locale. */
 export type MessageId =
@@ -33,7 +34,9 @@ export type MessageId =
   | 'generated'
   | 'generateFailed'
   | 'validated'
-  | 'invalidPuzzle'
+  | 'puzzleUnsolvable'
+  | 'puzzleSeveral'
+  | 'puzzleConflict'
   | 'validateFailed'
   | 'noHint'
   | 'badPaste'
@@ -63,6 +66,8 @@ export type Effect =
   | { readonly kind: 'copy'; readonly text: string; readonly message: MessageId }
   /** Ends a conflict pulse with `flashEnded` after the delay. */
   | { readonly kind: 'flash'; readonly pulse: number; readonly delayMs: number }
+  /** Solves a puzzle on the background lane to analyse its steps, which `analysed` answers. */
+  | { readonly kind: 'analyse'; readonly puzzle: string }
   /** The pool changed. The background refill tops up each difficulty left short. */
   | { readonly kind: 'refill'; readonly pool: Pool }
 

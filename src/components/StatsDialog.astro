@@ -1,0 +1,117 @@
+---
+/*
+ * Copyright (C) 2026  Henrique Almeida
+ * This file is part of WASudoku.
+ *
+ * WASudoku is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * WASudoku is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
+ */
+import { DIFFICULTIES } from '../core/pool'
+import { DIFFICULTY_NAMES } from '../core/text/labels'
+import { STATS_TEXT } from '../core/text/stats'
+import Button from './Button.astro'
+import CloseButton from './CloseButton.astro'
+import Icon from './Icon.astro'
+
+const text = STATS_TEXT
+const columns = [
+  ['colSolved', 'solved'],
+  ['colBest', 'best'],
+  ['colAverage', 'average'],
+  ['colMistakes', 'mistakes'],
+  ['colHints', 'hints'],
+] as const
+const streaks = [
+  ['streakCurrent', 'current', text.days(0)],
+  ['streakLongest', 'longest', text.days(0)],
+  ['dailySolved', 'daily', '0'],
+] as const
+---
+
+{/* Filled from the stored statistics when the page binds, and read again each time it opens. */}
+<dialog
+  id="stats-dialog"
+  class="dlg sm:max-w-xl"
+  closedby="any"
+  aria-labelledby="stats-title"
+  aria-describedby="stats-note"
+>
+  <form method="dialog" class="contents">
+    <h2
+      id="stats-title"
+      class="voice-ink text-ink flex items-center gap-2 pr-6 text-xl leading-tight tracking-tight"
+    >
+      <Icon name="chart-column" class="text-ink size-5" />
+      <span>{text.statsTitle}</span>
+    </h2>
+    <dl class="stats-streaks">
+      {
+        streaks.map(([key, stat, initial]) => (
+          <div>
+            <dt class="voice-mono text-muted-foreground text-xs tracking-wider uppercase">
+              {text[key]}
+            </dt>
+            <dd class="text-ink text-lg" data-stat={stat}>
+              {initial}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="stats-scroll" tabindex="0" role="region" aria-labelledby="stats-title">
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th scope="col">{text.colLevel}</th>
+            {
+              columns.map(([key]) => (
+                <th scope="col">
+                  {text[key]}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            DIFFICULTIES.map((level) => (
+              <tr data-level={level}>
+                <th scope="row">
+                  {DIFFICULTY_NAMES[level]}
+                </th>
+                {columns.map(([, cell]) => (
+                  <td data-cell={cell}>{cell === 'best' || cell === 'average' ? text.noTime : '0'}</td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="flex flex-col gap-2">
+      <div class="grid grid-cols-2 gap-2">
+        <Button variant="paper" size="md" data-action="export-stats">
+          <span>{text.export}</span>
+        </Button>
+        <Button variant="paper" size="md" data-action="import-stats">
+          <span>{text.import}</span>
+        </Button>
+      </div>
+      <input type="file" id="stats-file" accept="application/json,.json" hidden />
+      <p id="stats-note" class="text-muted-foreground text-xs">
+        {text.importNote}
+      </p>
+    </div>
+    <CloseButton autofocus />
+  </form>
+</dialog>

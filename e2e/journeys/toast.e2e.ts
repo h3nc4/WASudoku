@@ -139,7 +139,11 @@ test.describe('on a 390x844 phone', () => {
     await page.getByRole('button', { name: 'Create Your Own' }).click()
     await cell(page, 0).click()
     await paste(cell(page, 0), 'not a sudoku')
-    await expectToastsClear(page, 'Invalid board format in clipboard.', [board(page)])
+    await expectToastsClear(
+      page,
+      'The text is not a puzzle of 81 cells with blanks as . 0 _ or -.',
+      [board(page)],
+    )
   })
 })
 

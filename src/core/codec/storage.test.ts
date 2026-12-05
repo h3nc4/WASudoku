@@ -66,6 +66,7 @@ const sampleGame = (size = 3): SavedGame => {
     puzzle: midGameBoard(0),
     solution: SOLUTION,
     difficulty: 'hard',
+    daily: null,
   }
 }
 
@@ -215,6 +216,7 @@ describe('readGame', () => {
       puzzle: EMPTY_BOARD,
       solution: null,
       difficulty: null,
+      daily: null,
     }
     expect(readGame(writeGame(empty))).toEqual({ status: 'absent' })
     expect(readGame(legacyGameWith(legacyBoard(EMPTY_BOARD)))).toEqual({ status: 'absent' })
@@ -226,6 +228,7 @@ describe('readGame', () => {
       puzzle: EMPTY_BOARD,
       solution: null,
       difficulty: null,
+      daily: null,
     }
     expect(okGame(writeGame(edited))).toEqual(edited)
 
@@ -253,6 +256,7 @@ describe('readGame', () => {
       puzzle: EMPTY_BOARD,
       solution: null,
       difficulty: null,
+      daily: null,
     })
   })
 
@@ -307,12 +311,20 @@ describe('readGame', () => {
 })
 
 describe('metrics', () => {
-  it('round-trips the clock and the mistakes', () => {
-    expect(writeMetrics({ timer: 5, mistakes: 1 })).toBe('{"timer":5,"mistakes":1}')
+  it('round-trips the clock and the mistakes, which read with no hints', () => {
+    expect(writeMetrics({ timer: 5, mistakes: 1, hints: 0 })).toBe('{"timer":5,"mistakes":1}')
     expect(readMetrics('{"timer":5,"mistakes":1}')).toEqual({
       status: 'ok',
-      value: { timer: 5, mistakes: 1 },
+      value: { timer: 5, mistakes: 1, hints: 0 },
     })
+  })
+
+  it('round-trips the hints once there is one', () => {
+    const text = '{"timer":5,"mistakes":1,"hints":2}'
+    expect(writeMetrics({ timer: 5, mistakes: 1, hints: 2 })).toBe(text)
+    expect(readMetrics(text)).toEqual({ status: 'ok', value: { timer: 5, mistakes: 1, hints: 2 } })
+    expect(readMetrics('{"timer":5,"mistakes":1,"hints":-1}').status).toBe('corrupt')
+    expect(readMetrics('{"timer":5,"mistakes":1,"hints":"x"}').status).toBe('corrupt')
   })
 
   it.each(['{"timer":"x"}', '{"timer":-1,"mistakes":0}', '{"timer":1,"mistakes":null}', '[]', '7'])(

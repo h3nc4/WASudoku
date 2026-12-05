@@ -56,10 +56,10 @@ describe('bindBoard', () => {
 
   it('draws the saved board into the prerendered cells', () => {
     start()
-    expect(cell(0)).toHaveAttribute('aria-label', 'R1C1, 5, given')
+    expect(cell(0)).toHaveAttribute('aria-label', 'Row 1, column 1, digit 5, given')
     expect(cell(0)).toHaveAttribute('aria-readonly', 'true')
     expect(cell(0).querySelector('.d')).toHaveTextContent('5')
-    expect(cell(2)).toHaveAttribute('aria-label', 'R1C3, empty')
+    expect(cell(2)).toHaveAttribute('aria-label', 'Row 1, column 3, empty')
   })
 
   it('selects the focused cell, shades its peers and writes only the cells that change', () => {
@@ -72,7 +72,7 @@ describe('bindBoard', () => {
     const untouched = cell(80).firstChild
     store.dispatch({ type: 'digit', digit: 4 })
     expect(cell(2).querySelector('.d')).toHaveTextContent('4')
-    expect(cell(2)).toHaveAttribute('aria-label', 'R1C3, 4')
+    expect(cell(2)).toHaveAttribute('aria-label', 'Row 1, column 3, digit 4')
     expect(cell(80).firstChild).toBe(untouched)
   })
 
@@ -83,6 +83,19 @@ describe('bindBoard', () => {
     expect(cell(3)).toHaveFocus()
     expect(cell(3).tabIndex).toBe(0)
     expect(cell(2).tabIndex).toBe(-1)
+  })
+
+  it('moves focus by arrow once the grid is read-only, and leaves the arrows to the keymap in play', () => {
+    const { store } = start()
+    const arrow = (target: Element, key: string) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    cell(2).focus()
+    expect(arrow(cell(2), 'ArrowDown')).toBe(true)
+    expect(cell(11)).not.toHaveFocus()
+    store.dispatch({ type: 'pause' })
+    expect(arrow(cell(2), 'ArrowDown')).toBe(false)
+    expect(cell(11)).toHaveFocus()
+    store.dispatch({ type: 'resume' })
   })
 
   it('moves only the tab stop for a selection made away from the grid', () => {

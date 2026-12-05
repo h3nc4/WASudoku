@@ -58,7 +58,7 @@ test.describe('first visit', () => {
     for (const difficulty of DIFFICULTIES) {
       if (difficulty !== 'Easy') {
         await page.locator('#new-button').click()
-        await page.getByRole('menuitem', { name: difficulty }).click()
+        await page.getByRole('menuitem', { name: difficulty, exact: true }).click()
       }
       await expect(page.locator('[data-status="difficulty"]')).toHaveText(difficulty, {
         timeout: 30_000,
@@ -109,7 +109,10 @@ test.describe('play', () => {
     await cell(page, R1C3).click()
     for (const key of ['1', '2', '4']) await page.keyboard.press(key)
     await expect(notesOf(page, R1C3)).toHaveText('124')
-    await expect(cell(page, R1C3)).toHaveAttribute('aria-label', 'R1C3, empty, candidates 1, 2, 4')
+    await expect(cell(page, R1C3)).toHaveAttribute(
+      'aria-label',
+      'Row 1, column 3, empty, candidates 1, 2, 4',
+    )
 
     await page.getByRole('radio', { name: 'Center' }).click()
     await cell(page, R1C4).click()
@@ -147,6 +150,9 @@ test.describe('play', () => {
     const strip = page.locator('#hint-slot')
     await expect(strip).toHaveAttribute('data-open', '')
     await expect(strip.locator('[data-hint="text"]')).not.toBeEmpty()
+    await expect(page.locator('[role="gridcell"][data-target]')).toHaveCount(0)
+    await page.locator('#hint-button').click()
+    await page.locator('#hint-button').click()
     await expect(page.locator('[role="gridcell"][data-target]')).not.toHaveCount(0)
     await page.getByRole('button', { name: 'Dismiss hint' }).click()
     await expect(strip).not.toHaveAttribute('data-open')

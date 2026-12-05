@@ -28,11 +28,19 @@ import {
   place,
   valueAt,
 } from '../board'
+import { dailySpec } from '../daily'
 import { type CellIndex, type Digit, EMPTY_MASK, hasDigit } from '../digits'
 import { type Direction, lookup, neighbour } from '../geometry'
 import { redo, undo } from '../history'
 import { type Difficulty, type PuzzleData, take } from '../pool'
-import { canPlace, fillCandidates, isWrong, peersHolding, toggleNote } from '../rules'
+import {
+  canPlace,
+  fillCandidates,
+  isSolutionFor,
+  isWrong,
+  peersHolding,
+  toggleNote,
+} from '../rules'
 import { type Outcome, stay } from './effects'
 import { canUndoRedo, isClockRunning, isGridReadOnly, isLockedGiven } from './guards'
 import { commit, FLASH_MS, highlight, request, select, startPlay, withHistory } from './session'
@@ -227,20 +235,47 @@ export function onHidden(state: State): Outcome {
 export function onNewGame(state: State, difficulty: Difficulty): Outcome {
   const taken = take(state.pool, difficulty)
   const puzzle = taken === null ? null : parseBoard(taken.puzzle.puzzleString)
-  if (taken === null || puzzle === null) {
+  const solution = taken === null ? null : parseBoard(taken.puzzle.solutionString)
+  if (taken === null) {
     return request(state, { task: 'generate', difficulty }, { kind: 'generate', difficulty })
   }
-  const solution = parseBoard(taken.puzzle.solutionString)
-  return startPlay({ ...state, pool: taken.pool }, puzzle, solution, difficulty)
+  const next = { ...state, pool: taken.pool }
+  // Storage fed the pool, so a puzzle whose solution does not fit is dropped for a generated one.
+  if (puzzle === null || solution === null || !isSolutionFor(puzzle, solution)) {
+    return request(next, { task: 'generate', difficulty }, { kind: 'generate', difficulty })
+  }
+  return startPlay(next, puzzle, solution, difficulty)
+}
+
+/** Asks the generator for a day's puzzle, which its seed fixes, and never takes one from the pool. */
+export function onDaily(state: State, day: string): Outcome {
+  const spec = dailySpec(day)
+  if (spec === null) return stay(state)
+  const { difficulty, seed } = spec
+  return request(
+    state,
+    { task: 'generate', difficulty, daily: spec.day },
+    { kind: 'generate', difficulty, seed },
+  )
 }
 
 /** A generated puzzle for the request the player waited on, which has already settled. */
-export function onGenerated(state: State, difficulty: Difficulty, puzzle: PuzzleData): Outcome {
+export function onGenerated(
+  state: State,
+  difficulty: Difficulty,
+  puzzle: PuzzleData,
+  daily: string | null = null,
+): Outcome {
   const board = parseBoard(puzzle.puzzleString)
   if (board === null) {
     return { state, effects: [{ kind: 'toast', message: 'generateFailed', tone: 'error' }] }
   }
-  return startPlay(state, board, parseBoard(puzzle.solutionString), difficulty, [
-    { kind: 'toast', message: 'generated', tone: 'success' },
-  ])
+  return startPlay(
+    state,
+    board,
+    parseBoard(puzzle.solutionString),
+    difficulty,
+    [{ kind: 'toast', message: 'generated', tone: 'success' }],
+    daily,
+  )
 }

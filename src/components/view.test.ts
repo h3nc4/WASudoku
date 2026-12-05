@@ -57,19 +57,26 @@ import {
 const empty = (): CellView[] => Array.from({ length: 81 }, () => ({}))
 
 describe('cellLabel', () => {
-  it('names a given digit', () => {
-    expect(cellLabel(0, { value: 5, given: true })).toBe('R1C1, 5, given')
+  it('names a given digit by its row and column', () => {
+    expect(cellLabel(0, { value: 5, given: true })).toBe('Row 1, column 1, digit 5, given')
   })
 
   it('tells notes apart from a placed digit', () => {
-    expect(cellLabel(10, { corner: [3, 7] })).toBe('R2C2, empty, candidates 3, 7')
-    expect(cellLabel(10, { corner: [7] })).toBe('R2C2, empty, candidates 7')
-    expect(cellLabel(80, { center: [1, 4, 9] })).toBe('R9C9, empty, center notes 1, 4, 9')
-    expect(cellLabel(80, { value: 7 })).toBe('R9C9, 7')
+    expect(cellLabel(10, { corner: [3, 7] })).toBe('Row 2, column 2, empty, candidates 3, 7')
+    expect(cellLabel(10, { corner: [7] })).toBe('Row 2, column 2, empty, candidates 7')
+    expect(cellLabel(80, { center: [1, 4, 9] })).toBe(
+      'Row 9, column 9, empty, center notes 1, 4, 9',
+    )
+    expect(cellLabel(80, { value: 7 })).toBe('Row 9, column 9, digit 7')
   })
 
   it('says a wrong digit is wrong', () => {
-    expect(cellLabel(21, { value: 4, invalid: true })).toBe('R3C4, 4, wrong')
+    expect(cellLabel(21, { value: 4, invalid: true })).toBe('Row 3, column 4, digit 4, wrong')
+  })
+
+  it('says what a hint does with a cell, the target ahead of the reason', () => {
+    expect(cellLabel(0, { target: true, cause: true })).toBe('Row 1, column 1, empty, hint target')
+    expect(cellLabel(1, { cause: true })).toBe('Row 1, column 2, empty, hint reason')
   })
 })
 
@@ -91,7 +98,7 @@ describe('boardRows', () => {
   })
 
   it('fills a short board with empty cells', () => {
-    expect(boardRows([]).flat()[80]?.attributes['aria-label']).toBe('R9C9, empty')
+    expect(boardRows([]).flat()[80]?.attributes['aria-label']).toBe('Row 9, column 9, empty')
   })
 
   it('prefers center notes and strikes eliminated corners', () => {

@@ -51,12 +51,19 @@ describe('the first visit', async () => {
     expect(rows).toHaveLength(9)
     for (const row of rows)
       expect(row.querySelectorAll(':scope > [role="gridcell"]')).toHaveLength(9)
+    expect([...rows].map((row) => row.getAttribute('aria-label'))).toEqual(
+      Array.from({ length: 9 }, (_, k) => `Row ${String(k + 1)}`),
+    )
     const stops = [...doc.querySelectorAll('[role="gridcell"]')].filter(
       (c) => c.getAttribute('tabindex') === '0',
     )
     expect(stops.map((c) => c.id)).toEqual(['cell-0'])
     expect(doc.querySelectorAll('[role="gridcell"][tabindex="-1"]')).toHaveLength(80)
-    expect(cell(doc, 0)).toHaveAttribute('aria-label', 'R1C1, empty')
+    expect(grid[0]).toHaveAttribute('aria-describedby', 'board-help')
+    expect(grid[0]).toHaveAttribute('aria-rowcount', '9')
+    expect(grid[0]).toHaveAttribute('aria-colcount', '9')
+    expect(doc.getElementById('board-help')).toHaveTextContent('Arrow keys move between cells.')
+    expect(cell(doc, 0)).toHaveAttribute('aria-label', 'Row 1, column 1, empty')
     const faces = [...doc.querySelectorAll('[role="grid"] [data-testid="cell-background"]')]
     expect(faces.map((c) => c.id)).toEqual(
       Array.from({ length: 81 }, (_, i) => `cell-${String(i)}`),
@@ -67,7 +74,7 @@ describe('the first visit', async () => {
     expect(doc.querySelector('main')).toHaveAttribute('inert')
     const card = doc.querySelector('section[aria-labelledby="welcome-title"]')
     expect(doc.getElementById('welcome-title')?.textContent.trim()).toBe('Welcome to WASudoku')
-    expect(card?.querySelectorAll('button')).toHaveLength(6)
+    expect(card?.querySelectorAll('button')).toHaveLength(8)
   })
 
   it('opens the dialogs natively, with names and a form that closes them', () => {
@@ -78,6 +85,7 @@ describe('the first visit', async () => {
       'reveal-dialog',
       'pending-dialog',
       'shortcuts-dialog',
+      'stats-dialog',
     ])
     for (const dialog of dialogs) {
       expect(dialog).not.toHaveAttribute('open')
@@ -116,7 +124,7 @@ describe('the first visit', async () => {
     expect(rows).toHaveLength(SHORTCUT_SECTIONS.flatMap((section) => section.rows).length)
     expect(dialog?.querySelectorAll('tbody th[scope="row"] > kbd > kbd').length).toBeGreaterThan(0)
     const modifiers = [...(dialog?.querySelectorAll('kbd[data-modifier]') ?? [])]
-    expect(modifiers.map((cap) => cap.textContent)).toEqual(['Ctrl', 'Ctrl', 'Ctrl', 'Ctrl'])
+    expect(modifiers.map((cap) => cap.textContent)).toEqual(Array.from({ length: 6 }, () => 'Ctrl'))
     expect(doc.getElementById('shortcuts-hint')?.textContent).toBe(
       'Press ? to open this list from anywhere but a text field.',
     )
@@ -140,7 +148,7 @@ describe('the first visit', async () => {
       for (const item of items) expect(item).toHaveAttribute('tabindex', '-1')
     }
     // The custom entry is there for script to show, hidden and disabled on the selection screen.
-    expect(doc.querySelectorAll('#new-menu [role="menuitem"]:not([hidden])')).toHaveLength(5)
+    expect(doc.querySelectorAll('#new-menu [role="menuitem"]:not([hidden])')).toHaveLength(6)
     expect(doc.querySelector('#new-menu [data-action="custom"]')).toBeDisabled()
   })
 
@@ -187,7 +195,7 @@ describe('the first visit', async () => {
 
   it('draws every icon from the inline sprite', () => {
     const symbols = new Set([...doc.querySelectorAll('svg.sprite symbol')].map((s) => s.id))
-    expect(symbols.size).toBe(28)
+    expect(symbols.size).toBe(32)
     const uses = [...doc.querySelectorAll('use')].map((u) => u.getAttribute('href')?.slice(1))
     expect(uses.length).toBeGreaterThan(0)
     for (const id of uses) expect(symbols.has(id ?? '')).toBe(true)
@@ -208,10 +216,13 @@ describe('preview states', () => {
 
   it('announces notes differently from digits and hides their glyphs', async () => {
     const doc = await preview('notes')
-    expect(cell(doc, 0)).toHaveAttribute('aria-label', 'R1C1, 5, given')
+    expect(cell(doc, 0)).toHaveAttribute('aria-label', 'Row 1, column 1, digit 5, given')
     expect(cell(doc, 0)).toHaveAttribute('aria-readonly', 'true')
-    expect(cell(doc, 6)).toHaveAttribute('aria-label', 'R1C7, empty, candidates 1, 8, 9')
-    expect(cell(doc, 33)).toHaveAttribute('aria-label', 'R4C7, empty, center notes 4, 5, 9')
+    expect(cell(doc, 6)).toHaveAttribute('aria-label', 'Row 1, column 7, empty, candidates 1, 8, 9')
+    expect(cell(doc, 33)).toHaveAttribute(
+      'aria-label',
+      'Row 4, column 7, empty, center notes 4, 5, 9',
+    )
     expect(cell(doc, 56)?.querySelector('.n')?.getAttribute('data-center')).toBe('many')
     // The face's text runs the notes together, as today's app draws them.
     expect(cell(doc, 6)?.textContent.trim()).toBe('189')
@@ -229,8 +240,8 @@ describe('preview states', () => {
     const doc = await preview('conflict')
     const wrong = [...doc.querySelectorAll('[aria-invalid="true"]')]
     expect(wrong.map((c) => c.getAttribute('aria-label'))).toEqual([
-      'R3C4, 4, wrong',
-      'R8C4, 4, given, wrong',
+      'Row 3, column 4, digit 4, wrong',
+      'Row 8, column 4, digit 4, given, wrong',
     ])
     for (const c of wrong) expect(c.querySelector('svg.x')).toHaveAttribute('aria-hidden', 'true')
     const marks = [...doc.querySelectorAll('[data-testid="cell-error-mark"]')]

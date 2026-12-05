@@ -21,7 +21,18 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { ALL_TECHNIQUES, finderRows, SEARCH, SEARCH_BUDGET, SOLVER_META } from './solver'
+import { RATED, WEIGHTS } from '../core/game/score'
+import { SCORE_HREF } from '../core/text/analysis'
+import { SOLVER_PATH } from './site'
+import {
+  ALL_TECHNIQUES,
+  finderRows,
+  SCORE,
+  scoreRows,
+  SEARCH,
+  SEARCH_BUDGET,
+  SOLVER_META,
+} from './solver'
 
 describe('finderRows', () => {
   it('lists every logical technique, sharing a position where one finder reports several', () => {
@@ -34,6 +45,27 @@ describe('finderRows', () => {
     ])
     expect(rows[24]).toMatchObject({ position: 19, label: 'W-Wing' })
     expect(rows.at(-1)).toMatchObject({ position: 26, label: 'ALS-XZ' })
+  })
+})
+
+describe('scoreRows', () => {
+  it('lists every weighted technique with its weight, lightest first', () => {
+    const rows = scoreRows()
+    expect(rows.map((row) => row.weight)).toEqual(RATED.map((technique) => WEIGHTS[technique]))
+    expect(rows[0]).toEqual({
+      href: '/techniques/naked-single/',
+      label: 'Naked Single',
+      weight: 10,
+    })
+    expect(rows.at(-1)).toMatchObject({ label: 'X-Chain', weight: 60 })
+  })
+
+  it('is the page the analysis links to', () => {
+    expect(SCORE_HREF).toBe(`${SOLVER_PATH}#${SCORE.id}`)
+  })
+
+  it('explains the beyond logic flag on the page', () => {
+    expect(SCORE.paragraphs.join(' ')).toContain('beyond logic')
   })
 })
 

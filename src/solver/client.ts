@@ -94,6 +94,8 @@ export interface RunOptions {
   /** Aborting it rejects with an `aborted` error and, if the task is running, replaces the worker. */
   readonly signal?: AbortSignal
   readonly timeoutMs?: number
+  /** Runs exactly the seed given, with no spare, race copy or shared result. */
+  readonly pinned?: boolean
 }
 
 export interface SolverClient {
@@ -276,6 +278,7 @@ interface Waiter extends Settle {
   readonly difficulty: Difficulty
   unit: Unit
   joined: boolean
+  readonly pinned: boolean
 }
 
 /** One generate on a worker. Its result goes to whichever waiter needs that difficulty most. */
@@ -283,6 +286,7 @@ interface Unit {
   readonly lane: Lane
   readonly request: GenerateRequest
   readonly job: Job
+  readonly pinned: boolean
   owner: Waiter | null
 }
 
@@ -312,9 +316,17 @@ class Generator {
     request: GenerateRequest,
     timeoutMs: number,
     settle: Settle,
+    pinned: boolean,
   ): (reason: SolverError) => void {
-    const unit = this.unit(lane, request, timeoutMs)
-    const waiter: Waiter = { ...settle, lane, difficulty: request.difficulty, unit, joined: false }
+    const unit = this.unit(lane, request, timeoutMs, pinned)
+    const waiter: Waiter = {
+      ...settle,
+      lane,
+      difficulty: request.difficulty,
+      unit,
+      joined: pinned,
+      pinned,
+    }
     unit.owner = waiter
     this.waiters.push(waiter)
     this.lanes[lane].push(unit.job)
@@ -332,7 +344,7 @@ class Generator {
     waiter.joined = true
     const seed = (waiter.unit.request.seed + 1) % SEED_LIMIT
     const request = this.request(waiter.difficulty, seed)
-    const copy = this.unit('background', request, waiter.unit.job.timeoutMs)
+    const copy = this.unit('background', request, waiter.unit.job.timeoutMs, false)
     this.lanes.background.push(copy.job)
   }
 
@@ -340,10 +352,11 @@ class Generator {
     return { v: PROTOCOL_VERSION, id: this.nextId(), kind: 'generate', difficulty, seed }
   }
 
-  private unit(lane: Lane, request: GenerateRequest, timeoutMs: number): Unit {
+  private unit(lane: Lane, request: GenerateRequest, timeoutMs: number, pinned: boolean): Unit {
     const unit: Unit = {
       lane,
       request,
+      pinned,
       owner: null,
       job: {
         request,
@@ -366,7 +379,8 @@ class Generator {
 
   /** Gives `owner` a fresh unit like `like`, at the front of its own lane. */
   private adopt(owner: Waiter, like: Unit): void {
-    const unit = this.unit(owner.lane, { ...like.request, id: this.nextId() }, like.job.timeoutMs)
+    const request = { ...like.request, id: this.nextId() }
+    const unit = this.unit(owner.lane, request, like.job.timeoutMs, like.pinned)
     unit.owner = owner
     owner.unit = unit
     this.lanes[owner.lane].push(unit.job, true)
@@ -380,7 +394,13 @@ class Generator {
   // A foreground waiter comes first. The one whose unit it took inherits its unit in exchange.
   private deliver(unit: Unit, bytes: ArrayBuffer): void {
     const { difficulty } = unit.request
-    const open = this.waiters.filter((w) => w.difficulty === difficulty)
+    if (unit.pinned) {
+      // A pinned result is for its own waiter alone, never for another or a spare.
+      unit.owner?.resolve(bytes)
+      this.close(unit.owner)
+      return
+    }
+    const open = this.waiters.filter((w) => w.difficulty === difficulty && !w.pinned)
     const target = open.find((w) => w.lane === 'foreground') ?? unit.owner ?? open[0]
     if (target === undefined) {
       this.spares.set(difficulty, [...(this.spares.get(difficulty) ?? []), bytes])
@@ -448,7 +468,7 @@ export function createSolverClient(spawn: Spawn = spawnWorker): SolverClient {
   // The overload ties each task to its result, which a generic body cannot narrow to.
   function run<T extends Task>(task: T, options?: RunOptions): Promise<ResultOf<T>>
   function run(task: Task, options: RunOptions = {}): Promise<Decoded<Results[Kind]>> {
-    const { lane = 'foreground', signal, timeoutMs = TASK_TIMEOUT_MS } = options
+    const { lane = 'foreground', signal, timeoutMs = TASK_TIMEOUT_MS, pinned = false } = options
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {
         reject(new SolverError('aborted', signal.reason))
@@ -460,7 +480,8 @@ export function createSolverClient(spawn: Spawn = spawnWorker): SolverClient {
         reject(new SolverError('invalid'))
         return
       }
-      const spare = parsed.kind === 'generate' ? generator.spare(parsed.difficulty) : undefined
+      const spare =
+        parsed.kind === 'generate' && !pinned ? generator.spare(parsed.difficulty) : undefined
       if (spare !== undefined) {
         resolve(decode(task.kind, new Uint8Array(spare)))
         return
@@ -480,7 +501,7 @@ export function createSolverClient(spawn: Spawn = spawnWorker): SolverClient {
         },
       }
       if (parsed.kind === 'generate') {
-        cancel = generator.run(lane, parsed, timeoutMs, settle)
+        cancel = generator.run(lane, parsed, timeoutMs, settle, pinned)
         return
       }
       const job: Job = { request: parsed, transfer, timeoutMs, ...settle }

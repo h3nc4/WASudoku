@@ -20,6 +20,7 @@ import {
   type Board,
   type BoardMove,
   boardsEqual,
+  boardToString,
   candidatesAt,
   centersAt,
   changedCells,
@@ -49,6 +50,7 @@ import {
   isWrongAt,
   solveBlock,
 } from './guards'
+import type { Analysis } from './score'
 import {
   boardOf,
   type Game,
@@ -58,6 +60,7 @@ import {
   playOf,
   type State,
 } from './state'
+import type { WinRecord } from './stats'
 import type { CauseCell, Hint, Step } from './steps'
 import { currentStep, walkBoard, walkCandidates } from './walkthrough'
 
@@ -67,7 +70,9 @@ export { toCellIndex } from '../geometry'
 export { DIFFICULTIES, type Difficulty, isDifficulty } from '../pool'
 export type { MessageId, Tone } from './effects'
 export type { SolveBlock } from './guards'
+export { type PrintView, selectPrintView } from './print'
 export { INPUT_MODES, type InputMode, type Mode, type State } from './state'
+export type { WinRecord } from './stats'
 export type { CauseCell, CellDigit, Hint, Step, Technique } from './steps'
 
 /** Mistakes the status bar counts against, a limit it shows without enforcing. */
@@ -131,7 +136,9 @@ function hintCells(hint: Hint | null): {
 } {
   if (hint === null) return { cause: NO_ROLES, target: NO_CELLS }
   if (hint.kind !== 'step') return { cause: NO_ROLES, target: new Set([hint.index]) }
+  if (hint.stage === 'technique') return { cause: NO_ROLES, target: NO_CELLS }
   const { cause, placements, eliminations } = hint.step
+  if (hint.stage === 'pattern') return { cause: rolesOf(cause), target: NO_CELLS }
   // A placement is the news, and its incidental eliminations are left unmarked.
   return {
     cause: rolesOf(cause),
@@ -176,7 +183,9 @@ function layerOf(game: Game): Layer {
   return {
     board,
     notes: ownNotes(board),
-    eliminated: struck(hint?.kind === 'step' ? hint.step.eliminations : []),
+    eliminated: struck(
+      hint?.kind === 'step' && hint.stage === 'move' ? hint.step.eliminations : [],
+    ),
     cause,
     placed: NO_CELLS,
     target,
@@ -363,7 +372,11 @@ export function selectControls(state: State): Controls {
 
 /** The difficulty a generate in flight is for, which the selection screen marks. */
 export const selectGenerating = ({ pending }: State): Difficulty | null =>
-  pending?.task === 'generate' ? pending.difficulty : null
+  pending?.task === 'generate' && pending.daily === undefined ? pending.difficulty : null
+
+/** True while a daily puzzle is being generated, which the daily entry marks as busy. */
+export const selectGeneratingDaily = ({ pending }: State): boolean =>
+  pending?.task === 'generate' && pending.daily !== undefined
 
 export interface StatusView {
   readonly difficulty: Difficulty | null
@@ -396,14 +409,50 @@ export function selectSeconds(state: State, now: number): number {
 export interface WinView {
   readonly difficulty: Difficulty | null
   readonly mistakes: number
+  readonly daily: string | null
 }
 
 /** The win dialog, held back while an offered puzzle asks first. */
 export function selectWin(state: State): WinView | null {
   const { game } = state
   if (game.mode !== 'won' || state.offer !== null) return null
-  return { difficulty: game.play.difficulty, mistakes: game.play.mistakes }
+  return { difficulty: game.play.difficulty, mistakes: game.play.mistakes, daily: game.play.daily }
 }
+
+/** The solved puzzle for the statistics, or null while playing and for a puzzle without a difficulty. */
+export function selectWinRecord({ game }: State): WinRecord | null {
+  if (game.mode !== 'won') return null
+  const { play } = game
+  const { difficulty } = play
+  if (difficulty === null) return null
+  return {
+    puzzle: boardToString(play.puzzle),
+    difficulty,
+    // A won clock is stopped, so no moment of the page changes what it reads.
+    seconds: elapsedSeconds(play.clock, 0),
+    mistakes: play.mistakes,
+    hints: play.hints,
+    daily: play.daily,
+  }
+}
+
+export type { Analysis }
+
+const readingOf = (state: State): Analysis | null => {
+  const play = playOf(state.game)
+  const { reading } = state
+  return play !== null && reading?.puzzle === boardToString(play.puzzle) ? reading.analysis : null
+}
+
+/** What the win dialog shows of the puzzle just solved, once the solver has read it. */
+export const selectWinAnalysis = (state: State): Analysis | null =>
+  state.game.mode === 'won' ? readingOf(state) : null
+
+/** What the dialog after a validation shows of a typed-in puzzle, until the player closes it. */
+export const selectCustomAnalysis = (state: State): Analysis | null =>
+  state.game.mode === 'playing' && state.game.play.difficulty === null && !state.reading?.seen
+    ? readingOf(state)
+    : null
 
 export interface OfferView {
   readonly puzzle: string

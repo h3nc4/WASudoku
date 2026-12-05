@@ -22,6 +22,7 @@
 @import './tokens.css';
 @import './board.css';
 @import './controls.css';
+@import './print.css';
 
 @source '../pages';
 @source '../layouts';

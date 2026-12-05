@@ -24,7 +24,7 @@ import { cell, expect, PUZZLE, savedGame, test } from './fixtures'
 
 const R1C3 = 2
 const SHORT = { width: 360, height: 780 }
-const TALL = { width: 1920, height: 1080 }
+const TALL = { width: 1920, height: 1200 }
 const COPIED = /Board exported to clipboard\.|Failed to copy to clipboard\./
 const newPuzzle = (page: Page) => page.getByRole('button', { name: 'New Puzzle' })
 
@@ -37,7 +37,7 @@ async function makeProgress(page: Page) {
 test('choosing from a menu hands focus back to its button', async ({ page, open }) => {
   await open({ game: savedGame() })
   await newPuzzle(page).click()
-  await page.getByRole('menuitem', { name: 'Hard' }).click()
+  await page.getByRole('menuitem', { name: 'Hard', exact: true }).click()
   await expect(page.locator('[data-status="difficulty"]')).toHaveText('Hard')
   await expect(newPuzzle(page)).toBeFocused()
   await page.locator('#share-button').click()
@@ -59,7 +59,7 @@ test('a shared link over a game warns of the replaced board and holds focus', as
   await expect(offer.getByRole('button', { name: 'Not now' })).toBeFocused()
 })
 
-test('a toast is a status, and stays on screen over a dialog opened after it', async ({
+test('a toast is a status or an alert, and stays on screen over a dialog opened after it', async ({
   page,
   open,
 }) => {
@@ -67,13 +67,16 @@ test('a toast is a status, and stays on screen over a dialog opened after it', a
   await makeProgress(page)
   await page.locator('#share-button').click()
   await page.getByRole('menuitem', { name: 'Copy board as text' }).click()
-  const toast = page.getByRole('status').filter({ hasText: COPIED })
+  // A copy that the browser refuses raises an error toast, which speaks as an alert.
+  const spoken = (scope: Pick<Page, 'getByRole'>) =>
+    scope.getByRole('status').or(scope.getByRole('alert')).filter({ hasText: COPIED })
+  const toast = spoken(page)
   await expect(toast).toBeVisible()
   await newPuzzle(page).click()
   await page.getByRole('menuitem', { name: 'Easy' }).click()
   const confirm = page.getByRole('alertdialog', { name: 'Abandon current game?' })
   await expect(confirm).toBeVisible()
-  await expect(confirm.getByRole('status').filter({ hasText: COPIED })).toBeVisible()
+  await expect(spoken(confirm)).toBeVisible()
 })
 
 test('the New Puzzle menu opens below again once the window grows', async ({ page, open }) => {

@@ -20,6 +20,7 @@ import {
   type Board,
   candidatesAt,
   centersAt,
+  isBoardFull,
   isGiven,
   type MarkKind,
   toggleMark,
@@ -78,6 +79,15 @@ export const isSolved = (board: Board, solution: Board): boolean =>
   CELLS.every((index) => {
     const digit = valueAt(solution, index)
     return digit !== null && valueAt(board, index) === digit
+  })
+
+/** A full grid without a clash that keeps every clue of the puzzle, so it can be its solution. */
+export const isSolutionFor = (puzzle: Board, solution: Board): boolean =>
+  isBoardFull(solution) &&
+  conflicts(solution).size === 0 &&
+  CELLS.every((index) => {
+    const clue = valueAt(puzzle, index)
+    return clue === null || clue === valueAt(solution, index)
   })
 
 /** A digit the player placed that disagrees with the solution. */

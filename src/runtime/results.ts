@@ -110,12 +110,13 @@ function validated(id: number, result: Wire.ValidateResult): Reply {
       return failed(id, result.error)
     case 'unique': {
       const solution = toBoard(result.solution)
-      return solution === null ? failed(id, OUT_OF_RANGE) : { type: 'validated', id, solution }
+      if (solution === null) return failed(id, OUT_OF_RANGE)
+      return { type: 'validated', id, verdict: { kind: 'unique', solution } }
     }
     case 'unsolvable':
     case 'several':
     case 'conflict':
-      return { type: 'validated', id, solution: null }
+      return { type: 'validated', id, verdict: { kind: result.kind } }
   }
 }
 
@@ -161,7 +162,10 @@ export function runTask(
     }
     case 'generate':
       return client
-        .run({ kind: 'generate', difficulty: task.difficulty, seed: seed() }, options)
+        .run(
+          { kind: 'generate', difficulty: task.difficulty, seed: task.seed ?? seed() },
+          task.seed === undefined ? options : { ...options, pinned: true },
+        )
         .then((decoded) => ({ kind: 'generate', decoded }))
   }
 }
@@ -182,6 +186,18 @@ export function toReply(id: number, answer: Answer): Reply {
         ? generated(id, answer.decoded.result)
         : failed(id, answer.decoded.error)
   }
+}
+
+/** The analysis of a puzzle the game asked for, or null when the solver had no steps to give. */
+export async function toAnalysed(puzzle: string, answer: Answer): Promise<SystemEvent | null> {
+  if (answer.kind !== 'solve' || !answer.decoded.ok) return null
+  const { result } = answer.decoded
+  const board = parseBoard(puzzle)
+  const mapped = result.kind === 'error' ? null : toSolveResult(result.steps, result.solution)
+  if (board === null || mapped === null) return null
+  // Scoring loads on the first answer, so a first visit never pays for it.
+  const { analyseSolve } = await import('../core/game/score')
+  return { type: 'analysed', puzzle, analysis: analyseSolve(board, mapped) }
 }
 
 /** A puzzle for the pool from the background lane, rejecting with the reason when there is none. */

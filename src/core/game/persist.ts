@@ -16,7 +16,7 @@
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { EMPTY_BOARD } from '../board'
+import { EMPTY_BOARD, isBoardEmpty } from '../board'
 import { clockFromSeconds, elapsedSeconds } from '../clock'
 import {
   type Loaded,
@@ -29,13 +29,15 @@ import {
   writeMetrics,
   writePool,
 } from '../codec/storage'
+import { startHistory } from '../history'
 import { EMPTY_POOL, type Pool } from '../pool'
+import { isSolutionFor } from '../rules'
 import type { Effect, Outcome } from './effects'
 import type { LoadedSlices } from './events'
 import { settlePlay } from './session'
 import { type Game, newPlay, playOf, SELECTING, type State } from './state'
 
-const ZERO_METRICS: Metrics = { timer: 0, mistakes: 0 }
+const ZERO_METRICS: Metrics = { timer: 0, mistakes: 0, hints: 0 }
 
 /** The game as storage keeps it, or null on the selection screen, which is never saved. */
 export function savedGame({ game }: State): SavedGame | null {
@@ -43,23 +45,29 @@ export function savedGame({ game }: State): SavedGame | null {
     case 'selecting':
       return null
     case 'entering':
-      return { history: game.history, puzzle: EMPTY_BOARD, solution: null, difficulty: null }
+      return {
+        history: game.history,
+        puzzle: EMPTY_BOARD,
+        solution: null,
+        difficulty: null,
+        daily: null,
+      }
     case 'playing':
     case 'won':
     case 'walkthrough': {
-      const { history, puzzle, difficulty } = game.play
+      const { history, puzzle, difficulty, daily } = game.play
       const solution = game.mode === 'walkthrough' ? game.walk.solution : game.play.solution
-      return { history, puzzle, solution, difficulty }
+      return { history, puzzle, solution, difficulty, daily }
     }
   }
 }
 
-/** The clock in whole seconds and the mistakes, zero for a puzzle being typed in. */
+/** The clock in whole seconds, the mistakes and the hints, zero for a puzzle being typed in. */
 export function savedMetrics({ game }: State, now: number): Metrics {
   const play = playOf(game)
   return play === null
     ? ZERO_METRICS
-    : { timer: elapsedSeconds(play.clock, now), mistakes: play.mistakes }
+    : { timer: elapsedSeconds(play.clock, now), mistakes: play.mistakes, hints: play.hints }
 }
 
 /** The text a save effect writes for its key, read off the state at the moment it runs. */
@@ -97,10 +105,19 @@ const corruptKey = (
 ): Effect[] =>
   loaded.status === 'corrupt' ? [{ kind: 'corrupt', key, reason: loaded.reason }] : []
 
-/** A saved game always resumes in play, a typed-in puzzle included, as the build it replaces does. */
+/** A saved game resumes in play only with a solution that fits its puzzle. Any other is typed in again and validated on Start. */
 function resumed(saved: SavedGame, metrics: Metrics): Game {
-  const play = newPlay(saved.puzzle, saved.history, saved.solution, saved.difficulty)
-  return settlePlay({ ...play, clock: clockFromSeconds(metrics.timer), mistakes: metrics.mistakes })
+  if (saved.solution === null || !isSolutionFor(saved.puzzle, saved.solution)) {
+    const history = isBoardEmpty(saved.puzzle) ? saved.history : startHistory(saved.puzzle)
+    return { mode: 'entering', history }
+  }
+  const play = newPlay(saved.puzzle, saved.history, saved.solution, saved.difficulty, saved.daily)
+  return settlePlay({
+    ...play,
+    clock: clockFromSeconds(metrics.timer),
+    mistakes: metrics.mistakes,
+    hints: metrics.hints,
+  })
 }
 
 /** Builds the starting state from storage. A corrupt key costs only itself, and a legacy game is rewritten. */

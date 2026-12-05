@@ -552,6 +552,59 @@ describe('createSolverClient', () => {
       await expect(client.run(generate, background)).resolves.toEqual(puzzle(2))
     })
 
+    describe('pinned to its own seed', () => {
+      const pinned = { pinned: true } as const
+
+      it('races no copy on the background worker', async () => {
+        const run = client.run(generate, pinned)
+        expect(workers).toHaveLength(1)
+        expect(worker(0).last).toEqual({ v, id: worker(0).last.id, ...generate })
+        worker(0).answer(bytes(1))
+        await expect(run).resolves.toEqual(puzzle(1))
+        expect(workers).toHaveLength(1)
+      })
+
+      it('takes no spare from an earlier race, which stays for the next caller', async () => {
+        const first = client.run(generate)
+        worker(1).answer(bytes(2))
+        await first
+        worker(0).answer(bytes(1))
+        const run = client.run(generate, pinned)
+        expect(worker(0).last).toEqual({ v, id: worker(0).last.id, ...generate })
+        worker(0).answer(bytes(3))
+        await expect(run).resolves.toEqual(puzzle(3))
+        await expect(client.run(generate, background)).resolves.toEqual(puzzle(1))
+      })
+
+      it('keeps the result of its seed and hands a refill the refill result', async () => {
+        const refill = client.run(generate, background)
+        const run = client.run(other, pinned)
+        const waiting = watch(run)
+        worker(0).answer(bytes(1))
+        await expect(refill).resolves.toEqual(puzzle(1))
+        expect(await waiting()).toBe(false)
+        worker(1).answer(bytes(2))
+        await expect(run).resolves.toEqual(puzzle(2))
+      })
+
+      it('leaves its result to its own caller when another waits on the same difficulty', async () => {
+        const run = client.run(other, pinned)
+        const plain = client.run(generate)
+        const plainDone = watch(plain)
+        worker(0).answer(bytes(1))
+        await expect(run).resolves.toEqual(puzzle(1))
+        expect(await plainDone()).toBe(false)
+      })
+
+      it('rejects when aborted, and no later result reaches anyone', async () => {
+        const controller = new AbortController()
+        const aborted = outcome(client.run(generate, { ...pinned, signal: controller.signal }))
+        controller.abort()
+        await expect(aborted).resolves.toEqual(failure('aborted'))
+        expect(worker(0).terminate).toHaveBeenCalledOnce()
+      })
+    })
+
     it('rejects a refill with disposed while its unit runs on the foreground worker', async () => {
       const refill = outcome(client.run(generate, background))
       const foreground = client.run(other)

@@ -149,7 +149,7 @@ describe('stateAttributes', () => {
     expect(names).not.toContain('id')
     expect(names).not.toContain('tabindex')
     expect(Object.fromEntries(stateAttributes(0, { value: 5, given: true }))).toMatchObject({
-      'aria-label': 'R1C1, 5, given',
+      'aria-label': 'Row 1, column 1, digit 5, given',
       'aria-readonly': 'true',
       'data-peer': undefined,
       'data-flash': undefined,

@@ -50,7 +50,7 @@ describe('startRuntime', () => {
 
   it('offers a linked puzzle and drops it from the address', () => {
     const { runtime, deps } = start({}, `https://wasudoku.h3nc4.com/?p=${PUZZLE}#top`)
-    expect(runtime.store.select(selectOffer)()?.puzzle).toBe(PUZZLE)
+    expect(runtime.store.select(selectOffer)()?.puzzle).toBe(PUZZLE.replaceAll('0', '.'))
     expect(deps.history.replaceState).toHaveBeenCalledWith(
       { kept: true },
       '',

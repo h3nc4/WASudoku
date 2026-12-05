@@ -21,6 +21,7 @@ import type { Hint, Step, Technique } from '../game/steps'
 import { boxOf, colOf, rowOf } from '../geometry'
 import { formatCell } from './format'
 import { EN } from './grammar'
+import { HINT_STAGE_TEXT } from './messages'
 
 /** The player's name of each technique. */
 export const TECHNIQUE_NAMES: Readonly<Record<Technique, string>> = {
@@ -348,7 +349,9 @@ export function explainHint(hint: Hint): string {
     case 'reveal':
       return `No logical technique applies here. Cell ${formatCell(hint.index)} is ${String(hint.digit)}.`
     case 'step':
-      return explainStep(hint.step)
+      if (hint.stage === 'technique')
+        return HINT_STAGE_TEXT.technique(techniqueName(hint.step.technique))
+      return hint.stage === 'pattern' ? HINT_STAGE_TEXT.pattern : explainStep(hint.step)
   }
 }
 

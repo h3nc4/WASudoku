@@ -18,15 +18,19 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { boardToString, parseBoard } from '../core/board'
+import { type Board, boardToString, parseBoard } from '../core/board'
 import type * as Wire from '../core/codec/wire.types'
+import { analyseSolve } from '../core/game/score'
+import type { SolveResult } from '../core/game/steps'
 import { cellsOf, decoded, fakeSolver } from '../test/runtime-fakes'
 import {
+  type Answer,
   cellsToString,
   generatePooled,
   OUT_OF_RANGE,
   runTask,
   stringToCells,
+  toAnalysed,
   toReply,
   toSolveResult,
   toStep,
@@ -100,6 +104,36 @@ describe('toSolveResult', () => {
   })
 })
 
+describe('toAnalysed', () => {
+  it('names the puzzle the steps belong to and scores them', async () => {
+    const answer = { kind: 'solve', decoded: solved([W_WING_STEP]) } as const
+    const mapped = toSolveResult([W_WING_STEP], cellsOf(SOLUTION)) as SolveResult
+    expect(await toAnalysed(PUZZLE, answer)).toEqual({
+      type: 'analysed',
+      puzzle: PUZZLE,
+      analysis: analyseSolve(parseBoard(PUZZLE) as Board, mapped),
+    })
+  })
+
+  it('has no event for a puzzle string that is no board', async () => {
+    expect(await toAnalysed('x', { kind: 'solve', decoded: solved([]) })).toBeNull()
+  })
+
+  const refusals: [string, Answer][] = [
+    [
+      'an answer to another task',
+      { kind: 'validate', decoded: decoded<Wire.ValidateResult>({ kind: 'unsolvable' }) },
+    ],
+    ['bytes that failed to decode', { kind: 'solve', decoded: { ok: false, error: 'range' } }],
+    ['a refusal', { kind: 'solve', decoded: decoded(REFUSED) }],
+    ['a solution out of range', { kind: 'solve', decoded: solved([], BAD_CELLS) }],
+  ]
+
+  it.each(refusals)('has no event for %s', async (_, answer) => {
+    expect(await toAnalysed(PUZZLE, answer)).toBeNull()
+  })
+})
+
 describe('toReply', () => {
   it('answers a solve with the mapped steps and solution', () => {
     const reply = toReply(3, { kind: 'solve', decoded: solved([W_WING_STEP]) })
@@ -151,18 +185,22 @@ describe('toReply', () => {
       kind: 'validate',
       decoded: decoded({ kind: 'unique', solution: cellsOf(SOLUTION) }),
     })
-    expect(reply).toEqual({ type: 'validated', id: 4, solution: parseBoard(SOLUTION) })
+    expect(reply).toEqual({
+      type: 'validated',
+      id: 4,
+      verdict: { kind: 'unique', solution: parseBoard(SOLUTION) },
+    })
   })
 
   it.each([
     { kind: 'unsolvable' },
     { kind: 'several' },
     { kind: 'conflict', cells: [0, 1] },
-  ] as const)('refuses a $kind board with a null solution', (result) => {
+  ] as const)('refuses a $kind board with its reason', (result) => {
     expect(toReply(5, { kind: 'validate', decoded: decoded(result) })).toEqual({
       type: 'validated',
       id: 5,
-      solution: null,
+      verdict: { kind: result.kind },
     })
   })
 
@@ -204,6 +242,22 @@ describe('runTask', () => {
     const answer = await runTask(solver, task, () => 9, options)
     expect(solver.calls).toEqual([{ task: sent, options }])
     expect(answer).toEqual({ kind, decoded: decoded({ kind: 'several' }) })
+  })
+
+  it('sends a generate with a seed as it is, pinned so no other result stands in for it', async () => {
+    const solver = fakeSolver(() => Promise.resolve(decoded({ kind: 'several' })))
+    await runTask(
+      solver,
+      { kind: 'generate', difficulty: 'hard', seed: 20261203 },
+      () => 9,
+      options,
+    )
+    expect(solver.calls).toEqual([
+      {
+        task: { kind: 'generate', difficulty: 'hard', seed: 20261203 },
+        options: { lane: 'foreground', pinned: true },
+      },
+    ])
   })
 })
 

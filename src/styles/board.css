@@ -179,6 +179,21 @@
     --ring-width: 2px;
   }
 
+  /* High contrast thickens each ring, so a state reads from its outline as well as its fill. */
+  :root[data-contrast='high'] .c:is([aria-selected='true'], [data-target], :focus) {
+    --ring-width: 3px;
+  }
+
+  :root[data-contrast='high'] .c[data-cause] {
+    --ring-width: 2.5px;
+  }
+
+  /* A dashed line marks the same digit without colour, for a player who cannot tell the washes apart. */
+  :root[data-highlight='safe'] .c[data-same] {
+    outline: 1.5px dashed var(--ink);
+    outline-offset: -3px;
+  }
+
   /* Red on the dark highlighter clears 4.5:1 with no margin, so a selected wrong cell in dark keeps bare paper. */
   :root:not([data-theme='light']) .c[aria-selected='true'][aria-invalid='true']::before {
     opacity: 0;

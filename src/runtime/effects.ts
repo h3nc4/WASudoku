@@ -24,7 +24,7 @@ import type { State } from '../core/game/state'
 import { SolverError } from '../solver/client'
 import type { Cancel, RuntimeDeps } from './deps'
 import { createRefill, type Refill } from './refill'
-import { generatePooled, runTask, toReply } from './results'
+import { generatePooled, runTask, toAnalysed, toReply } from './results'
 import { writeKey } from './storage'
 
 export interface Effects {
@@ -50,6 +50,7 @@ export function createEffects(
   const idleSaves = new Map<StorageKey, Cancel>()
   const requests = new Map<number, AbortController>()
   const flashes = new Set<Cancel>()
+  const analyses = new Set<AbortController>()
   const corrupted = new Set<StorageKey>()
   let tick: Cancel | null = null
   let disposed = false
@@ -111,6 +112,23 @@ export function createEffects(
     )
   }
 
+  function analyse(puzzle: string): void {
+    const controller = new AbortController()
+    analyses.add(controller)
+    const options = { signal: controller.signal, lane: 'background' } as const
+    runTask(deps.solver, { kind: 'solve', puzzle }, deps.seed, options).then(
+      async (answer) => {
+        analyses.delete(controller)
+        const event = await toAnalysed(puzzle, answer)
+        if (event !== null) send(event)
+      },
+      (error: unknown) => {
+        analyses.delete(controller)
+        if (rejection(error) !== null) deps.log.error('Puzzle analysis failed:', error)
+      },
+    )
+  }
+
   function copy(text: string, message: Extract<Effect, { kind: 'copy' }>['message']): void {
     const { clipboard } = deps
     if (clipboard === undefined) {
@@ -156,6 +174,9 @@ export function createEffects(
       case 'solver':
         solve(effect.id, effect.task)
         return
+      case 'analyse':
+        analyse(effect.puzzle)
+        return
       case 'cancel':
         requests.get(effect.id)?.abort()
         requests.delete(effect.id)
@@ -192,7 +213,8 @@ export function createEffects(
       for (const cancel of [...idleSaves.values(), ...flashes]) cancel()
       idleSaves.clear()
       flashes.clear()
-      for (const controller of requests.values()) controller.abort()
+      for (const controller of [...requests.values(), ...analyses]) controller.abort()
+      analyses.clear()
       requests.clear()
       refill.dispose()
     },

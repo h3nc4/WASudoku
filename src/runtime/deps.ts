@@ -39,7 +39,7 @@ export interface ClipboardPort {
 }
 
 /** Messages only the runtime raises, which the core has no id for. */
-export type RuntimeMessageId = 'copyFailed' | 'clipboardUnavailable'
+export type RuntimeMessageId = 'copyFailed' | 'pasteFailed' | 'clipboardUnavailable'
 
 export type ToastId = MessageId | RuntimeMessageId
 

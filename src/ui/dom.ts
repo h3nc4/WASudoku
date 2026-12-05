@@ -74,6 +74,12 @@ export function shallowEqual<T extends object>(a: T, b: T): boolean {
   )
 }
 
+/** Compares two optional flat records, a missing one equal only to another missing one. */
+export const sameOrNull =
+  <T extends object>() =>
+  (a: T | null, b: T | null): boolean =>
+    a === null || b === null ? a === b : shallowEqual(a, b)
+
 /** Gathers listeners and watchers, and removes them all at once. */
 export class Disposer {
   private readonly controller = new AbortController()

@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NOTICES } from '../core/text/messages'
 import { harness, mountPage, playing } from '../test/app-page'
 import { fakeSolver } from '../test/runtime-fakes'
+import { fakeStatsPorts } from '../test/stats-ports'
 import { mountApp, SERVICE_WORKER_URL, startApp, updatePorts } from './app'
 import { createToaster } from './toast'
 
@@ -58,6 +59,7 @@ describe('mountApp', () => {
       toaster,
       address: { search: new URL(href).search, href },
       history,
+      stats: fakeStatsPorts(),
     })
     dispose = () => {
       unmount()
@@ -160,6 +162,35 @@ describe('startApp', () => {
     stop()
     byId('custom-button').click()
     expect(byId('start-button').hidden).toBe(true)
+  })
+})
+
+describe('startApp statistics', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    history.replaceState(null, '', '/')
+  })
+
+  it('loads the dialog on demand and exports the page statistics as a download', async () => {
+    stubLayout()
+    mountPage()
+    localStorage.clear()
+    const create = vi.fn(() => 'blob:stats')
+    vi.stubGlobal(
+      'URL',
+      Object.assign(class extends URL {}, { createObjectURL: create, revokeObjectURL: vi.fn() }),
+    )
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+    const stop = startApp(window, fakeSolver())
+    byId('stats-button').click()
+    await vi.waitFor(() => {
+      expect((byId('stats-dialog') as HTMLDialogElement).open).toBe(true)
+    })
+    document.querySelector<HTMLElement>('[data-action="export-stats"]')?.click()
+    expect(create).toHaveBeenCalledOnce()
+    expect(click).toHaveBeenCalledOnce()
+    click.mockRestore()
+    stop()
   })
 })
 

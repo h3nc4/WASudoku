@@ -16,8 +16,8 @@
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { isBoardString } from '../board'
 import { parsePairs, parseQuery, serializeQuery, splitHref } from './query'
+import { parsePuzzleText } from './text'
 
 /** Query parameter that holds a shared puzzle. */
 export const SHARE_PARAM = 'p'
@@ -28,10 +28,11 @@ export const SHARE_PARAM = 'p'
 export const buildShareUrl = (puzzle: string, href: string): string =>
   `${splitHref(href).base}?${serializeQuery([[SHARE_PARAM, puzzle]])}`
 
-/** Reads a valid puzzle from a query string, or null when absent or malformed. */
+/** Reads a puzzle from a query string in any form the text parser takes, or null when absent or malformed. */
 export function readSharedPuzzle(search: string): string | null {
   const value = parseQuery(search).find(([name]) => name === SHARE_PARAM)?.[1]
-  return value !== undefined && isBoardString(value) ? value : null
+  const parsed = value === undefined ? null : parsePuzzleText(value)
+  return parsed?.ok === true ? parsed.puzzle : null
 }
 
 /** Returns the given address without the shared puzzle parameter. */

@@ -22,12 +22,15 @@ import {
   finderRows,
   LOGIC,
   ORDER,
+  SCORE,
+  scoreRows,
   SEARCH,
   SOLVER_INTRO,
   SOLVER_META,
 } from '../pages-data/solver'
 
 const rows = finderRows()
+const weights = scoreRows()
 ---
 
 <Article meta={SOLVER_META}>
@@ -65,6 +68,29 @@ const rows = finderRows()
   <h2 id={SEARCH.id}>{SEARCH.heading}</h2>
   {SEARCH.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
   <p><a href={BACKTRACKING_LINK.href}>{BACKTRACKING_LINK.label}</a> has an example board.</p>
+
+  <h2 id={SCORE.id}>{SCORE.heading}</h2>
+  {SCORE.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Technique</th>
+        <th scope="col">Weight</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        weights.map((row) => (
+          <tr>
+            <td>
+              <a href={row.href}>{row.label}</a>
+            </td>
+            <td>{row.weight}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
 
   <p><a class="play" href="/">Open WASudoku</a></p>
 </Article>

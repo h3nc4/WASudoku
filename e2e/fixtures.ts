@@ -86,6 +86,13 @@ export async function readTimer(page: Page): Promise<number> {
   return minutes * 60 + seconds
 }
 
+/** Closes the analysis a typed-in puzzle opens once it validates, which starts play. */
+export async function closeAnalysis(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Puzzle analysis' })
+  await dialog.getByRole('button', { name: 'Start playing' }).click()
+  await expect(dialog).toBeHidden()
+}
+
 /** Dispatches a paste with its own data, which the board reads without a clipboard permission. */
 export async function paste(target: Locator, text: string) {
   await target.evaluate((element, data) => {
@@ -153,8 +160,9 @@ export const test = base.extend<Fixtures, { site: string }>({
   },
 })
 
+/** The start of a cell's accessible name, which spells out its row and column. */
 export const cellName = (index: number): string =>
-  `R${Math.floor(index / ROW) + 1}C${(index % ROW) + 1}`
+  `Row ${Math.floor(index / ROW) + 1}, column ${(index % ROW) + 1}`
 
 export { expect }
 export {

@@ -135,9 +135,20 @@ const historyBindings: Binding[] = HISTORY_KEYS.map(({ key, shift, command }) =>
   action: actionOf(command),
 }))
 
+/** The keys that jump along the board, which the grid binding answers and the keymap never sees. */
+const JUMPS: readonly Binding[] = [
+  { chord: ['Home'], action: 'Move to the start of the row' },
+  { chord: ['End'], action: 'Move to the end of the row' },
+  { chord: [MODIFIER, 'Home'], action: 'Move to the first cell' },
+  { chord: [MODIFIER, 'End'], action: 'Move to the last cell' },
+  { chord: ['PageUp'], action: 'Move up three rows' },
+  { chord: ['PageDown'], action: 'Move down three rows' },
+]
+
 /** The list the shortcuts dialog shows, read off the keymap's own tables. */
 export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
   { title: 'On a selected cell', rows: rowsOf(fromMap(GRID_KEYS)) },
+  { title: 'Moving along the board', rows: rowsOf(JUMPS) },
   {
     title: 'Anywhere',
     rows: rowsOf([

@@ -20,8 +20,10 @@
 import { inject, vi } from 'vitest'
 
 import { PUZZLE, savedGame, SOLUTION } from '../../e2e/saves'
-import { parseBoard } from '../core/board'
-import type { State } from '../core/game/state'
+import { boardToString, parseBoard } from '../core/board'
+import type { Digit } from '../core/digits'
+import { analyseSolve } from '../core/game/score'
+import { playOf, type State } from '../core/game/state'
 import type { SolveResult, Step } from '../core/game/steps'
 import { toCellIndex } from '../core/geometry'
 import { loadSlices } from '../runtime/storage'
@@ -33,16 +35,15 @@ export { solvedExcept, STORAGE_KEYS } from '../../e2e/saves'
 
 /** jsdom lacks the modal and popover methods, so these stand in, as an engine would act. */
 function stubTopLayer(doc: Document): void {
-  for (const dialog of doc.querySelectorAll('dialog')) {
-    dialog.showModal = () => {
-      dialog.setAttribute('open', '')
-    }
-    dialog.close = (value?: string) => {
-      if (!dialog.open) return
-      if (value !== undefined) dialog.returnValue = value
-      dialog.removeAttribute('open')
-      dialog.dispatchEvent(new Event('close'))
-    }
+  // On the prototype, so a dialog built after the mount, as the analysis view does, has them too.
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close = function close(value?: string) {
+    if (!this.open) return
+    if (value !== undefined) this.returnValue = value
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
   }
   for (const element of doc.querySelectorAll<HTMLElement>('[popover]')) {
     const toggle = (open: boolean) => {
@@ -134,6 +135,44 @@ export function answerSolve(test: Harness, steps: readonly Step[] = STEPS): void
   if (id === undefined || solution === null) throw new Error('no solve is pending')
   const result: SolveResult = { steps, solution }
   test.store.dispatch({ type: 'solved', id, result })
+}
+
+/** A step of one technique that places nothing, enough to be counted. */
+export const stepOf = (technique: Step['technique']): Step => ({
+  technique,
+  placements: [],
+  eliminations: [],
+  cause: [],
+})
+
+/** Answers a request to analyse the puzzle in play, as the solver would with these steps. */
+export function answerAnalysis(test: Harness, steps: readonly Step[]): void {
+  const play = playOf(test.state().game)
+  const solution = parseBoard(SOLUTION)
+  if (play === null || solution === null) throw new Error('no game to analyse')
+  test.store.dispatch({
+    type: 'analysed',
+    puzzle: boardToString(play.puzzle),
+    analysis: analyseSolve(play.puzzle, { steps, solution }),
+  })
+}
+
+/** Enters the custom grid and types every given of PUZZLE into it, as a player would. */
+export function typePuzzle(test: Harness): void {
+  test.store.dispatch({ type: 'enterCustom' })
+  Array.from(PUZZLE).forEach((char, index) => {
+    if (char === '0') return
+    test.store.dispatch({ type: 'select', index: at(index) })
+    test.store.dispatch({ type: 'digit', digit: Number(char) as Digit })
+  })
+}
+
+/** Answers the pending validation as the solver would for a puzzle with one solution. */
+export function answerValidation(test: Harness): void {
+  const id = test.state().pending?.id
+  const solution = parseBoard(SOLUTION)
+  if (id === undefined || solution === null) throw new Error('no validation is pending')
+  test.store.dispatch({ type: 'validated', id, verdict: { kind: 'unique', solution } })
 }
 
 /** The id of the request the player waits on. */

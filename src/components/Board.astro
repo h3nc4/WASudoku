@@ -16,6 +16,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { A11Y } from '../core/text/a11y'
 import BoardCells from './BoardCells.astro'
 import Button from './Button.astro'
 import Icon from './Icon.astro'
@@ -31,7 +32,16 @@ const rows = boardRows(Astro.props.cells)
 {/* One tab stop for the grid. Arrow keys move inside it, and each cell's label states its contents. */}
 {/* A space parts each note glyph, so the visible digits read as words inside the cell's name. */}
 <div class="relative">
-  <div role="grid" id="board" class="board" aria-label="Sudoku board">
+  <p id="board-help" class="sr-only">{A11Y.board.help}</p>
+  <div
+    role="grid"
+    id="board"
+    class="board"
+    aria-label={A11Y.board.label}
+    aria-describedby="board-help"
+    aria-rowcount="9"
+    aria-colcount="9"
+  >
     <BoardCells rows={rows} />
   </div>
   <div class="pause-overlay" id="pause-overlay" hidden>

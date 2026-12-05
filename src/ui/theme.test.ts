@@ -20,12 +20,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { pageStorage } from '../runtime/storage'
 import {
+  applyOption,
   applyTheme,
   bindThemeToggle,
+  DISPLAY_OPTIONS,
+  isOptionOn,
   readTheme,
   THEME_KEY,
   THEME_SCRIPT,
   THEME_SCRIPT_HASH,
+  toggleOption,
   toggleTheme,
 } from './theme'
 
@@ -101,6 +105,106 @@ describe('the head script', () => {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(THEME_SCRIPT))
     const base64 = btoa(String.fromCharCode(...new Uint8Array(digest)))
     expect(THEME_SCRIPT_HASH).toBe(`'sha256-${base64}'`)
+  })
+})
+
+describe('the head script and the display options', () => {
+  const { contrast, highlight } = DISPLAY_OPTIONS
+
+  const prefers = (more: boolean) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('contrast') && more,
+    }))
+  }
+
+  beforeEach(() => {
+    delete root.dataset['theme']
+    delete root.dataset['contrast']
+    delete root.dataset['highlight']
+    localStorage.clear()
+    sessionStorage.clear()
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    delete root.dataset['theme']
+    delete root.dataset['contrast']
+    delete root.dataset['highlight']
+  })
+
+  it('opens with neither option on, and with storage refused', () => {
+    prefers(false)
+    runHeadScript()
+    expect(root.dataset['contrast']).toBeUndefined()
+    expect(root.dataset['highlight']).toBeUndefined()
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError')
+    })
+    runHeadScript()
+    expect(root.dataset['contrast']).toBeUndefined()
+  })
+
+  it('sets each option the player stored, and nothing for a value it does not know', () => {
+    prefers(false)
+    saved.setItem(contrast.key, 'high')
+    saved.setItem(highlight.key, 'safe')
+    runHeadScript()
+    expect(root.dataset['contrast']).toBe('high')
+    expect(root.dataset['highlight']).toBe('safe')
+    delete root.dataset['contrast']
+    delete root.dataset['highlight']
+    saved.setItem(contrast.key, 'loud')
+    saved.setItem(highlight.key, 'normal')
+    runHeadScript()
+    expect(root.dataset['contrast']).toBeUndefined()
+    expect(root.dataset['highlight']).toBeUndefined()
+  })
+
+  it('follows prefers-contrast until the player chooses, and a stored off beats it', () => {
+    prefers(true)
+    runHeadScript()
+    expect(root.dataset['contrast']).toBe('high')
+    delete root.dataset['contrast']
+    saved.setItem(contrast.key, 'normal')
+    runHeadScript()
+    expect(root.dataset['contrast']).toBeUndefined()
+  })
+
+  it('sets the options on a page that already names its theme', () => {
+    prefers(false)
+    root.dataset['theme'] = 'light'
+    saved.setItem(contrast.key, 'high')
+    runHeadScript()
+    expect(root.dataset['theme']).toBe('light')
+    expect(root.dataset['contrast']).toBe('high')
+  })
+
+  it('flips an option, stores both states and draws nothing but the attribute', () => {
+    expect(isOptionOn(document, 'contrast')).toBe(false)
+    expect(toggleOption(document, 'contrast')).toBe(true)
+    expect(root.dataset['contrast']).toBe('high')
+    expect(saved.getItem(contrast.key)).toBe('high')
+    expect(toggleOption(document, 'contrast')).toBe(false)
+    expect(root.dataset['contrast']).toBeUndefined()
+    expect(saved.getItem(contrast.key)).toBe('normal')
+    expect(toggleOption(document, 'highlight')).toBe(true)
+    expect(root.dataset['highlight']).toBe('safe')
+  })
+
+  it('applies an option with transitions held off, and keeps going when storage refuses', () => {
+    const seen: boolean[] = []
+    vi.spyOn(root, 'getBoundingClientRect').mockImplementation(() => {
+      seen.push(root.classList.contains('theme-switching'))
+      return new DOMRect()
+    })
+    applyOption(document, 'highlight', true)
+    expect(seen).toEqual([true])
+    expect(root).not.toHaveClass('theme-switching')
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    expect(toggleOption(document, 'highlight')).toBe(false)
   })
 })
 

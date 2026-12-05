@@ -19,7 +19,7 @@
 import { type Hint, selectHint, selectStatus } from '../core/game/selectors'
 import { formatCell } from '../core/text/format'
 import { HINT_LABELS, mistakeAnnouncement, SOLVED_ANNOUNCEMENT } from '../core/text/labels'
-import { explainHint, type TraceText, traceText } from '../core/text/techniques'
+import { explainHint, techniqueName, type TraceText, traceText } from '../core/text/techniques'
 import { watch } from '../runtime/signals'
 import type { Store } from '../runtime/store'
 import { Disposer, required, setFlag, setText } from './dom'
@@ -27,8 +27,12 @@ import { Disposer, required, setFlag, setText } from './dom'
 /** The cell a hint points at and its label, for the first line of the strip. */
 export function hintLine(hint: Hint): TraceText {
   switch (hint.kind) {
-    case 'step':
-      return traceText(hint.step, false)
+    case 'step': {
+      const { step, stage } = hint
+      if (stage === 'technique') return { where: '', label: techniqueName(step.technique) }
+      const shown = stage === 'pattern' ? { ...step, placements: [], eliminations: [] } : step
+      return traceText(shown, false)
+    }
     case 'mistake':
       return { where: formatCell(hint.index), label: HINT_LABELS.mistake }
     case 'reveal':

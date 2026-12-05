@@ -247,6 +247,39 @@ const ANYWHERE: Readonly<Record<string, Check>> = {
   },
 }
 
+const ALONG_THE_BOARD: Readonly<Record<string, Check>> = {
+  'Move to the start of the row': async (page, press) => {
+    await cell(page, R5C5).focus()
+    await page.keyboard.press(press)
+    await expect(cell(page, R5C5 - 4)).toBeFocused()
+  },
+  'Move to the end of the row': async (page, press) => {
+    await cell(page, R5C5).focus()
+    await page.keyboard.press(press)
+    await expect(cell(page, R5C5 + 4)).toBeFocused()
+  },
+  'Move to the first cell': async (page, press) => {
+    await cell(page, R5C5).focus()
+    await page.keyboard.press(press)
+    await expect(cell(page, 0)).toBeFocused()
+  },
+  'Move to the last cell': async (page, press) => {
+    await cell(page, R5C5).focus()
+    await page.keyboard.press(press)
+    await expect(cell(page, ROW * ROW - 1)).toBeFocused()
+  },
+  'Move up three rows': async (page, press) => {
+    await cell(page, R5C5).focus()
+    await page.keyboard.press(press)
+    await expect(cell(page, R5C5 - 3 * ROW)).toBeFocused()
+  },
+  'Move down three rows': async (page, press) => {
+    await cell(page, R5C5).focus()
+    await page.keyboard.press(press)
+    await expect(cell(page, R5C5 + 3 * ROW)).toBeFocused()
+  },
+}
+
 /** Steps the walkthrough to its second step, from which either arrow has a step to go to. */
 async function atSecondStep(page: Page) {
   await page.locator('#step-start').click()
@@ -337,6 +370,14 @@ test('the header button opens the shortcuts list, and Close hands focus back', a
 test('every key listed for a selected cell does what the list says', async ({ page, open }) => {
   await open({ game: savedGame() })
   await everyKeyIn(page, 'On a selected cell', ON_A_CELL)
+})
+
+test('every key listed for moving along the board does what the list says', async ({
+  page,
+  open,
+}) => {
+  await open({ game: savedGame() })
+  await everyKeyIn(page, 'Moving along the board', ALONG_THE_BOARD)
 })
 
 test('every key listed for anywhere does what the list says', async ({ page, open }) => {

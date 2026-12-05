@@ -23,12 +23,13 @@ import { bindGrid, GRID_CELLS, gridTarget } from './grid'
 const plain = { ctrl: false, meta: false, alt: false, shift: false }
 
 describe('gridTarget', () => {
-  it('goes to the row ends on Home and End, and the board ends with Ctrl', () => {
+  it('goes to the row ends on Home and End, and the board ends with Ctrl or Cmd', () => {
     expect(gridTarget(40, { ...plain, key: 'Home' })).toBe(36)
     expect(gridTarget(40, { ...plain, key: 'End' })).toBe(44)
     expect(gridTarget(40, { ...plain, key: 'Home', ctrl: true })).toBe(0)
     expect(gridTarget(40, { ...plain, key: 'End', ctrl: true })).toBe(GRID_CELLS - 1)
     expect(gridTarget(0, { ...plain, key: 'End' })).toBe(8)
+    expect(gridTarget(40, { ...plain, key: 'Home', meta: true })).toBe(0)
   })
 
   it('leaves the arrows and other keys to the keymap, and ignores other modifiers', () => {
@@ -36,7 +37,44 @@ describe('gridTarget', () => {
     expect(gridTarget(40, { ...plain, key: '5' })).toBeNull()
     expect(gridTarget(40, { ...plain, key: 'Home', shift: true })).toBeNull()
     expect(gridTarget(40, { ...plain, key: 'Home', alt: true })).toBeNull()
-    expect(gridTarget(40, { ...plain, key: 'End', meta: true })).toBeNull()
+    expect(gridTarget(40, { ...plain, key: 'End', shift: true })).toBeNull()
+  })
+})
+
+describe('gridTarget in a read-only board', () => {
+  const still = { readOnly: true, stepping: false }
+  const walking = { readOnly: true, stepping: true }
+
+  it('moves one cell on an arrow, wrapping between rows and stopping at the corners', () => {
+    expect(gridTarget(40, { ...plain, key: 'ArrowUp' }, still)).toBe(31)
+    expect(gridTarget(40, { ...plain, key: 'ArrowDown' }, still)).toBe(49)
+    expect(gridTarget(40, { ...plain, key: 'ArrowLeft' }, still)).toBe(39)
+    expect(gridTarget(8, { ...plain, key: 'ArrowRight' }, still)).toBe(9)
+    expect(gridTarget(0, { ...plain, key: 'ArrowUp' }, still)).toBe(0)
+    expect(gridTarget(0, { ...plain, key: 'ArrowLeft' }, still)).toBe(0)
+    expect(gridTarget(80, { ...plain, key: 'ArrowDown' }, still)).toBe(80)
+  })
+
+  it('leaves left and right to the steps of a walkthrough, and up and down to the cells', () => {
+    expect(gridTarget(40, { ...plain, key: 'ArrowLeft' }, walking)).toBeNull()
+    expect(gridTarget(40, { ...plain, key: 'ArrowRight' }, walking)).toBeNull()
+    expect(gridTarget(40, { ...plain, key: 'ArrowDown' }, walking)).toBe(49)
+  })
+
+  it('leaves the arrows to the keymap in play, and keeps a modified arrow for the browser', () => {
+    expect(gridTarget(40, { ...plain, key: 'ArrowUp' })).toBeNull()
+    expect(gridTarget(40, { ...plain, key: 'ArrowUp', ctrl: true }, still)).toBeNull()
+  })
+})
+
+describe('gridTarget on the page keys', () => {
+  it('jumps a box of rows and stops at the board edge', () => {
+    expect(gridTarget(40, { ...plain, key: 'PageUp' })).toBe(13)
+    expect(gridTarget(40, { ...plain, key: 'PageDown' })).toBe(67)
+    expect(gridTarget(40, { ...plain, key: 'PageUp', ctrl: true })).toBeNull()
+    expect(gridTarget(40, { ...plain, key: 'PageDown', meta: true })).toBeNull()
+    expect(gridTarget(4, { ...plain, key: 'PageUp' })).toBe(0)
+    expect(gridTarget(76, { ...plain, key: 'PageDown' })).toBe(80)
   })
 })
 
@@ -91,6 +129,18 @@ describe('bindGrid', () => {
     expect(cell(0)).toHaveFocus()
     expect(stops()).toEqual([cell(0)])
     expect(handle.active()).toBe(0)
+  })
+
+  it('moves focus on an arrow only while the board is read-only', () => {
+    const { grid, cell } = mount()
+    let readOnly = false
+    const onSelect = vi.fn()
+    bindGrid(grid, { onSelect, mode: () => ({ readOnly, stepping: false }) })
+    expect(press(cell(0), 'ArrowRight').defaultPrevented).toBe(false)
+    readOnly = true
+    expect(press(cell(0), 'ArrowRight').defaultPrevented).toBe(true)
+    expect(cell(1)).toHaveFocus()
+    expect(onSelect).toHaveBeenLastCalledWith(1)
   })
 
   it('leaves the arrows to the keymap, and keys off the board alone', () => {

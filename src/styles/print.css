@@ -1,0 +1,115 @@
+/*
+ * Copyright (C) 2025-2026  Henrique Almeida
+ * This file is part of WASudoku.
+ *
+ * WASudoku is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * WASudoku is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/* The sheets exist only while the print dialog is open, built by ui/print.ts. */
+#print-root {
+  display: none;
+}
+
+/* Fixed light ink on white whatever the theme, in millimetres so A4 and Letter both fit. */
+@media print {
+  @page {
+    margin: 15mm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  body > :not(#print-root) {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block;
+  }
+
+  .sheet {
+    break-inside: avoid;
+    text-align: center;
+    font-family: var(--type-sans);
+  }
+
+  .sheet + .sheet {
+    break-before: page;
+  }
+
+  .sheet h2 {
+    margin: 0;
+    font-size: 16pt;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .sheet p {
+    margin: 1mm 0 6mm;
+    font-size: 11pt;
+    color: #444;
+  }
+
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    width: 160mm;
+    height: 160mm;
+    margin: 0 auto;
+    border: 0.8mm solid #000;
+    background: #fff;
+  }
+
+  .sheet-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 0.2mm solid #888;
+    border-bottom: 0.2mm solid #888;
+    font-size: 22pt;
+    font-weight: 400;
+    line-height: 1;
+    color: #555;
+  }
+
+  .sheet-cell[data-given] {
+    font-weight: 700;
+    color: #000;
+  }
+
+  .sheet-cell:nth-child(9n + 3),
+  .sheet-cell:nth-child(9n + 6) {
+    border-right: 0.6mm solid #000;
+  }
+
+  .sheet-cell:nth-child(n + 19):nth-child(-n + 27),
+  .sheet-cell:nth-child(n + 46):nth-child(-n + 54) {
+    border-bottom: 0.6mm solid #000;
+  }
+
+  .sheet-cell:nth-child(9n) {
+    border-right: 0;
+  }
+
+  .sheet-cell:nth-child(n + 73) {
+    border-bottom: 0;
+  }
+}

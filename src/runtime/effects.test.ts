@@ -19,11 +19,12 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { fullPool, PUZZLE, savedGame, SOLUTION, STORAGE_KEYS } from '../../e2e/saves'
-import { parseBoard } from '../core/board'
+import { type Board, parseBoard } from '../core/board'
 import type { StorageKey } from '../core/codec/storage'
 import type * as Wire from '../core/codec/wire.types'
 import type { Effect } from '../core/game/effects'
 import type { Event } from '../core/game/events'
+import { analyseSolve } from '../core/game/score'
 import { INITIAL_STATE, type State } from '../core/game/state'
 import { update } from '../core/game/update'
 import { SolverError } from '../solver/client'
@@ -156,7 +157,9 @@ describe('solver', () => {
     expect(solver.calls[0]?.options?.signal).toBeInstanceOf(AbortSignal)
     expect(solver.calls[0]?.options?.lane).toBeUndefined()
     await settle()
-    expect(events).toEqual([{ type: 'validated', id: 4, solution: parseBoard(SOLUTION) }])
+    expect(events).toEqual([
+      { type: 'validated', id: 4, verdict: { kind: 'unique', solution: parseBoard(SOLUTION) } },
+    ])
   })
 
   it('seeds a generate from the seed port', () => {
@@ -220,6 +223,73 @@ describe('solver', () => {
     resolve(unique)
     await settle()
     expect(events).toEqual([])
+  })
+})
+
+describe('analyse', () => {
+  const solved = decoded<Wire.SolveResult>({
+    kind: 'solved',
+    steps: [],
+    solution: cellsOf(SOLUTION),
+  })
+
+  it('solves on the background lane and answers with the steps for that puzzle', async () => {
+    const solver = fakeSolver(() => Promise.resolve(solved))
+    const { effects, events } = setup({ solver })
+    effects.run({ kind: 'analyse', puzzle: DOTS })
+    expect(solver.calls[0]?.task).toEqual({ kind: 'solve', cells: cellsOf(DOTS) })
+    expect(solver.calls[0]?.options?.lane).toBe('background')
+    await vi.waitFor(() => {
+      expect(events).toHaveLength(1)
+    })
+    expect(events).toEqual([
+      {
+        type: 'analysed',
+        puzzle: DOTS,
+        analysis: analyseSolve(parseBoard(DOTS) as Board, {
+          steps: [],
+          solution: parseBoard(SOLUTION) as Board,
+        }),
+      },
+    ])
+  })
+
+  it.each([
+    [
+      'a result of kind error',
+      () => Promise.resolve(decoded({ kind: 'error', error: 'noSolution' })),
+    ],
+    ['bytes that failed to decode', () => Promise.resolve({ ok: false, error: 'truncated' })],
+  ])('says nothing for %s', async (_, answer) => {
+    const { effects, events, deps } = setup({ solver: fakeSolver(answer) })
+    effects.run({ kind: 'analyse', puzzle: DOTS })
+    await settle()
+    expect(events).toEqual([])
+    expect(deps.log.error).not.toHaveBeenCalled()
+  })
+
+  it('logs a rejection, and stays quiet for an abort', async () => {
+    const failing = setup({ solver: fakeSolver(() => Promise.reject(new TypeError('boom'))) })
+    failing.effects.run({ kind: 'analyse', puzzle: DOTS })
+    await settle()
+    expect(failing.deps.log.error).toHaveBeenCalledTimes(1)
+    const aborted = setup({ solver: fakeSolver(() => Promise.reject(new SolverError('aborted'))) })
+    aborted.effects.run({ kind: 'analyse', puzzle: DOTS })
+    await settle()
+    expect(aborted.deps.log.error).not.toHaveBeenCalled()
+    expect(aborted.events).toEqual([])
+  })
+
+  it('aborts on dispose', () => {
+    let signal: AbortSignal | undefined
+    const solver = fakeSolver((_, options) => {
+      signal = options?.signal
+      return new Promise(() => undefined)
+    })
+    const { effects } = setup({ solver })
+    effects.run({ kind: 'analyse', puzzle: DOTS })
+    effects.dispose()
+    expect(signal?.aborted).toBe(true)
   })
 })
 

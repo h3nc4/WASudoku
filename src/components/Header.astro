@@ -16,17 +16,19 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { A11Y } from '../core/text/a11y'
 import { SHORTCUTS_TEXT } from '../core/text/shortcuts'
+import { STATS_TEXT } from '../core/text/stats'
 import Button from './Button.astro'
 import Icon from './Icon.astro'
 import Wordmark from './Wordmark.astro'
 ---
 
 <header
-  class="relative z-30 container mx-auto flex items-center justify-between px-4 py-2 md:p-4"
+  class="relative z-30 container mx-auto flex items-center justify-between px-2 py-2 sm:px-4 md:p-4"
 >
-  <h1><Wordmark class="text-2xl tracking-tight md:text-3xl" /></h1>
-  <div class="flex items-center gap-1">
+  <h1><Wordmark class="text-xl tracking-tight sm:text-2xl md:text-3xl" /></h1>
+  <div class="flex items-center sm:gap-1">
     <Button
       variant="ghost"
       size="icon-lg"
@@ -54,16 +56,42 @@ import Wordmark from './Wordmark.astro'
       <button type="button" role="menuitem" tabindex="-1" class="menu-item" data-action="copy-text"
         ><Icon name="type" />Copy board as text</button
       >
+      <button type="button" role="menuitem" tabindex="-1" class="menu-item" data-action="paste"
+        ><Icon name="clipboard-paste" />Paste puzzle</button
+      >
+      <button type="button" role="menuitem" tabindex="-1" class="menu-item" data-action="print"
+        ><Icon name="printer" /><span>Print puzzle</span></button
+      >
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="menu-item"
+        data-action="print-solution"
+        ><Icon name="printer" /><span
+          >Print puzzle and solution</span
+        ></button
+      >
     </div>
     <a
       href="https://github.com/h3nc4/WASudoku"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="GitHub Repository"
-      class="btn"
+      class="btn max-sm:hidden"
       data-variant="ghost"
       data-size="icon-lg"><Icon name="github" class="size-5" /></a
     >
+    <Button
+      variant="ghost"
+      size="icon-lg"
+      id="stats-button"
+      title={STATS_TEXT.statsOpen}
+      aria-label={STATS_TEXT.statsOpen}
+      aria-haspopup="dialog"
+    >
+      <Icon name="chart-column" class="size-5" />
+    </Button>
     <Button
       variant="ghost"
       size="icon-lg"
@@ -74,6 +102,44 @@ import Wordmark from './Wordmark.astro'
     >
       <Icon name="keyboard" class="size-5" />
     </Button>
+    <Button
+      variant="ghost"
+      size="icon-lg"
+      id="display-button"
+      class="[anchor-name:--display-button]"
+      title={A11Y.display.button}
+      aria-label={A11Y.display.button}
+      aria-haspopup="menu"
+      aria-expanded="false"
+      popovertarget="display-menu"
+    >
+      <Icon name="eye" class="size-5" />
+    </Button>
+    <div
+      id="display-menu"
+      popover="auto"
+      role="menu"
+      aria-labelledby="display-button"
+      class="menu [position-anchor:--display-button]"
+      data-align="end"
+    >
+      <button
+        type="button"
+        role="menuitemcheckbox"
+        aria-checked="false"
+        tabindex="-1"
+        class="menu-item"
+        data-option="contrast">{A11Y.display.highContrast}</button
+      >
+      <button
+        type="button"
+        role="menuitemcheckbox"
+        aria-checked="false"
+        tabindex="-1"
+        class="menu-item"
+        data-option="highlight">{A11Y.display.safeHighlight}</button
+      >
+    </div>
     <Button variant="ghost" size="icon-lg" id="theme-button">
       <Icon
         name="sun"

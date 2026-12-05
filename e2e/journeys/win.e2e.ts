@@ -43,7 +43,7 @@ test('last digit opens the win dialog, which starts another puzzle', async ({ pa
   const dialog = page.getByRole('dialog', { name: 'Puzzle solved' })
   await expect(dialog).toBeVisible()
   await expect(dialog).toContainText(/Easy puzzle finished in 01:\d{2} with 1 mistake\./)
-  await expect(page.getByText('Solved', { exact: true })).toBeVisible()
+  await expect(page.locator('#game-status').getByText('Solved', { exact: true })).toBeVisible()
   await expectAccessible(page, 'win dialog')
 
   await dialog.getByRole('button', { name: 'Easy', exact: true }).click()

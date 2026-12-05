@@ -87,6 +87,7 @@ export const startSession = (
     pending: null,
     input: { ...INITIAL_INPUT, sticky: state.input.sticky },
     offer: null,
+    arrived: null,
     // The pulse count carries on, so a flash timer left from the last game never ends a new flash.
     flash: null,
   },
@@ -99,16 +100,17 @@ export const startPlay = (
   solution: Board | null,
   difficulty: Difficulty | null,
   effects: readonly Effect[] = [],
+  daily: string | null = null,
 ): Outcome =>
   startSession(
     state,
-    settlePlay(newPlay(puzzle, startHistory(puzzle), solution, difficulty)),
+    settlePlay(newPlay(puzzle, startHistory(puzzle), solution, difficulty, daily)),
     effects,
   )
 
 type PendingTask =
   | { readonly task: 'solve' | 'hint' | 'validate' }
-  | { readonly task: 'generate'; readonly difficulty: Difficulty }
+  | { readonly task: 'generate'; readonly difficulty: Difficulty; readonly daily?: string }
 
 /** Sends one request to the solver, cancelling whatever the player waited on before. */
 export function request(state: State, pending: PendingTask, task: SolverTask): Outcome {

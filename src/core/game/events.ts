@@ -22,6 +22,7 @@ import type { CellIndex, Digit } from '../digits'
 import type { Direction } from '../geometry'
 import type { KeyCommand } from '../keymap'
 import type { Difficulty, Pool, PooledPuzzle, PuzzleData } from '../pool'
+import type { Analysis } from './score'
 import type { InputMode } from './state'
 import type { SolveResult } from './steps'
 
@@ -31,6 +32,11 @@ export interface LoadedSlices {
   readonly metrics: Loaded<Metrics>
   readonly pool: Loaded<Pool>
 }
+
+/** What validation found: the one solution, or why the board is refused. */
+export type Verdict =
+  | { readonly kind: 'unique'; readonly solution: Board }
+  | { readonly kind: 'unsolvable' | 'several' | 'conflict' }
 
 /** Player intents. The update ignores one the state does not allow. */
 export type UserEvent =
@@ -56,6 +62,8 @@ export type UserEvent =
   | { readonly type: 'dismissHint' }
   | { readonly type: 'solve' }
   | { readonly type: 'newGame'; readonly difficulty: Difficulty }
+  /** Start the daily puzzle of a day, whose key the page reads off the player's own clock. */
+  | { readonly type: 'daily'; readonly day: string }
   | { readonly type: 'enterCustom' }
   | { readonly type: 'validate' }
   | { readonly type: 'pause' }
@@ -72,6 +80,7 @@ export type UserEvent =
   | { readonly type: 'viewStep'; readonly cursor: number }
   | { readonly type: 'step'; readonly delta: -1 | 1 }
   | { readonly type: 'exitWalkthrough' }
+  | { readonly type: 'dismissAnalysis' }
 
 /** Reports from the runtime about storage, the page, timers and the solver. */
 export type SystemEvent =
@@ -84,10 +93,12 @@ export type SystemEvent =
   | { readonly type: 'tick' }
   | { readonly type: 'flashEnded'; readonly pulse: number }
   | { readonly type: 'solved'; readonly id: number; readonly result: SolveResult }
-  /** The unique solution of a validated board, or null when it has none or several. */
-  | { readonly type: 'validated'; readonly id: number; readonly solution: Board | null }
+  /** The unique solution of a validated board, or the reason it has none. */
+  | { readonly type: 'validated'; readonly id: number; readonly verdict: Verdict }
   | { readonly type: 'generated'; readonly id: number; readonly puzzle: PuzzleData }
   | { readonly type: 'failed'; readonly id: number; readonly reason: string }
+  /** The analysis of a puzzle the game asked for, which the game drops if it moved on. */
+  | { readonly type: 'analysed'; readonly puzzle: string; readonly analysis: Analysis }
   /** A round of background generation, stored in one update. */
   | { readonly type: 'refilled'; readonly puzzles: readonly PooledPuzzle[] }
 

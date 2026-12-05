@@ -185,19 +185,25 @@ describe('selectors', () => {
       const shown = run(asked, [
         { type: 'solved', id: 1, result: { steps: [placing], solution: board(SOLUTION) } },
       ])
-      expect(cell(shown, 0).cause).toBe(true)
-      expect(cell(shown, 0).causeRole).toBe(0)
-      expect(cell(shown, 2).hintTarget).toBe(true)
-      expect(selectHint(shown)).toEqual({ kind: 'step', step: placing })
+      expect(cell(shown, 0)).toMatchObject({ cause: false, hintTarget: false })
+      const pattern = run(shown, [{ type: 'hint' }])
+      expect(cell(pattern, 0)).toMatchObject({ cause: true, causeRole: 0, hintTarget: false })
+      expect(cell(pattern, 2).hintTarget).toBe(false)
+      const full = run(pattern, [{ type: 'hint' }])
+      expect(cell(full, 0).cause).toBe(true)
+      expect(cell(full, 2).hintTarget).toBe(true)
+      expect(selectHint(full)).toEqual({ kind: 'step', step: placing, stage: 'move' })
       const striking: Step = {
         technique: 'PointingPair',
         placements: [],
         eliminations: [{ index: at(3), digit: 2 }],
         cause: [],
       }
-      const struck = run(run(start(), [{ type: 'hint' }]), [
+      const named = run(run(start(), [{ type: 'hint' }]), [
         { type: 'solved', id: 1, result: { steps: [striking], solution: board(SOLUTION) } },
       ])
+      expect(cell(named, 3)).toMatchObject({ hintTarget: false, eliminated: 0 })
+      const struck = run(named, [{ type: 'hint' }])
       expect(cell(struck, 3)).toMatchObject({ hintTarget: true, eliminated: maskOf([2]) })
     })
 
@@ -245,6 +251,7 @@ describe('selectors', () => {
       })
       const shown = run(run(start(), [{ type: 'hint' }]), [
         { type: 'solved', id: 1, result: { steps: [roles], solution: board(SOLUTION) } },
+        { type: 'hint' },
       ])
       expect([0, 1, 5].map((i) => cell(shown, i).causeRole)).toEqual([1, 3, 0])
     })
@@ -380,6 +387,9 @@ describe('selectors', () => {
       expect(selectControls(hinting)).toMatchObject({ newPuzzle: true, busy: 'hint', solve: false })
     })
 
+    // The solution with 1 and 2 swapped, a full grid without clashes that is not the solution.
+    const SWAPPED = Array.from(SOLUTION, (d) => (d === '1' ? '2' : d === '2' ? '1' : d)).join('')
+
     it('names why solving is refused', () => {
       const clash = run(start(), [select(2), digit(5)])
       expect(selectControls(clash)).toMatchObject({ solve: false, solveBlock: 'conflicts' })
@@ -390,10 +400,11 @@ describe('selectors', () => {
             game: {
               status: 'ok',
               value: {
-                history: { past: [], present: board(SOLUTION), future: [] },
+                history: { past: [], present: board(SWAPPED), future: [] },
                 puzzle: board(PUZZLE),
-                solution: null,
+                solution: board(SOLUTION),
                 difficulty: null,
+                daily: null,
               },
             },
             metrics: { status: 'absent' },
@@ -417,7 +428,7 @@ describe('selectors', () => {
         { type: 'validate' },
       ])
       const played = run(custom, [
-        { type: 'validated', id: 1, solution: board(SOLUTION) },
+        { type: 'validated', id: 1, verdict: { kind: 'unique', solution: board(SOLUTION) } },
         select(0),
         { type: 'erase', how: 'delete' },
       ])
@@ -432,8 +443,9 @@ describe('selectors', () => {
               value: {
                 history: { past: [], present: blankBoard, future: [] },
                 puzzle: blankBoard,
-                solution: null,
+                solution: board(SOLUTION),
                 difficulty: null,
+                daily: null,
               },
             },
             metrics: { status: 'absent' },
@@ -518,7 +530,7 @@ describe('selectors', () => {
 
     it('opens the win dialog after a win, held back while a puzzle is offered', () => {
       const won = run(start(solvedExcept(0)), [select(0), digit(5)])
-      expect(selectWin(won)).toEqual({ difficulty: 'easy', mistakes: 0 })
+      expect(selectWin(won)).toEqual({ difficulty: 'easy', mistakes: 0, daily: null })
       expect(selectWin({ ...won, offer: PUZZLE })).toBeNull()
       expect(selectWin(start())).toBeNull()
     })
@@ -686,7 +698,9 @@ describe('selectors', () => {
         digit(5),
         { type: 'validate' },
       ])
-      const validated = run(typed, [{ type: 'validated', id: 1, solution: board(SOLUTION) }])
+      const validated = run(typed, [
+        { type: 'validated', id: 1, verdict: { kind: 'unique', solution: board(SOLUTION) } },
+      ])
       expect(selectBoardChange(typed, validated).moment).toBeNull()
     })
 
@@ -704,6 +718,7 @@ describe('selectors', () => {
                 puzzle: board(solvedExcept(0, 10, 72)),
                 solution: null,
                 difficulty: null,
+                daily: null,
               },
             },
             metrics: { status: 'absent' },
