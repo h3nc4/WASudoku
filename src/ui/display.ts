@@ -22,8 +22,9 @@ import { applyOption, DISPLAY_OPTIONS, type DisplayOption, isOptionOn, toggleOpt
 
 const OPTIONS: readonly DisplayOption[] = ['contrast', 'highlight']
 
-const isOption = (value: string | undefined): value is DisplayOption =>
-  OPTIONS.some((option) => option === value)
+const KNOWN = new Set<string | undefined>(OPTIONS)
+
+const isOption = (value: string | undefined): value is DisplayOption => KNOWN.has(value)
 
 /** Binds the display menu, whose checkbox items are the options, and follows a choice made in another tab. */
 export function bindDisplayMenu(doc: Document): () => void {

@@ -15,7 +15,6 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
-import type { DayKey } from '../daily'
 import { averageSeconds, currentStreak, longestStreak, type Stats } from '../game/stats'
 import { DIFFICULTIES, type Difficulty } from '../pool'
 import { formatTime } from './format'
@@ -74,7 +73,7 @@ export interface StatsView {
   readonly rows: readonly StatsRow[]
 }
 
-export function statsView(stats: Stats, today: DayKey): StatsView {
+export function statsView(stats: Stats, today: string): StatsView {
   return {
     current: days(currentStreak(stats.days, today)),
     longest: days(longestStreak(stats.days)),
@@ -95,7 +94,7 @@ export function statsView(stats: Stats, today: DayKey): StatsView {
 
 /** The win dialog's lines on the best time of the level and the daily streak. */
 export function winStatsText(
-  win: { readonly difficulty: Difficulty | null; readonly daily: DayKey | null },
+  win: { readonly difficulty: Difficulty | null; readonly daily: string | null },
   stats: Stats,
   seconds: number,
 ): string {

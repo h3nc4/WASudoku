@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
-import { dailySpec, type DayKey } from '../daily'
+import { dailySpec } from '../daily'
 import { solvedOn, type Stats } from '../game/stats'
 import { DIFFICULTY_NAMES } from './labels'
 
@@ -31,7 +31,7 @@ export interface DailyView {
   readonly done: boolean
 }
 
-export function dailyView(stats: Stats, today: DayKey): DailyView {
+export function dailyView(stats: Stats, today: string): DailyView {
   const spec = dailySpec(today)
   return {
     label: spec === null ? DAILY_TEXT.daily : DAILY_TEXT.dailyOf(DIFFICULTY_NAMES[spec.difficulty]),

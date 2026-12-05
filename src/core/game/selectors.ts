@@ -31,7 +31,6 @@ import {
   valueAt,
 } from '../board'
 import { elapsedSeconds } from '../clock'
-import type { DayKey } from '../daily'
 import { type CellIndex, type Digit, DIGITS, EMPTY_MASK, withDigit } from '../digits'
 import { boxOf, CELLS, colOf, isPeer, lookup, rowOf, SIZE } from '../geometry'
 import type { History } from '../history'
@@ -410,7 +409,7 @@ export function selectSeconds(state: State, now: number): number {
 export interface WinView {
   readonly difficulty: Difficulty | null
   readonly mistakes: number
-  readonly daily: DayKey | null
+  readonly daily: string | null
 }
 
 /** The win dialog, held back while an offered puzzle asks first. */

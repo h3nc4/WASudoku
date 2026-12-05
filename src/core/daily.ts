@@ -19,9 +19,6 @@
 import { lookup } from './geometry'
 import type { Difficulty } from './pool'
 
-/** A calendar day as the player's own clock shows it, "2026-12-03". */
-export type DayKey = string
-
 const KEY = /^(\d{4})-(\d{2})-(\d{2})$/
 const MS_PER_DAY = 86_400_000
 const FIELD_WIDTH = 2
@@ -34,11 +31,11 @@ const EPOCH_WEEKDAY = 3
 
 const pad = (value: number, width: number): string => String(value).padStart(width, '0')
 
-const keyOf = (year: number, month: number, day: number): DayKey =>
+const keyOf = (year: number, month: number, day: number): string =>
   `${pad(year, YEAR_WIDTH)}-${pad(month, FIELD_WIDTH)}-${pad(day, FIELD_WIDTH)}`
 
 /** The local calendar day of a date, never the UTC one, so midnight changes the day where the player is. */
-export const dayKeyOf = (date: Date): DayKey =>
+export const dayKeyOf = (date: Date): string =>
   keyOf(date.getFullYear(), date.getMonth() + 1, date.getDate())
 
 interface Parts {
@@ -60,7 +57,8 @@ function partsOf(key: unknown): Parts | null {
   return real ? parts : null
 }
 
-export const isDayKey = (key: unknown): key is DayKey => partsOf(key) !== null
+/** Whether a value is a real calendar day as the player's own clock shows it, "2026-12-03". */
+export const isDayKey = (key: unknown): key is string => partsOf(key) !== null
 
 const daysOf = ({ year, month, day }: Parts): number => Date.UTC(year, month - 1, day) / MS_PER_DAY
 
@@ -83,7 +81,7 @@ export const WEEK_DIFFICULTIES: readonly Difficulty[] = [
 
 /** The generator input of a day, the same for everyone. */
 export interface DailySpec {
-  readonly day: DayKey
+  readonly day: string
   readonly difficulty: Difficulty
   /** Year, month and day digits, 20261203, which the generator turns into one fixed puzzle. */
   readonly seed: number

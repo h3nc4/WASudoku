@@ -27,7 +27,7 @@ import {
   valueAt,
 } from '../board'
 import { MS_PER_SECOND } from '../clock'
-import { type DayKey, isDayKey } from '../daily'
+import { isDayKey } from '../daily'
 import { isDigit, isMask, maskOf, toDigit } from '../digits'
 import { CELL_COUNT, CELLS } from '../geometry'
 import { fromStack, type History, toStack } from '../history'
@@ -51,7 +51,7 @@ export interface SavedGame {
   /** Every cell's digit, or null when no solution is known. */
   readonly solution: Board | null
   readonly difficulty: Difficulty | null
-  readonly daily: DayKey | null
+  readonly daily: string | null
 }
 
 /** The clock in whole seconds, the mistake count and the hints asked for. */
@@ -70,7 +70,7 @@ export interface PersistedGame {
   readonly solution: string | null
   readonly difficulty: Difficulty | null
   /** Absent for any game but a daily puzzle, which older saves never were. */
-  readonly daily?: DayKey
+  readonly daily?: string
 }
 
 /** One storage key read back. A corrupt key costs only itself, and the reason is for the log. */
@@ -196,7 +196,7 @@ function readDifficulty(difficulty: unknown): Difficulty | null {
 }
 
 // A day that is no date loads as an ordinary game rather than costing the saved board.
-const readDaily = (daily: unknown): DayKey | null => (isDayKey(daily) ? daily : null)
+const readDaily = (daily: unknown): string | null => (isDayKey(daily) ? daily : null)
 
 function readCurrentGame(raw: Record<string, unknown>): SavedGame {
   if (raw['version'] !== GAME_FORMAT_VERSION) fail('Unknown game format')

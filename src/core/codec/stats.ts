@@ -81,7 +81,7 @@ function readDays(raw: unknown): readonly string[] {
   const days: unknown[] = raw
   const valid = days.filter((day): day is string => dayNumber(day) !== null)
   if (valid.length !== days.length) fail('Bad stats day')
-  return [...new Set(valid)].sort()
+  return [...new Set(valid)].sort((a, b) => a.localeCompare(b))
 }
 
 function readLastWin(raw: unknown): string | null {

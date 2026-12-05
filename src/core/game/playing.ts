@@ -28,7 +28,7 @@ import {
   place,
   valueAt,
 } from '../board'
-import { dailySpec, type DayKey } from '../daily'
+import { dailySpec } from '../daily'
 import { type CellIndex, type Digit, EMPTY_MASK, hasDigit } from '../digits'
 import { type Direction, lookup, neighbour } from '../geometry'
 import { redo, undo } from '../history'
@@ -264,7 +264,7 @@ export function onGenerated(
   state: State,
   difficulty: Difficulty,
   puzzle: PuzzleData,
-  daily: DayKey | null = null,
+  daily: string | null = null,
 ): Outcome {
   const board = parseBoard(puzzle.puzzleString)
   if (board === null) {

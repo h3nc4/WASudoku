@@ -16,7 +16,7 @@
  * along with WASudoku.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { type DayKey, dayNumber } from '../daily'
+import { dayNumber } from '../daily'
 import { DIFFICULTIES, type Difficulty } from '../pool'
 
 /** What one difficulty has added up to. Averages are derived, so the sums are what is kept. */
@@ -31,7 +31,7 @@ export interface LevelStats {
 export interface Stats {
   readonly levels: Readonly<Record<Difficulty, LevelStats>>
   /** The days whose daily puzzle was solved, oldest first. */
-  readonly days: readonly DayKey[]
+  readonly days: readonly string[]
   /** The puzzle of the last recorded win, so stepping a solved board back and forth counts once. */
   readonly lastWin: string | null
 }
@@ -43,7 +43,7 @@ export interface WinRecord {
   readonly seconds: number
   readonly mistakes: number
   readonly hints: number
-  readonly daily: DayKey | null
+  readonly daily: string | null
 }
 
 export const EMPTY_LEVEL: LevelStats = {
@@ -82,8 +82,8 @@ export function recordWin(stats: Stats, win: WinRecord): Stats {
 }
 
 /** The days with one more, kept sorted. A day already there leaves the list as it was. */
-export function withDay(days: readonly DayKey[], day: DayKey): readonly DayKey[] {
-  return days.includes(day) ? days : [...days, day].sort()
+export function withDay(days: readonly string[], day: string): readonly string[] {
+  return days.includes(day) ? days : [...days, day].sort((a, b) => a.localeCompare(b))
 }
 
 /** Whole seconds a solve took on average, or null before the first. */
@@ -100,7 +100,7 @@ interface Runs {
   readonly end: number | null
 }
 
-function runsOf(days: readonly DayKey[]): Runs {
+function runsOf(days: readonly string[]): Runs {
   const lengths: number[] = []
   let run = 0
   let end: number | null = null
@@ -119,15 +119,15 @@ function runsOf(days: readonly DayKey[]): Runs {
 }
 
 /** The longest run of consecutive days ever solved. */
-export const longestStreak = (days: readonly DayKey[]): number =>
+export const longestStreak = (days: readonly string[]): number =>
   Math.max(0, ...runsOf(days).lengths)
 
 /** The run that ends today or yesterday, since today's puzzle may still be solved. */
-export function currentStreak(days: readonly DayKey[], today: DayKey): number {
+export function currentStreak(days: readonly string[], today: string): number {
   const now = dayNumber(today)
   const { lengths, end } = runsOf(days)
   const last = lengths.at(-1)
   return now === null || end === null || last === undefined || now - end > 1 ? 0 : last
 }
 
-export const solvedOn = (days: readonly DayKey[], day: DayKey): boolean => days.includes(day)
+export const solvedOn = (days: readonly string[], day: string): boolean => days.includes(day)
