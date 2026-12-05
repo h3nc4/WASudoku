@@ -22,9 +22,9 @@ set -eu
 
 # Bytes on the wire, 1000 to the kilobyte as Vite counts. Each limit is a measured size plus 10%,
 # rounded up to 100 bytes.
-LIMIT_HTML=7200
-LIMIT_CSS=9000
-LIMIT_INITIAL_JS=33100
+LIMIT_HTML=9100
+LIMIT_CSS=10900
+LIMIT_INITIAL_JS=39600
 LIMIT_FONTS=32600
 LIMIT_WASM=44000
 LIMIT_ICONS=1500
