@@ -54,7 +54,7 @@ RUN find /rootfs/static -type f ! -name '*.woff2' ! -name '*.png' \
 # Nginx builder stage
 FROM busybox:musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6 AS nginx-builder
 
-COPY --from=h3nc4/nginx-slim@sha256:3575b521d700e7e0149c96c3eb667a72dbc4c42b7069b79ab6d143a48cfa1870 / /rootfs/
+COPY --from=h3nc4/nginx-slim@sha256:97eb8a7780ecaba25c385810aa94750c3e352d2db05c526a3bd006d27c88bddf / /rootfs/
 
 # Minify nginx config, with the report-only policy the build wrote for the edge
 COPY "nginx.conf" "/tmp/nginx.conf"
