@@ -73,7 +73,7 @@ test('a toast is a status or an alert, and stays on screen over a dialog opened 
   const toast = spoken(page)
   await expect(toast).toBeVisible()
   await newPuzzle(page).click()
-  await page.getByRole('menuitem', { name: 'Easy' }).click()
+  await page.getByRole('menuitem', { name: 'Easy', exact: true }).click()
   const confirm = page.getByRole('alertdialog', { name: 'Abandon current game?' })
   await expect(confirm).toBeVisible()
   await expect(spoken(confirm)).toBeVisible()

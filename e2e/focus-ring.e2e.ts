@@ -81,7 +81,7 @@ test("a menu choice after a key carries the cell's ring to its button and the di
   await expect(share(page)).toBeFocused()
   expect(await ringed(share(page))).toBe(ring)
   await newPuzzle(page).click()
-  await page.getByRole('menuitem', { name: 'Easy' }).click()
+  await page.getByRole('menuitem', { name: 'Easy', exact: true }).click()
   const cancel = page
     .getByRole('alertdialog', { name: 'Abandon current game?' })
     .getByRole('button', { name: 'Cancel' })
