@@ -208,8 +208,8 @@ jobs:
           file: ./docker/Dockerfile
           push: true
           tags: |
-            ${{ needs.prepare.outputs.image }}:${{ needs.prepare.outputs.version }}
-            ${{ vars.DOCKERHUB_USERNAME }}/wasudoku:latest
+            docker.io/${{ needs.prepare.outputs.image }}:${{ needs.prepare.outputs.version }}
+            docker.io/${{ vars.DOCKERHUB_USERNAME }}/wasudoku:latest
           build-args: |
             CI_IMAGE_TAG=${{ needs.prepare.outputs.tag }}
             VERSION=${{ needs.prepare.outputs.version }}
