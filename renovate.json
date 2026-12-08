@@ -44,6 +44,11 @@
       "allowedVersions": "!/^1\\.65\\./"
     },
     {
+      "description": "TypeScript 7 has no classic JS API, and typescript-eslint and @astrojs/check peer on 6 or lower.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
       "groupName": "eslint",
       "matchPackageNames": [
         "/^eslint/",
