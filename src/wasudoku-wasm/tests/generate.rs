@@ -260,9 +260,8 @@ fn peers(a: usize, b: usize) -> bool {
     a != b && (ra == rb || ca == cb || (ra / 3 == rb / 3 && ca / 3 == cb / 3))
 }
 
-/// The sizes of the cell groups where two digits can swap, over every digit pair, sorted.
-/// Relabelling, band, stack, line and transpose moves leave it unchanged, so two grids with
-/// different values are in different classes.
+/// The sorted sizes of every group of cells where two digits can swap, which no symmetry changes.
+/// Grids with different values are in different classes.
 fn class_fingerprint(cells: &[u8]) -> Vec<Vec<usize>> {
     let mut pairs = Vec::new();
     for x in 1..=9u8 {
