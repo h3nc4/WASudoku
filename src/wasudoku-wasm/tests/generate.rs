@@ -172,23 +172,23 @@ fn test_generate_with_seed_is_reproducible() {
 const SEED_1_PUZZLES: [(Difficulty, &str); 5] = [
     (
         Difficulty::Easy,
-        ".4685...9.5...9.4.2.9..6.53......79.7.......8.98......61.4..9.7.8.7...6.9...8152.",
+        "4.....36.7.6....452.3.4....5...746....4.9.8....765...4....2.9.897....5.3.58.....6",
     ),
     (
         Difficulty::Medium,
-        "..87.291.7.2.1.....1...8.3..86.......93...82.......56..6.5...7.....4.2.6.218.63..",
+        "..93..7.1......6857...1.........53...1.426.9...68.........5...9641......9.5..21..",
     ),
     (
         Difficulty::Hard,
-        "81..7......453...65....6.7..6.4....73.......24....3.8..8.1....37...954......2..51",
+        "41...638....3.12.........195....3...3.85.91.7...8....319.........39.7....241...38",
     ),
     (
         Difficulty::Expert,
-        ".6.1.7.2..3...45....4.....7....9...3.9.4.6.7.7...8....8.....4....62...8..7.8.5.9.",
+        "6...8.9.....4.572.....9..5..96..8.4.2.......3.4.1..29..6..1.....726.4.....3.2...5",
     ),
     (
         Difficulty::Extreme,
-        ".....3....8..5.2..754.9.....62..1..8.7.....3.3..8..92.....3.415..9.4..6....6.....",
+        "...1.....2...8.1.37.6..9.2..5....8.44.......96.8....3..7.8..9.68.9.1...5.....3...",
     ),
 ];
 
@@ -253,4 +253,57 @@ fn bench_generate_per_difficulty() {
             fingerprint.finish()
         );
     }
+}
+
+fn peers(a: usize, b: usize) -> bool {
+    let (ra, ca, rb, cb) = (a / 9, a % 9, b / 9, b % 9);
+    a != b && (ra == rb || ca == cb || (ra / 3 == rb / 3 && ca / 3 == cb / 3))
+}
+
+/// The sizes of the cell groups where two digits can swap, over every digit pair, sorted.
+/// Relabelling, band, stack, line and transpose moves leave it unchanged, so two grids with
+/// different values are in different classes.
+fn class_fingerprint(cells: &[u8]) -> Vec<Vec<usize>> {
+    let mut pairs = Vec::new();
+    for x in 1..=9u8 {
+        for y in x + 1..=9 {
+            let mut left: Vec<usize> = (0..81)
+                .filter(|&i| cells[i] == x || cells[i] == y)
+                .collect();
+            let mut sizes = Vec::new();
+            while let Some(&first) = left.first() {
+                let mut group = vec![first];
+                let mut grown = true;
+                while grown {
+                    grown = false;
+                    for &i in &left {
+                        if !group.contains(&i) && group.iter().any(|&g| peers(g, i)) {
+                            group.push(i);
+                            grown = true;
+                        }
+                    }
+                }
+                left.retain(|i| !group.contains(i));
+                sizes.push(group.len());
+            }
+            sizes.sort_unstable();
+            pairs.push(sizes);
+        }
+    }
+    pairs.sort_unstable();
+    pairs
+}
+
+#[test]
+fn test_solutions_fall_in_many_essential_classes() {
+    let mut classes = std::collections::HashSet::new();
+    for seed in 0..1000 {
+        let (_, solution) = generate::generate_with_seed(Difficulty::Easy, seed);
+        classes.insert(class_fingerprint(&solution.cells));
+    }
+    assert!(
+        classes.len() > 900,
+        "only {} classes in 1000 seeds",
+        classes.len()
+    );
 }
