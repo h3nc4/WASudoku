@@ -22,6 +22,7 @@ pub mod board;
 pub mod generate;
 pub mod geometry;
 pub mod logical_solver;
+pub mod practice;
 pub mod solver;
 pub mod types;
 pub mod wire;

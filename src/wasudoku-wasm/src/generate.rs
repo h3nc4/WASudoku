@@ -17,12 +17,12 @@
  */
 
 use crate::board::Board;
-use crate::geometry::{ALL_CELLS, CELLS, PEER_MASKS, SIZE};
+use crate::geometry::{ALL_CELLS, BOX, CELLS, PEER_MASKS, SIZE, box_cell, cell};
 use crate::logical_solver::{self, TechniqueLevel, mask_indices};
 use crate::solver;
 use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
-use rand::{Rng, SeedableRng};
+use rand::{Rng, RngExt, SeedableRng};
 
 /// Represents the target difficulty of the generated puzzle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,13 +53,50 @@ impl Difficulty {
 /// The index of the last cell, which mirrors the first through the centre.
 const LAST_CELL: usize = CELLS - 1;
 
-/// Generate a complete, solved Sudoku board.
+/// A random order of the nine rows or columns, moving whole bands and shuffling lines inside each.
+/// Applied to a valid grid it gives another valid grid.
+fn shuffled_lines<R: Rng + ?Sized>(rng: &mut R) -> [usize; SIZE] {
+    let mut bands: [usize; BOX] = [0, 1, 2];
+    bands.shuffle(rng);
+    let mut lines = [0; SIZE];
+    for (slot, band) in bands.into_iter().enumerate() {
+        let mut inside: [usize; BOX] = [0, 1, 2];
+        inside.shuffle(rng);
+        for (k, line) in inside.into_iter().enumerate() {
+            lines[slot * BOX + k] = band * BOX + line;
+        }
+    }
+    lines
+}
+
+/// Generate a solved board from random diagonal boxes, then permute its bands, stacks, lines and transpose.
 fn generate_full_solution<R: Rng + ?Sized>(rng: &mut R) -> Board {
     let mut board = Board { cells: [0; CELLS] };
     let mut numbers: [u8; SIZE] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    for bx in (0..SIZE).step_by(BOX + 1) {
+        numbers.shuffle(rng);
+        for (k, &digit) in numbers.iter().enumerate() {
+            board.cells[box_cell(bx, k)] = digit;
+        }
+    }
     numbers.shuffle(rng);
     solver::solve_randomized(&mut board, &numbers);
-    board
+
+    let rows = shuffled_lines(rng);
+    let cols = shuffled_lines(rng);
+    let transpose = rng.random_bool(0.5);
+    let mut shuffled = Board { cells: [0; CELLS] };
+    for (r, &row) in rows.iter().enumerate() {
+        for (c, &col) in cols.iter().enumerate() {
+            let from = if transpose {
+                cell(col, row)
+            } else {
+                cell(row, col)
+            };
+            shuffled.cells[cell(r, c)] = board.cells[from];
+        }
+    }
+    shuffled
 }
 
 /// Every set of cells whose two digits can swap places and leave a valid grid.
