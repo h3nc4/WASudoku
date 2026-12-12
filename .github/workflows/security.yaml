@@ -169,7 +169,7 @@ jobs:
       - name: Run actions/checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Run github/codeql-action/init
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           languages: ${{ matrix.language }}
       - name: Run actions/cache
@@ -186,7 +186,7 @@ jobs:
           restore-keys: |
             ${{ matrix.language }}-${{ runner.os }}-cargo-
       - name: Run dtolnay/rust-toolchain
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: 'wasm32-unknown-unknown'
       - name: Run actions/setup-node
@@ -201,6 +201,6 @@ jobs:
           npm run wasm:build:dev
           npm run typecheck
       - name: Run github/codeql-action/analyze
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           category: '/language:${{matrix.language}}'
