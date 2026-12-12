@@ -38,11 +38,6 @@
       ]
     },
     {
-      "description": "Playwright 1.65 installs Firefox build 1572, which crashes the page once two script worlds read ariaLabelledByElements, as https://github.com/microsoft/playwright/issues/43967 reports. Build 1578 in 1.66 fixes it.",
-      "matchPackageNames": ["playwright", "playwright-core", "@playwright/test"],
-      "allowedVersions": "!/^1\\.65\\./"
-    },
-    {
       "description": "TypeScript 7 has no classic JS API, and typescript-eslint and @astrojs/check peer on 6 or lower.",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
