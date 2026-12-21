@@ -54,7 +54,7 @@ RUN find /rootfs/static -type f ! -name '*.woff2' ! -name '*.png' \
 # Nginx builder stage
 FROM docker.io/library/busybox:musl@sha256:d08c8fa1bd2ff48a2e28bab531d5076edf66eed42730a526557206210ebe529c AS nginx-builder
 
-COPY --from=docker.io/h3nc4/nginx-slim@sha256:d3b23a075822d018b00c8be9088e9966b6ff433581c1798e38f95a4db57126ac / /rootfs/
+COPY --from=docker.io/h3nc4/nginx-slim@sha256:02fee8ffe3111534be245af8ee14f9ac5b6e9998bef666891e7ca3e818ec51a8 / /rootfs/
 
 # Minify nginx config, with the report-only policy the build wrote for the edge
 COPY "nginx.conf" "/tmp/nginx.conf"
